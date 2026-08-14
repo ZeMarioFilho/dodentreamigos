@@ -12,6 +12,8 @@ import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as EstatisticasIndexRouteImport } from './routes/estatisticas/index'
 import { Route as EstatisticasJogadoresRouteImport } from './routes/estatisticas/jogadores'
+import { Route as EstatisticasMapasRouteImport } from './routes/estatisticas/mapas'
+import { Route as EstatisticasPartidasRouteImport } from './routes/estatisticas/partidas'
 import { Route as HallDaHistoriaIndexRouteImport } from './routes/hall-da-historia/index'
 import { Route as HistoriaIndexRouteImport } from './routes/historia/index'
 import { Route as RankingsIndexRouteImport } from './routes/rankings/index'
@@ -29,6 +31,16 @@ const EstatisticasIndexRoute = EstatisticasIndexRouteImport.update({
 const EstatisticasJogadoresRoute = EstatisticasJogadoresRouteImport.update({
   id: '/estatisticas/jogadores',
   path: '/estatisticas/jogadores',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const EstatisticasMapasRoute = EstatisticasMapasRouteImport.update({
+  id: '/estatisticas/mapas',
+  path: '/estatisticas/mapas',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const EstatisticasPartidasRoute = EstatisticasPartidasRouteImport.update({
+  id: '/estatisticas/partidas',
+  path: '/estatisticas/partidas',
   getParentRoute: () => rootRouteImport,
 } as any)
 const HallDaHistoriaIndexRoute = HallDaHistoriaIndexRouteImport.update({
@@ -50,6 +62,8 @@ const RankingsIndexRoute = RankingsIndexRouteImport.update({
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/estatisticas/jogadores': typeof EstatisticasJogadoresRoute
+  '/estatisticas/mapas': typeof EstatisticasMapasRoute
+  '/estatisticas/partidas': typeof EstatisticasPartidasRoute
   '/estatisticas/': typeof EstatisticasIndexRoute
   '/hall-da-historia/': typeof HallDaHistoriaIndexRoute
   '/historia/': typeof HistoriaIndexRoute
@@ -58,6 +72,8 @@ export interface FileRoutesByFullPath {
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/estatisticas/jogadores': typeof EstatisticasJogadoresRoute
+  '/estatisticas/mapas': typeof EstatisticasMapasRoute
+  '/estatisticas/partidas': typeof EstatisticasPartidasRoute
   '/estatisticas': typeof EstatisticasIndexRoute
   '/hall-da-historia': typeof HallDaHistoriaIndexRoute
   '/historia': typeof HistoriaIndexRoute
@@ -67,6 +83,8 @@ export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
   '/estatisticas/jogadores': typeof EstatisticasJogadoresRoute
+  '/estatisticas/mapas': typeof EstatisticasMapasRoute
+  '/estatisticas/partidas': typeof EstatisticasPartidasRoute
   '/estatisticas/': typeof EstatisticasIndexRoute
   '/hall-da-historia/': typeof HallDaHistoriaIndexRoute
   '/historia/': typeof HistoriaIndexRoute
@@ -77,6 +95,8 @@ export interface FileRouteTypes {
   fullPaths:
     | '/'
     | '/estatisticas/jogadores'
+    | '/estatisticas/mapas'
+    | '/estatisticas/partidas'
     | '/estatisticas/'
     | '/hall-da-historia/'
     | '/historia/'
@@ -85,6 +105,8 @@ export interface FileRouteTypes {
   to:
     | '/'
     | '/estatisticas/jogadores'
+    | '/estatisticas/mapas'
+    | '/estatisticas/partidas'
     | '/estatisticas'
     | '/hall-da-historia'
     | '/historia'
@@ -93,6 +115,8 @@ export interface FileRouteTypes {
     | '__root__'
     | '/'
     | '/estatisticas/jogadores'
+    | '/estatisticas/mapas'
+    | '/estatisticas/partidas'
     | '/estatisticas/'
     | '/hall-da-historia/'
     | '/historia/'
@@ -102,6 +126,8 @@ export interface FileRouteTypes {
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   EstatisticasJogadoresRoute: typeof EstatisticasJogadoresRoute
+  EstatisticasMapasRoute: typeof EstatisticasMapasRoute
+  EstatisticasPartidasRoute: typeof EstatisticasPartidasRoute
   EstatisticasIndexRoute: typeof EstatisticasIndexRoute
   HallDaHistoriaIndexRoute: typeof HallDaHistoriaIndexRoute
   HistoriaIndexRoute: typeof HistoriaIndexRoute
@@ -131,6 +157,20 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof EstatisticasJogadoresRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/estatisticas/mapas': {
+      id: '/estatisticas/mapas'
+      path: '/estatisticas/mapas'
+      fullPath: '/estatisticas/mapas'
+      preLoaderRoute: typeof EstatisticasMapasRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/estatisticas/partidas': {
+      id: '/estatisticas/partidas'
+      path: '/estatisticas/partidas'
+      fullPath: '/estatisticas/partidas'
+      preLoaderRoute: typeof EstatisticasPartidasRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/hall-da-historia/': {
       id: '/hall-da-historia/'
       path: '/hall-da-historia'
@@ -158,6 +198,8 @@ declare module '@tanstack/react-router' {
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   EstatisticasJogadoresRoute: EstatisticasJogadoresRoute,
+  EstatisticasMapasRoute: EstatisticasMapasRoute,
+  EstatisticasPartidasRoute: EstatisticasPartidasRoute,
   EstatisticasIndexRoute: EstatisticasIndexRoute,
   HallDaHistoriaIndexRoute: HallDaHistoriaIndexRoute,
   HistoriaIndexRoute: HistoriaIndexRoute,
