@@ -19,8 +19,7 @@ function PlayerCard({ name, rank, status = "online" }: { name: string, rank: str
       <div className="flex items-center gap-4 mb-6">
         <div className="w-16 h-16 bg-military-green/20 border border-military-green/30 rounded-sm flex items-center justify-center relative overflow-hidden">
           <User className="w-10 h-10 text-military-green opacity-40" />
-          {/* Status indicator */}
-          <div className={`absolute bottom-0 right-0 w-3 h-3 border-2 border-card rounded-full ${status === 'online' ? 'bg-military-green' : 'bg-muted-foreground'}`}></div>
+          {/* Avatar placeholder */}
         </div>
         <div>
           <h3 className="text-xl text-off-white group-hover:text-sand transition-colors">{name}</h3>
@@ -51,12 +50,12 @@ function PlayerCard({ name, rank, status = "online" }: { name: string, rank: str
 
 function Jogadores() {
   const members = [
-    { name: "DELTA", rank: "2006", status: "online" as const },
-    { name: "--", rank: "--", status: "online" as const },
-    { name: "--", rank: "--", status: "offline" as const },
-    { name: "--", rank: "--", status: "offline" as const },
-    { name: "--", rank: "--", status: "online" as const },
-    { name: "--", rank: "--", status: "offline" as const },
+    { name: "DELTA", rank: "2006" },
+    { name: "--", rank: "--" },
+    { name: "--", rank: "--" },
+    { name: "--", rank: "--" },
+    { name: "--", rank: "--" },
+    { name: "--", rank: "--" },
   ];
 
   return (
@@ -84,7 +83,6 @@ function Jogadores() {
                 key={member.name}
                 name={member.name}
                 rank={member.rank}
-                status={member.status}
               />
             ))}
             
