@@ -13,7 +13,7 @@ export const Route = createFileRoute("/estatisticas/jogadores")({
   }),
 });
 
-function PlayerCard({ name, rank, status = "online" }: { name: string, rank: string, status?: "online" | "offline" }) {
+function PlayerCard({ name, rank }: { name: string, rank: string }) {
   return (
     <div className="bg-card border border-border p-6 rounded-sm hover:border-sand transition-all group relative overflow-hidden">
       <div className="flex items-center gap-4 mb-6">
