@@ -46,8 +46,8 @@ function TrioCard({ players }: { players: string[] }) {
 
 function Trios() {
   const trios = [
-    { players: ["Soldado I.", "Capitão A.", "Sargento S."] },
-    { players: ["Recruta Z.", "Major K.", "Corredor X."] },
+    { players: ["--", "--", "--"] },
+    { players: ["--", "--", "--"] },
   ];
 
   return (
@@ -60,7 +60,7 @@ function Trios() {
             <div>
               <div className="flex items-center gap-2 mb-2">
                 <Users className="w-4 h-4 text-burnt-red" />
-                <span className="text-xs font-mono text-burnt-red uppercase tracking-widest">Squad Formations</span>
+                <span className="text-xs font-mono text-burnt-red uppercase tracking-widest">Formações</span>
               </div>
               <h1 className="text-5xl md:text-6xl">Trios</h1>
             </div>

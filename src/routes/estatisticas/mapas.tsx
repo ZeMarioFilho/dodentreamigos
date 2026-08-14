@@ -59,7 +59,7 @@ function Mapas() {
             <div>
               <div className="flex items-center gap-2 mb-2">
                 <Map className="w-4 h-4 text-burnt-red" />
-                <span className="text-xs font-mono text-burnt-red uppercase tracking-widest">Theater of Operations</span>
+                <span className="text-xs font-mono text-burnt-red uppercase tracking-widest">Locais de Jogo</span>
               </div>
               <h1 className="text-5xl md:text-6xl">Mapas</h1>
             </div>
@@ -81,12 +81,12 @@ function Mapas() {
                 <Info className="w-6 h-6 text-burnt-red" />
               </div>
               <div>
-                <h3 className="text-2xl mb-4">Critérios de Vitória</h3>
+                <h3 className="text-2xl mb-4">Nossa história também está nos logs</h3>
                 <p className="text-muted-foreground text-sm leading-relaxed mb-4 max-w-3xl">
-                  Futuramente, distinguiremos visualmente entre <span className="text-off-white font-bold uppercase">Vitória de Round</span> e <span className="text-off-white font-bold uppercase">Vitória de Mapa/Partida</span>. 
+                  Durante muito tempo jogamos apenas por diversão, sem registrar nossa história. Agora estamos transformando esses registros em um arquivo oficial.
                 </p>
                 <p className="text-muted-foreground text-sm leading-relaxed max-w-3xl">
-                  A regra definitiva para o cálculo de aproveitamento por mapa será implementada somente após a análise técnica dos logs, garantindo que o ranking reflita a realidade competitiva do grupo.
+                  As estatísticas reais de mapas e vitórias estão sendo reconstruídas e serão incorporadas futuramente.
                 </p>
               </div>
             </div>

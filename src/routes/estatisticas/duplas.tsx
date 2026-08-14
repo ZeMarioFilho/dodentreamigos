@@ -58,9 +58,9 @@ function DuoCard({ p1, p2 }: { p1: string, p2: string }) {
 
 function Duplas() {
   const duos = [
-    { p1: "Soldado I.", p2: "Capitão A." },
-    { p1: "Sargento S.", p2: "Recruta Z." },
-    { p1: "Major K.", p2: "Corredor X." },
+    { p1: "--", p2: "--" },
+    { p1: "--", p2: "--" },
+    { p1: "--", p2: "--" },
   ];
 
   return (
@@ -73,7 +73,7 @@ function Duplas() {
             <div>
               <div className="flex items-center gap-2 mb-2">
                 <Users className="w-4 h-4 text-burnt-red" />
-                <span className="text-xs font-mono text-burnt-red uppercase tracking-widest">Tactical Partnerships</span>
+                <span className="text-xs font-mono text-burnt-red uppercase tracking-widest">Parcerias</span>
               </div>
               <h1 className="text-5xl md:text-6xl">Duplas</h1>
             </div>

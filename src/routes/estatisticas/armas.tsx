@@ -67,7 +67,7 @@ function Armas() {
             <div>
               <div className="flex items-center gap-2 mb-2">
                 <Target className="w-4 h-4 text-burnt-red" />
-                <span className="text-xs font-mono text-burnt-red uppercase tracking-widest">Armory Statistics</span>
+                <span className="text-xs font-mono text-burnt-red uppercase tracking-widest">Estatísticas de Equipamento</span>
               </div>
               <h1 className="text-5xl md:text-6xl">Armas</h1>
             </div>
@@ -87,9 +87,9 @@ function Armas() {
             <div className="flex items-start gap-4">
               <Info className="w-6 h-6 text-sand mt-1" />
               <div>
-                <h3 className="text-xl mb-4 italic">Dados Balísticos</h3>
+                <h3 className="text-xl mb-4 italic">Nossa história também está nos logs</h3>
                 <p className="text-muted-foreground text-sm max-w-3xl leading-relaxed">
-                  As estatísticas de armas incluirão futuramente: total de baixas, precisão (hits/shots), distância média de combate e headshots. Estes dados são fundamentais para entender o estilo de jogo de cada integrante da comunidade DEA.
+                  Os dados reais de desempenho com cada equipamento estão sendo reconstruídos a partir dos logs históricos do servidor privado.
                 </p>
               </div>
             </div>

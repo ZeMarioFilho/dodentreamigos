@@ -50,21 +50,21 @@ function Estatisticas() {
             <div>
               <div className="flex items-center gap-2 mb-2">
                 <div className="w-2 h-2 bg-burnt-red animate-pulse"></div>
-                <span className="text-xs font-mono text-burnt-red uppercase tracking-widest">Live Intelligence Data</span>
+                <span className="text-xs font-mono text-burnt-red uppercase tracking-widest">Registros Históricos</span>
               </div>
               <h1 className="text-5xl md:text-6xl">Visão Geral</h1>
             </div>
             <div className="bg-burnt-red/10 border border-burnt-red/20 px-4 py-2 rounded-sm">
-              <span className="text-xs font-mono text-burnt-red uppercase">DEMO DATA — MODO DE VISUALIZAÇÃO</span>
+              <span className="text-xs font-mono text-burnt-red uppercase">EM RECONSTRUÇÃO</span>
             </div>
           </div>
 
           <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-4 mb-8">
-            <StatCard label="Noites Jogadas" value="128" icon={Users} />
-            <StatCard label="Mapas Jogados" value="542" icon={Map} color="sand" />
-            <StatCard label="Rounds" value="2,184" icon={Sword} />
-            <StatCard label="Total Kills" value="12,450" icon={Target} color="red" />
-            <StatCard label="Bandeiras" value="890" icon={Flag} color="sand" />
+            <StatCard label="Noites Jogadas" value="--" icon={Users} />
+            <StatCard label="Mapas Jogados" value="--" icon={Map} color="sand" />
+            <StatCard label="Rounds" value="--" icon={Sword} />
+            <StatCard label="Total Kills" value="--" icon={Target} color="red" />
+            <StatCard label="Bandeiras" value="--" icon={Flag} color="sand" />
           </div>
 
           <div className="grid lg:grid-cols-3 gap-8">
@@ -107,7 +107,7 @@ function Estatisticas() {
                           </div>
                           <span className="text-off-white font-medium">Jogador {i}</span>
                         </div>
-                        <span className="font-mono text-sand">{(2.5 - i * 0.2).toFixed(2)}</span>
+                        <span className="font-mono text-sand">--</span>
                       </div>
                     ))}
                   </div>
@@ -121,9 +121,9 @@ function Estatisticas() {
                         <span className="text-off-white font-mono text-sm group-hover:text-sand transition-colors">{map}</span>
                         <div className="flex items-center gap-2 w-24">
                           <div className="h-1 bg-border flex-grow overflow-hidden">
-                            <div className="h-full bg-military-green" style={{ width: `${100 - i * 15}%` }}></div>
+                            <div className="h-full bg-military-green" style={{ width: `0%` }}></div>
                           </div>
-                          <span className="font-mono text-[10px] text-muted-foreground">{100 - i * 15}%</span>
+                          <span className="font-mono text-[10px] text-muted-foreground">--%</span>
                         </div>
                       </div>
                     ))}
@@ -134,12 +134,12 @@ function Estatisticas() {
 
             <div className="space-y-8">
               <div className="bg-card border border-border rounded-sm p-6 border-l-4 border-l-burnt-red">
-                <h3 className="text-xl mb-4 text-burnt-red">Atenção ao Operador</h3>
+                <h3 className="text-xl mb-4 text-burnt-red">Nossa história também está nos logs</h3>
                 <p className="text-sm text-muted-foreground leading-relaxed mb-4">
-                  Os dados apresentados nesta tela são meramente demonstrativos para fins de interface visual (Sprint 1).
+                  Durante muito tempo jogamos apenas por diversão, sem registrar nossa história. Com o passar dos anos começamos a guardar os registros das partidas.
                 </p>
                 <p className="text-sm text-muted-foreground leading-relaxed">
-                  O processamento dos 22 logs reais será realizado em uma etapa posterior, definindo as métricas oficiais de desempenho do DEA.
+                  Agora estamos transformando esses registros em um arquivo da nossa história. As estatísticas reais estão sendo reconstruídas.
                 </p>
               </div>
 
