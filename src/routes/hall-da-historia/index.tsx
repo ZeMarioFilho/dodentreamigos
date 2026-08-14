@@ -44,40 +44,40 @@ function HallDaHistoria() {
 
           <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-8 mb-16">
             <RecordCard 
-              category="Recorde de Eficiência"
-              title="A Sequência Dourada"
-              description="Recorde histórico de vitórias consecutivas em uma única noite de jogos no servidor privado."
+              category="Recorde"
+              title="--"
+              description="Aguardando logs para registrar o primeiro recorde histórico oficial."
               icon={Flame}
               variant="gold"
             />
             <RecordCard 
-              category="Lealdade"
-              title="Desde o Almoço"
-              description="Homenagem aos integrantes que jogam juntos desde as primeiras partidas nos anos 2000."
+              category="Amizade"
+              title="DESDE 2006"
+              description="Homenagem aos integrantes que jogam juntos desde o início da nossa jornada no Day of Defeat."
               icon={History}
             />
             <RecordCard 
               category="Habilidade"
-              title="Sniper de Donner"
-              description="Maior precisão registrada com a Springfield nos becos estreitos do mapa Donner."
+              title="--"
+              description="Aguardando registros de precisão e desempenho tático."
               icon={Star}
             />
             <RecordCard 
-              category="Amizade"
-              title="A Dupla Dinâmica"
-              description="A parceria que mais bandeiras capturou em conjunto, demonstrando o verdadeiro espírito de equipe."
+              category="Equipe"
+              title="--"
+              description="Aguardando registros de cooperação e objetivos conquistados."
               icon={Award}
             />
             <RecordCard 
               category="Momentos"
-              title="A Virada Heróica"
-              description="Uma partida inesquecível onde a vitória foi conquistada nos segundos finais, com apenas um jogador de pé."
+              title="--"
+              description="Espaço reservado para as partidas inesquecíveis da nossa comunidade."
               icon={Medal}
             />
             <RecordCard 
-              category="Curiosidade"
-              title="O Pacifista"
-              description="Jogador que conseguiu capturar todas as bandeiras sem disparar um único tiro (Demos Históricas)."
+              category="Destaque"
+              title="--"
+              description="Reservado para feitos excepcionais registrados nos logs."
               icon={Award}
             />
           </div>
