@@ -3,7 +3,7 @@ import { Navbar } from "@/components/layout/Navbar";
 import { Footer } from "@/components/layout/Footer";
 import { Medal, Star, Flame, History, Award } from "lucide-react";
 
-export const Route = createFileRoute("/hall-da-historia")({
+export const Route = createFileRoute("/hall-da-historia/")({
   component: HallDaHistoria,
   head: () => ({
     title: "Hall da História | DEA — DOD Entre Amigos",

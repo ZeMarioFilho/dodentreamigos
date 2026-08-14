@@ -3,7 +3,7 @@ import { Navbar } from "@/components/layout/Navbar";
 import { Footer } from "@/components/layout/Footer";
 import { Trophy, Award, Star, ShieldCheck, Target } from "lucide-react";
 
-export const Route = createFileRoute("/rankings")({
+export const Route = createFileRoute("/rankings/")({
   component: Rankings,
   head: () => ({
     title: "Rankings | DEA — DOD Entre Amigos",
