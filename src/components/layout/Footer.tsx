@@ -16,7 +16,7 @@ export function Footer() {
 
         <div className="flex flex-col items-center md:items-end gap-2">
           <div className="text-xs font-mono text-muted-foreground tracking-tighter opacity-50">
-            LOC: [BR, CA, US, IE] // VER: 2026.08.14
+            LOC: [BR, CA, US, IE]
           </div>
           <p className="text-muted-foreground text-xs uppercase tracking-widest">
             &copy; {new Date().getFullYear()} DEA — DOD Entre Amigos
