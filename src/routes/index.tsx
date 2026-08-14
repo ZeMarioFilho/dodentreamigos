@@ -39,9 +39,8 @@ function Index() {
             </div>
             
             <h1 className="text-7xl md:text-9xl font-display text-off-white tracking-tighter mb-4 flex flex-col items-center">
-              <span className="text-burnt-red text-5xl md:text-7xl mb-[-1rem] md:mb-[-2rem] opacity-80">DOD</span>
               <span>DEA</span>
-              <span className="text-xl md:text-2xl tracking-[0.3em] font-sans font-bold opacity-60 mt-2">Entre Amigos</span>
+              <span className="text-xl md:text-2xl tracking-[0.3em] font-sans font-bold opacity-60 mt-2">DOD Entre Amigos</span>
             </h1>
             
             <p className="text-2xl md:text-3xl text-sand font-medium mb-8 italic">
@@ -64,12 +63,12 @@ function Index() {
           
           {/* Background decorative elements */}
           <div className="absolute bottom-10 left-10 text-xs font-mono text-muted-foreground/30 hidden lg:block">
-            RECIFE / OLINDA / PAULISTA / JOÃO PESSOA<br />
-            MONTREAL / TORONTO / DUBLIN / ORLANDO / BUFFALO
+            BRASIL: RECIFE / OLINDA / PAULISTA / JOÃO PESSOA<br />
+            CANADÁ: MONTREAL / TORONTO | EUA: ORLANDO / BUFFALO | IRLANDA: DUBLIN
           </div>
           <div className="absolute top-20 right-10 text-xs font-mono text-muted-foreground/30 hidden lg:block uppercase tracking-widest">
             DESDE 2006<br />
-            DOD ENTRE AMIGOS
+            DEA — DOD ENTRE AMIGOS
           </div>
         </section>
 
@@ -86,17 +85,17 @@ function Index() {
             
             <div className="p-8 border border-border bg-card hover:border-military-green transition-colors group">
               <Globe className="w-10 h-10 text-burnt-red mb-6 group-hover:scale-110 transition-transform" />
-              <h3 className="text-2xl mb-4">Conexão Global</h3>
+              <h3 className="text-2xl mb-4">Amigos Espalhados pelo Mundo</h3>
               <p className="text-muted-foreground leading-relaxed">
-                Brasil, Canadá, EUA e Irlanda. Amigos espalhados pelo mundo, mas sempre juntos.
+                Estamos em lugares diferentes. Continuamos juntos. A distância física não é páreo para a amizade que continuamos cultivando juntos.
               </p>
             </div>
             
             <div className="p-8 border border-border bg-card hover:border-military-green transition-colors group">
               <Shield className="w-10 h-10 text-burnt-red mb-6 group-hover:scale-110 transition-transform" />
-              <h3 className="text-2xl mb-4">Mais que um Grupo</h3>
+              <h3 className="text-2xl mb-4">O Que Nos Une</h3>
               <p className="text-muted-foreground leading-relaxed">
-                Não somos apenas competitivos. Somos amigos, familiares e colegas unidos por uma paixão compartilhada e pela história.
+                O Day of Defeat é o nosso ponto de encontro. Mas o que mantém essa história viva é a amizade. Somos amigos, antigos colegas, familiares e convidados.
               </p>
             </div>
           </div>
@@ -116,7 +115,7 @@ function Index() {
           </div>
           {/* Faded background text */}
           <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 text-[15rem] font-display text-off-white/[0.02] whitespace-nowrap pointer-events-none select-none">
-            UMA AMIZADE QUE ATRAVESSOU FRONTEIRAS
+            DEA — DOD ENTRE AMIGOS
           </div>
         </section>
       </main>
