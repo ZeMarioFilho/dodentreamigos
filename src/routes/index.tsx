@@ -2,6 +2,7 @@ import { createFileRoute } from "@tanstack/react-router";
 import { Navbar } from "@/components/layout/Navbar";
 import { Footer } from "@/components/layout/Footer";
 import { ArrowRight, Globe, Shield, History } from "lucide-react";
+import heroBannerAsset from "@/assets/dea-banner-home.png.asset.json";
 
 export const Route = createFileRoute("/")({
   component: Index,
@@ -25,8 +26,12 @@ function Index() {
       <main className="flex-grow pt-16">
         {/* Hero Section */}
         <section className="relative h-[90vh] flex items-center justify-center overflow-hidden border-b border-border military-grid scanline">
-          {/* Subtle noise/texture overlay would go here */}
-          <div className="absolute inset-0 bg-gradient-to-b from-coal/50 via-coal/80 to-coal z-0" />
+          {/* Hero Banner Image */}
+          <div 
+            className="absolute inset-0 z-0 bg-cover bg-center"
+            style={{ backgroundImage: `url(${heroBannerAsset.url})` }}
+          />
+          <div className="absolute inset-0 bg-gradient-to-b from-coal/60 via-coal/40 to-coal z-0" />
           
           <div className="relative z-10 text-center px-4 max-w-4xl animate-in fade-in slide-in-from-bottom-8 duration-1000">
             <div className="inline-block px-3 py-1 bg-burnt-red/20 border border-burnt-red/30 rounded-sm text-burnt-red text-xs font-mono tracking-widest mb-6 uppercase">
