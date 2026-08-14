@@ -19,12 +19,9 @@ export function Footer() {
             LOC: [BR, CA, US, IE] // VER: 2026.08.14
           </div>
           <p className="text-muted-foreground text-xs uppercase tracking-widest">
-            &copy; {new Date().getFullYear()} DEA Clan. All rights reserved.
+            &copy; {new Date().getFullYear()} DEA — DOD Entre Amigos
           </p>
           <div className="flex gap-4 mt-2">
-            <span className="text-[10px] text-burnt-red font-mono uppercase animate-pulse">
-              ● Server Status: Online
-            </span>
           </div>
         </div>
       </div>

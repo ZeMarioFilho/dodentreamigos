@@ -73,7 +73,7 @@ function Duplas() {
             <div>
               <div className="flex items-center gap-2 mb-2">
                 <Users className="w-4 h-4 text-burnt-red" />
-                <span className="text-xs font-mono text-burnt-red uppercase tracking-widest">Tactical Partnerships</span>
+                <span className="text-xs font-mono text-burnt-red uppercase tracking-widest">Parcerias</span>
               </div>
               <h1 className="text-5xl md:text-6xl">Duplas</h1>
             </div>

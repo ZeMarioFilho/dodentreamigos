@@ -99,7 +99,7 @@ function Rankings() {
               Os rankings acima utilizam nomes e dados fictícios para esta sprint. As posições oficiais serão determinadas após a análise detalhada dos logs do servidor privado.
             </p>
             <div className="absolute top-0 right-0 p-4 font-mono text-[10px] text-muted-foreground/20 uppercase">
-              Classified // DEA Priority
+              REGISTRO INTERNO // DEA
             </div>
           </div>
         </div>

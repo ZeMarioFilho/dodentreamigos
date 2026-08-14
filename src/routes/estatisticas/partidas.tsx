@@ -61,7 +61,7 @@ function Partidas() {
             <div>
               <div className="flex items-center gap-2 mb-2">
                 <Sword className="w-4 h-4 text-burnt-red" />
-                <span className="text-xs font-mono text-burnt-red uppercase tracking-widest">Combat Records</span>
+                <span className="text-xs font-mono text-burnt-red uppercase tracking-widest">Registros de Partidas</span>
               </div>
               <h1 className="text-5xl md:text-6xl">Partidas</h1>
             </div>

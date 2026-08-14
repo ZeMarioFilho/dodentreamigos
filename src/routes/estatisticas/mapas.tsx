@@ -59,7 +59,7 @@ function Mapas() {
             <div>
               <div className="flex items-center gap-2 mb-2">
                 <Map className="w-4 h-4 text-burnt-red" />
-                <span className="text-xs font-mono text-burnt-red uppercase tracking-widest">Theater of Operations</span>
+                <span className="text-xs font-mono text-burnt-red uppercase tracking-widest">Locais de Jogo</span>
               </div>
               <h1 className="text-5xl md:text-6xl">Mapas</h1>
             </div>

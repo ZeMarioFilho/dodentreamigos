@@ -69,12 +69,12 @@ function Jogadores() {
             <div>
               <div className="flex items-center gap-2 mb-2">
                 <Users className="w-4 h-4 text-burnt-red" />
-                <span className="text-xs font-mono text-burnt-red uppercase tracking-widest">Active Personnel</span>
+                <span className="text-xs font-mono text-burnt-red uppercase tracking-widest">Integrantes Ativos</span>
               </div>
               <h1 className="text-5xl md:text-6xl">Jogadores</h1>
             </div>
             <div className="text-muted-foreground text-sm font-mono uppercase">
-              Total Efetivo: {members.length} / --
+              Total: {members.length} / --
             </div>
           </div>
 
@@ -99,7 +99,7 @@ function Jogadores() {
 
           <div className="mt-20 p-8 border border-border bg-card/50 text-center relative overflow-hidden">
             <Target className="w-10 h-10 text-burnt-red mx-auto mb-4 opacity-50" />
-            <h3 className="text-2xl mb-2 italic">Inteligência Individual</h3>
+            <h3 className="text-2xl mb-2 italic">Registros Individuais</h3>
             <p className="text-muted-foreground max-w-2xl mx-auto text-sm leading-relaxed">
               As fichas individuais de cada jogador serão populadas com estatísticas detalhadas (SteamID, mapas, armas favoritas, etc.) na próxima sprint, após a extração de dados dos logs.
             </p>

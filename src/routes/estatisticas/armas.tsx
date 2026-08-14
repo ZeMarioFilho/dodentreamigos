@@ -67,7 +67,7 @@ function Armas() {
             <div>
               <div className="flex items-center gap-2 mb-2">
                 <Target className="w-4 h-4 text-burnt-red" />
-                <span className="text-xs font-mono text-burnt-red uppercase tracking-widest">Armory Statistics</span>
+                <span className="text-xs font-mono text-burnt-red uppercase tracking-widest">Estatísticas de Equipamento</span>
               </div>
               <h1 className="text-5xl md:text-6xl">Armas</h1>
             </div>

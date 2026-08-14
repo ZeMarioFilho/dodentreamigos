@@ -88,7 +88,7 @@ function HallDaHistoria() {
               O Hall da História é um espaço vivo. Novos recordes são registrados a cada sessão. Continue jogando, continue criando memórias.
             </p>
             <div className="inline-block px-6 py-2 border border-military-green text-military-green font-mono text-xs uppercase tracking-[0.2em]">
-              Archive Active // Waiting for Next Round
+              Arquivo Ativo // Aguardando Próximo Mapa
             </div>
           </div>
         </div>

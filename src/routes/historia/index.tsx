@@ -7,7 +7,7 @@ export const Route = createFileRoute("/historia/")({
   head: () => ({
     title: "Nossa História | DEA — DOD Entre Amigos",
     meta: [
-      { name: "description", content: "A jornada do grupo DEA desde 2005 até os dias de hoje." },
+      { name: "description", content: "A jornada do grupo DEA desde 2006 até os dias de hoje." },
     ],
   }),
 });
@@ -31,33 +31,33 @@ function TimelineItem({ year, title, description, side = "left" }: { year: strin
 function Historia() {
   const events = [
     {
-      year: "2005 – 2007",
+      year: "2006",
       title: "O Começo",
-      description: "Colegas de trabalho em uma empresa de plano de saúde descobrem o Day of Defeat e começam a jogar durante o horário de almoço, após sessões intensas de Need for Speed.",
+      description: "É aqui que começa nossa história com o Day of Defeat. Alguns integrantes trabalhavam juntos em uma empresa de plano de saúde e o jogo passou a fazer parte da rotina durante o horário de almoço.",
       side: "left" as const
     },
     {
-      year: "2008 – 2019",
-      title: "Cada um seguiu seu caminho",
-      description: "Os integrantes deixam de trabalhar juntos e seguem diferentes caminhos profissionais e pessoais, mudando de cidades e até de países.",
+      year: "CADA UM SEGUE SEU CAMINHO",
+      title: "Trajetórias Próprias",
+      description: "Os anos passaram e cada um seguiu sua própria trajetória. Vieram novas empresas, cidades, trabalhos e países, mas a base da amizade permaneceu.",
       side: "right" as const
     },
     {
       year: "2020",
       title: "O Reencontro",
-      description: "Durante a pandemia, antigos colegas retomam o contato. A nostalgia fala mais alto e surge a ideia de voltar a jogar Day of Defeat online.",
+      description: "Durante a pandemia, antigos amigos voltaram a se procurar. Márcios (DELTA), morando no Canadá, retomou o contato e surgiu a ideia de voltar a jogar online.",
       side: "left" as const
     },
     {
       year: "2020 – HOJE",
       title: "A História Continua",
-      description: "O grupo passa a jogar regularmente em um servidor privado, mantendo a amizade viva no campo de batalha virtual, mapa após mapa.",
+      description: "O Day of Defeat voltou a reunir o grupo regularmente. Hoje existe um servidor privado utilizado pelo grupo e convidados.",
       side: "right" as const
     },
     {
       year: "HOJE",
       title: "Amigos espalhados pelo mundo",
-      description: "Integrantes vivem no Brasil, Canadá, Estados Unidos e Irlanda. O jogo é o elemento que nos mantém reunidos, não importa a distância.",
+      description: "Distantes fisicamente (Brasil, Canadá, EUA, Irlanda), mas ainda juntos. A amizade é o verdadeiro motivo de continuarmos existindo.",
       side: "left" as const
     }
   ];
@@ -95,7 +95,7 @@ function Historia() {
             "Não é apenas sobre o jogo. É sobre continuar juntos."
           </p>
           <p className="text-muted-foreground text-sm uppercase tracking-widest">
-            — DEA Clan
+            — DEA — DOD Entre Amigos
           </p>
         </div>
       </main>

@@ -30,7 +30,7 @@ function Index() {
           
           <div className="relative z-10 text-center px-4 max-w-4xl animate-in fade-in slide-in-from-bottom-8 duration-1000">
             <div className="inline-block px-3 py-1 bg-burnt-red/20 border border-burnt-red/30 rounded-sm text-burnt-red text-xs font-mono tracking-widest mb-6 uppercase">
-              Established 2005
+              Desde 2006
             </div>
             
             <h1 className="text-7xl md:text-9xl font-display text-off-white tracking-tighter mb-4 flex flex-col items-center">
@@ -59,13 +59,12 @@ function Index() {
           
           {/* Background decorative elements */}
           <div className="absolute bottom-10 left-10 text-xs font-mono text-muted-foreground/30 hidden lg:block">
-            LAT: -23.5505 / LONG: -46.6333<br />
-            LAT: 45.4215 / LONG: -75.6972<br />
-            LAT: 53.3498 / LONG: -6.2603
+            RECIFE / OLINDA / PAULISTA / JOÃO PESSOA<br />
+            MONTREAL / TORONTO / DUBLIN / ORLANDO / BUFFALO
           </div>
           <div className="absolute top-20 right-10 text-xs font-mono text-muted-foreground/30 hidden lg:block uppercase tracking-widest">
-            Origin: Lunch Break Sessions<br />
-            Game: Day of Defeat (v1.3)
+            DESDE 2006<br />
+            DOD ENTRE AMIGOS
           </div>
         </section>
 
@@ -84,13 +83,13 @@ function Index() {
               <Globe className="w-10 h-10 text-burnt-red mb-6 group-hover:scale-110 transition-transform" />
               <h3 className="text-2xl mb-4">Conexão Global</h3>
               <p className="text-muted-foreground leading-relaxed">
-                Brasil, Canadá, EUA e Irlanda. A distância física não é páreo para a conexão que mantemos no campo de batalha virtual.
+                Brasil, Canadá, EUA e Irlanda. Amigos espalhados pelo mundo, mas sempre juntos.
               </p>
             </div>
             
             <div className="p-8 border border-border bg-card hover:border-military-green transition-colors group">
               <Shield className="w-10 h-10 text-burnt-red mb-6 group-hover:scale-110 transition-transform" />
-              <h3 className="text-2xl mb-4">Mais que um Clã</h3>
+              <h3 className="text-2xl mb-4">Mais que um Grupo</h3>
               <p className="text-muted-foreground leading-relaxed">
                 Não somos apenas competitivos. Somos amigos, familiares e colegas unidos por uma paixão compartilhada e pela história.
               </p>
@@ -101,18 +100,18 @@ function Index() {
         {/* Call to action section */}
         <section className="py-24 px-4 bg-military-green/5 border-y border-border relative overflow-hidden">
           <div className="max-w-4xl mx-auto text-center relative z-10">
-            <h2 className="text-4xl md:text-5xl mb-6">Amigos no jogo. Amigos na vida.</h2>
+            <h2 className="text-4xl md:text-5xl mb-6 font-display">Amigos no jogo. Amigos na vida.</h2>
             <p className="text-xl text-sand mb-10 italic">
               "Não é apenas sobre o jogo. É sobre continuar juntos."
             </p>
             <div className="w-24 h-1 bg-burnt-red mx-auto mb-10" />
             <p className="text-muted-foreground">
-              O DEA não é um grupo aberto ao público geral. Somos uma comunidade privada onde o respeito e a amizade vêm antes de qualquer kill.
+              O DEA não é um grupo aberto ao público geral. Somos uma comunidade de amigos onde o respeito e a amizade vêm antes de qualquer resultado.
             </p>
           </div>
           {/* Faded background text */}
           <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 text-[15rem] font-display text-off-white/[0.02] whitespace-nowrap pointer-events-none select-none">
-            FRIENDSHIP ACROSS BORDERS
+            UMA AMIZADE QUE ATRAVESSOU FRONTEIRAS
           </div>
         </section>
       </main>
