@@ -1,5 +1,6 @@
 import { Link } from "@tanstack/react-router";
 import { Menu, X, History, BarChart3, Trophy, Medal, Home } from "lucide-react";
+import logoAsset from "@/assets/Logo_Principal.png.asset.json";
 import { useState } from "react";
 
 export function Navbar() {
@@ -18,10 +19,12 @@ export function Navbar() {
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="flex items-center justify-between h-16">
           <div className="flex items-center">
-            <Link to="/" className="flex items-center gap-2 group">
-              <div className="w-8 h-8 bg-olive-drab flex items-center justify-center rounded-sm border border-military-green rotate-45 group-hover:rotate-0 transition-transform duration-300">
-                <span className="text-off-white font-display text-lg -rotate-45 group-hover:rotate-0 transition-transform duration-300">D</span>
-              </div>
+            <Link to="/" className="flex items-center gap-3 group">
+              <img 
+                src={logoAsset.url} 
+                alt="DEA Logo" 
+                className="w-12 h-12 object-contain group-hover:scale-105 transition-transform duration-300"
+              />
               <span className="text-off-white font-display text-2xl tracking-wider">DEA</span>
             </Link>
           </div>
