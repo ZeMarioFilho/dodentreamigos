@@ -11,6 +11,7 @@
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as EstatisticasIndexRouteImport } from './routes/estatisticas/index'
+import { Route as EstatisticasJogadoresRouteImport } from './routes/estatisticas/jogadores'
 import { Route as HallDaHistoriaIndexRouteImport } from './routes/hall-da-historia/index'
 import { Route as HistoriaIndexRouteImport } from './routes/historia/index'
 import { Route as RankingsIndexRouteImport } from './routes/rankings/index'
@@ -23,6 +24,11 @@ const IndexRoute = IndexRouteImport.update({
 const EstatisticasIndexRoute = EstatisticasIndexRouteImport.update({
   id: '/estatisticas/',
   path: '/estatisticas/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const EstatisticasJogadoresRoute = EstatisticasJogadoresRouteImport.update({
+  id: '/estatisticas/jogadores',
+  path: '/estatisticas/jogadores',
   getParentRoute: () => rootRouteImport,
 } as any)
 const HallDaHistoriaIndexRoute = HallDaHistoriaIndexRouteImport.update({
@@ -43,6 +49,7 @@ const RankingsIndexRoute = RankingsIndexRouteImport.update({
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
+  '/estatisticas/jogadores': typeof EstatisticasJogadoresRoute
   '/estatisticas/': typeof EstatisticasIndexRoute
   '/hall-da-historia/': typeof HallDaHistoriaIndexRoute
   '/historia/': typeof HistoriaIndexRoute
@@ -50,6 +57,7 @@ export interface FileRoutesByFullPath {
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
+  '/estatisticas/jogadores': typeof EstatisticasJogadoresRoute
   '/estatisticas': typeof EstatisticasIndexRoute
   '/hall-da-historia': typeof HallDaHistoriaIndexRoute
   '/historia': typeof HistoriaIndexRoute
@@ -58,6 +66,7 @@ export interface FileRoutesByTo {
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
+  '/estatisticas/jogadores': typeof EstatisticasJogadoresRoute
   '/estatisticas/': typeof EstatisticasIndexRoute
   '/hall-da-historia/': typeof HallDaHistoriaIndexRoute
   '/historia/': typeof HistoriaIndexRoute
@@ -66,12 +75,24 @@ export interface FileRoutesById {
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
   fullPaths:
-    '/' | '/estatisticas/' | '/hall-da-historia/' | '/historia/' | '/rankings/'
+    | '/'
+    | '/estatisticas/jogadores'
+    | '/estatisticas/'
+    | '/hall-da-historia/'
+    | '/historia/'
+    | '/rankings/'
   fileRoutesByTo: FileRoutesByTo
-  to: '/' | '/estatisticas' | '/hall-da-historia' | '/historia' | '/rankings'
+  to:
+    | '/'
+    | '/estatisticas/jogadores'
+    | '/estatisticas'
+    | '/hall-da-historia'
+    | '/historia'
+    | '/rankings'
   id:
     | '__root__'
     | '/'
+    | '/estatisticas/jogadores'
     | '/estatisticas/'
     | '/hall-da-historia/'
     | '/historia/'
@@ -80,6 +101,7 @@ export interface FileRouteTypes {
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
+  EstatisticasJogadoresRoute: typeof EstatisticasJogadoresRoute
   EstatisticasIndexRoute: typeof EstatisticasIndexRoute
   HallDaHistoriaIndexRoute: typeof HallDaHistoriaIndexRoute
   HistoriaIndexRoute: typeof HistoriaIndexRoute
@@ -100,6 +122,13 @@ declare module '@tanstack/react-router' {
       path: '/estatisticas'
       fullPath: '/estatisticas/'
       preLoaderRoute: typeof EstatisticasIndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/estatisticas/jogadores': {
+      id: '/estatisticas/jogadores'
+      path: '/estatisticas/jogadores'
+      fullPath: '/estatisticas/jogadores'
+      preLoaderRoute: typeof EstatisticasJogadoresRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/hall-da-historia/': {
@@ -128,6 +157,7 @@ declare module '@tanstack/react-router' {
 
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
+  EstatisticasJogadoresRoute: EstatisticasJogadoresRoute,
   EstatisticasIndexRoute: EstatisticasIndexRoute,
   HallDaHistoriaIndexRoute: HallDaHistoriaIndexRoute,
   HistoriaIndexRoute: HistoriaIndexRoute,
