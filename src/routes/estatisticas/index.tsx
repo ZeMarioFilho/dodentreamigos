@@ -1,9 +1,9 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { Navbar } from "@/components/layout/Navbar";
 import { Footer } from "@/components/layout/Footer";
-import { Users, Map, Sword, Target, Flag, TrendingUp } from "lucide-react";
+import { Users, Map, Sword, Target, Flag, TrendingUp, Medal } from "lucide-react";
 
-export const Route = createFileRoute("/estatisticas")({
+export const Route = createFileRoute("/estatisticas/")({
   component: Estatisticas,
   head: () => ({
     title: "Estatísticas | DEA — DOD Entre Amigos",

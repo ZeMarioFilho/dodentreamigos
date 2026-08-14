@@ -10,33 +10,53 @@
 
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
+import { Route as EstatisticasIndexRouteImport } from './routes/estatisticas/index'
+import { Route as HistoriaIndexRouteImport } from './routes/historia/index'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
   path: '/',
   getParentRoute: () => rootRouteImport,
 } as any)
+const EstatisticasIndexRoute = EstatisticasIndexRouteImport.update({
+  id: '/estatisticas/',
+  path: '/estatisticas/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const HistoriaIndexRoute = HistoriaIndexRouteImport.update({
+  id: '/historia/',
+  path: '/historia/',
+  getParentRoute: () => rootRouteImport,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
+  '/estatisticas/': typeof EstatisticasIndexRoute
+  '/historia/': typeof HistoriaIndexRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
+  '/estatisticas': typeof EstatisticasIndexRoute
+  '/historia': typeof HistoriaIndexRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
+  '/estatisticas/': typeof EstatisticasIndexRoute
+  '/historia/': typeof HistoriaIndexRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/'
+  fullPaths: '/' | '/estatisticas/' | '/historia/'
   fileRoutesByTo: FileRoutesByTo
-  to: '/'
-  id: '__root__' | '/'
+  to: '/' | '/estatisticas' | '/historia'
+  id: '__root__' | '/' | '/estatisticas/' | '/historia/'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
+  EstatisticasIndexRoute: typeof EstatisticasIndexRoute
+  HistoriaIndexRoute: typeof HistoriaIndexRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -48,11 +68,27 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof IndexRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/estatisticas/': {
+      id: '/estatisticas/'
+      path: '/estatisticas'
+      fullPath: '/estatisticas/'
+      preLoaderRoute: typeof EstatisticasIndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/historia/': {
+      id: '/historia/'
+      path: '/historia'
+      fullPath: '/historia/'
+      preLoaderRoute: typeof HistoriaIndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
   }
 }
 
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
+  EstatisticasIndexRoute: EstatisticasIndexRoute,
+  HistoriaIndexRoute: HistoriaIndexRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

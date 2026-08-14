@@ -2,7 +2,7 @@ import { createFileRoute } from "@tanstack/react-router";
 import { Navbar } from "@/components/layout/Navbar";
 import { Footer } from "@/components/layout/Footer";
 
-export const Route = createFileRoute("/historia")({
+export const Route = createFileRoute("/historia/")({
   component: Historia,
   head: () => ({
     title: "Nossa História | DEA — DOD Entre Amigos",
