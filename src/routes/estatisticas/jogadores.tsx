@@ -51,12 +51,12 @@ function PlayerCard({ name, rank, status = "online" }: { name: string, rank: str
 
 function Jogadores() {
   const members = [
-    { name: "Soldado Invernado", rank: "Veteran", status: "online" as const },
-    { name: "Capitão Almoço", rank: "Founder", status: "online" as const },
-    { name: "Sargento Stress", rank: "Veteran", status: "offline" as const },
-    { name: "Recruta Zero", rank: "Recruit", status: "offline" as const },
-    { name: "Major Kills", rank: "Officer", status: "online" as const },
-    { name: "Corredor X", rank: "Scout", status: "offline" as const },
+    { name: "DELTA", rank: "2006", status: "online" as const },
+    { name: "--", rank: "--", status: "online" as const },
+    { name: "--", rank: "--", status: "offline" as const },
+    { name: "--", rank: "--", status: "offline" as const },
+    { name: "--", rank: "--", status: "online" as const },
+    { name: "--", rank: "--", status: "offline" as const },
   ];
 
   return (

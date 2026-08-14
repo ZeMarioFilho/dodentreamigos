@@ -58,9 +58,9 @@ function DuoCard({ p1, p2 }: { p1: string, p2: string }) {
 
 function Duplas() {
   const duos = [
-    { p1: "Soldado I.", p2: "Capitão A." },
-    { p1: "Sargento S.", p2: "Recruta Z." },
-    { p1: "Major K.", p2: "Corredor X." },
+    { p1: "--", p2: "--" },
+    { p1: "--", p2: "--" },
+    { p1: "--", p2: "--" },
   ];
 
   return (

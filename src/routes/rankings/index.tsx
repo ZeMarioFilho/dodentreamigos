@@ -48,27 +48,27 @@ function RankingTable({ title, icon: Icon, items }: { title: string, icon: any, 
 
 function Rankings() {
   const generalRank = [
-    { name: "Soldado Invernado", score: "2,450" },
-    { name: "Capitão Almoço", score: "2,210" },
-    { name: "Sargento Stress", score: "1,980" },
-    { name: "Recruta Zero", score: "1,750" },
-    { name: "Tenente Brasil", score: "1,620" }
+    { name: "--", score: "--" },
+    { name: "--", score: "--" },
+    { name: "--", score: "--" },
+    { name: "--", score: "--" },
+    { name: "--", score: "--" }
   ];
 
   const killRank = [
-    { name: "Soldado Invernado", score: "420" },
-    { name: "Sargento Stress", score: "385" },
-    { name: "Capitão Almoço", score: "350" },
-    { name: "Major Kills", score: "310" },
-    { name: "Cabo Headshot", score: "295" }
+    { name: "--", score: "--" },
+    { name: "--", score: "--" },
+    { name: "--", score: "--" },
+    { name: "--", score: "--" },
+    { name: "--", score: "--" }
   ];
 
   const flagRank = [
-    { name: "Corredor X", score: "84" },
-    { name: "Papa Bandeira", score: "76" },
-    { name: "Soldado Invernado", score: "62" },
-    { name: "Capitão Almoço", score: "58" },
-    { name: "Infiltrado", score: "45" }
+    { name: "--", score: "--" },
+    { name: "--", score: "--" },
+    { name: "--", score: "--" },
+    { name: "--", score: "--" },
+    { name: "--", score: "--" }
   ];
 
   return (

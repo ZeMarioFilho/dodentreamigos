@@ -44,11 +44,11 @@ function MatchRow({ id, map, date, time, result }: { id: string, map: string, da
 
 function Partidas() {
   const matches = [
-    { id: "1024", map: "dod_donner", date: "14/08/2026", time: "22:15", result: "Vitória Allies" },
-    { id: "1023", map: "dod_avalanche", date: "14/08/2026", time: "22:00", result: "Vitória Axis" },
-    { id: "1022", map: "dod_flash", date: "14/08/2026", time: "21:45", result: "Empate" },
-    { id: "1021", map: "dod_anzio", date: "14/08/2026", time: "21:30", result: "Vitória Allies" },
-    { id: "1020", map: "dod_donner", date: "14/08/2026", time: "21:15", result: "Vitória Axis" },
+    { id: "----", map: "----------", date: "--/--/----", time: "--:--", result: "--" },
+    { id: "----", map: "----------", date: "--/--/----", time: "--:--", result: "--" },
+    { id: "----", map: "----------", date: "--/--/----", time: "--:--", result: "--" },
+    { id: "----", map: "----------", date: "--/--/----", time: "--:--", result: "--" },
+    { id: "----", map: "----------", date: "--/--/----", time: "--:--", result: "--" },
   ];
 
   return (
@@ -83,9 +83,9 @@ function Partidas() {
                 <Activity className="w-8 h-8 text-burnt-red" />
               </div>
               <div>
-                <h3 className="text-xl mb-2 italic">Análise de Campo</h3>
+                <h3 className="text-xl mb-2 italic">Nossa história também está nos logs</h3>
                 <p className="text-muted-foreground text-sm max-w-2xl">
-                  Cada partida listada representa um mapa com aproximadamente 15 minutos de duração. Futuramente, ao clicar em uma partida, será possível visualizar o placar detalhado, equipes e todos os eventos registrados no log.
+                  Estamos reconstruindo o arquivo das nossas partidas. Futuramente, será possível visualizar o placar detalhado e todos os eventos registrados em cada mapa jogado no servidor privado.
                 </p>
               </div>
             </div>

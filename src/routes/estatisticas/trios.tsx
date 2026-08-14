@@ -46,8 +46,8 @@ function TrioCard({ players }: { players: string[] }) {
 
 function Trios() {
   const trios = [
-    { players: ["Soldado I.", "Capitão A.", "Sargento S."] },
-    { players: ["Recruta Z.", "Major K.", "Corredor X."] },
+    { players: ["--", "--", "--"] },
+    { players: ["--", "--", "--"] },
   ];
 
   return (
