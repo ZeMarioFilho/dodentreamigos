@@ -52,7 +52,7 @@ function Index() {
               <img 
                 src={logoAsset.url} 
                 alt="DEA - DOD Entre Amigos" 
-                className="w-80 md:w-[450px] h-auto mb-4 drop-shadow-[0_0_20px_rgba(0,0,0,0.6)]"
+                className="w-96 md:w-[550px] h-auto mb-6 drop-shadow-[0_0_25px_rgba(0,0,0,0.7)]"
               />
             </div>
             
