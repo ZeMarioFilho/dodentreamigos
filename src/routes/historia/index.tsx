@@ -95,7 +95,7 @@ function Historia() {
             "Não é apenas sobre o jogo. É sobre continuar juntos."
           </p>
           <p className="text-muted-foreground text-sm uppercase tracking-widest">
-            — DEA — DOD Entre Amigos
+            DEA — DOD ENTRE AMIGOS
           </p>
         </div>
       </main>
