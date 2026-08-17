@@ -57,7 +57,7 @@ function Historia() {
     {
       year: "HOJE",
       title: "Amigos espalhados pelo mundo",
-      description: "Distantes fisicamente (Brasil, Canadá, EUA, Irlanda), mas ainda juntos. A amizade é o verdadeiro motivo de continuarmos existindo.",
+      description: "Distantes fisicamente (Brasil, Canadá, EUA, Irlanda), mas ainda juntos. A cidade de Cork na Irlanda e as demais no mundo nos conectam. A amizade é o verdadeiro motivo de continuarmos existindo.",
       side: "left" as const
     }
   ];

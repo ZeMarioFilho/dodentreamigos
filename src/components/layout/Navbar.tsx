@@ -1,5 +1,5 @@
 import { Link } from "@tanstack/react-router";
-import { Menu, X, History, BarChart3, Trophy, Medal, Home } from "lucide-react";
+import { Menu, X, History, BarChart3, Trophy, Medal, Home, Map, Award } from "lucide-react";
 import logoAsset from "@/assets/Logo_Principal.png.asset.json";
 import { useState } from "react";
 
@@ -11,6 +11,8 @@ export function Navbar() {
     { label: "Nossa História", to: "/historia", icon: History },
     { label: "Estatísticas", to: "/estatisticas", icon: BarChart3 },
     { label: "Rankings", to: "/rankings", icon: Trophy },
+    { label: "Mapas", to: "/mapas", icon: Map },
+    { label: "Conquistas", to: "/conquistas", icon: Award },
     { label: "Hall da História", to: "/hall-da-historia", icon: Medal },
   ];
 
