@@ -2,7 +2,7 @@ import { createFileRoute } from "@tanstack/react-router";
 import { Navbar } from "@/components/layout/Navbar";
 import { Footer } from "@/components/layout/Footer";
 import { ArrowRight, Globe, Shield, History } from "lucide-react";
-import logoAsset from "@/assets/Logo_Principal.png.asset.json";
+import logoAsset from "@/assets/DEA_-_Logo_horizontal.png.asset.json";
 import heroBgAsset from "@/assets/hero_background.png.asset.json";
 
 export const Route = createFileRoute("/")({
@@ -51,12 +51,9 @@ function Index() {
             <div className="mb-8 flex flex-col items-center">
               <img 
                 src={logoAsset.url} 
-                alt="DEA" 
-                className="w-32 md:w-40 h-auto mb-4 drop-shadow-[0_0_15px_rgba(0,0,0,0.5)]"
+                alt="DEA - DOD Entre Amigos" 
+                className="w-64 md:w-80 h-auto mb-4 drop-shadow-[0_0_15px_rgba(0,0,0,0.5)]"
               />
-              <span className="text-xl md:text-2xl tracking-[0.4em] font-sans font-bold text-off-white drop-shadow-lg opacity-90">
-                DOD ENTRE AMIGOS
-              </span>
             </div>
             
             <h1 className="text-4xl md:text-6xl font-display text-off-white tracking-wide mb-6 drop-shadow-lg">
