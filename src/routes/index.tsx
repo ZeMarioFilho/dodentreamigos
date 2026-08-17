@@ -75,6 +75,12 @@ function Index() {
                 VER ESTATÍSTICAS
               </button>
             </div>
+            
+            <div className="mt-12 pt-6 border-t border-off-white/10 max-w-2xl mx-auto">
+              <span className="text-[10px] md:text-xs font-mono text-off-white/40 uppercase tracking-[0.2em] leading-relaxed block">
+                BRASIL: RECIFE / OLINDA / PAULISTA / JOÃO PESSOA | CANADÁ: MONTREAL / TORONTO | EUA: ORLANDO / BUFFALO | IRLANDA: CORK
+              </span>
+            </div>
           </div>
         </section>
 
