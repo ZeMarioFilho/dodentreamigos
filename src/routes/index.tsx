@@ -26,7 +26,7 @@ function Index() {
       
       <main className="flex-grow pt-16">
         {/* HERO CINEMATOGRÁFICO */}
-        <section className="relative min-h-[100svh] md:min-h-[620px] md:max-h-[850px] flex items-center justify-center overflow-hidden border-b border-border">
+        <section className="relative min-h-svh md:min-h-[620px] md:max-h-[850px] flex items-center justify-center overflow-hidden border-b border-border">
           {/* Background Image */}
           <div 
             className="absolute inset-0 z-0 bg-cover bg-center bg-no-repeat"
