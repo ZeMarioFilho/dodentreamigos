@@ -75,6 +75,12 @@ function Index() {
                 VER ESTATÍSTICAS
               </button>
             </div>
+            
+            <div className="mt-12 pt-6 border-t border-off-white/10 max-w-2xl mx-auto">
+              <span className="text-[10px] md:text-xs font-mono text-off-white/40 uppercase tracking-[0.2em] leading-relaxed block">
+                BRASIL: RECIFE / OLINDA / PAULISTA / JOÃO PESSOA | CANADÁ: MONTREAL / TORONTO | EUA: ORLANDO / BUFFALO | IRLANDA: CORK
+              </span>
+            </div>
           </div>
         </section>
 
@@ -129,8 +135,7 @@ function Index() {
         {/* Bottom decorative coordinates */}
         <div className="py-8 px-4 text-center border-t border-border/50">
           <div className="text-[10px] font-mono text-muted-foreground/30 uppercase tracking-widest">
-            BRASIL: RECIFE / OLINDA / PAULISTA / JOÃO PESSOA | 
-            CANADÁ: MONTREAL / TORONTO | EUA: ORLANDO / BUFFALO | IRLANDA: CORK
+            ESTABELECIDO EM 2006 | DEA — DOD ENTRE AMIGOS
           </div>
         </div>
       </main>
