@@ -2,6 +2,7 @@ import { createFileRoute } from "@tanstack/react-router";
 import { Navbar } from "@/components/layout/Navbar";
 import { Footer } from "@/components/layout/Footer";
 import { ArrowRight, Globe, Shield, History } from "lucide-react";
+import { useState } from "react";
 import heroBannerAsset from "@/assets/dea-banner-home.png.asset.json";
 
 export const Route = createFileRoute("/")({
