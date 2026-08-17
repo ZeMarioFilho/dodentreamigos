@@ -10,6 +10,7 @@
 
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
+import { Route as ConquistasIndexRouteImport } from './routes/conquistas/index'
 import { Route as EstatisticasIndexRouteImport } from './routes/estatisticas/index'
 import { Route as EstatisticasArmasRouteImport } from './routes/estatisticas/armas'
 import { Route as EstatisticasDuplasRouteImport } from './routes/estatisticas/duplas'
@@ -19,11 +20,17 @@ import { Route as EstatisticasPartidasRouteImport } from './routes/estatisticas/
 import { Route as EstatisticasTriosRouteImport } from './routes/estatisticas/trios'
 import { Route as HallDaHistoriaIndexRouteImport } from './routes/hall-da-historia/index'
 import { Route as HistoriaIndexRouteImport } from './routes/historia/index'
+import { Route as MapasIndexRouteImport } from './routes/mapas/index'
 import { Route as RankingsIndexRouteImport } from './routes/rankings/index'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
   path: '/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ConquistasIndexRoute = ConquistasIndexRouteImport.update({
+  id: '/conquistas/',
+  path: '/conquistas/',
   getParentRoute: () => rootRouteImport,
 } as any)
 const EstatisticasIndexRoute = EstatisticasIndexRouteImport.update({
@@ -71,6 +78,11 @@ const HistoriaIndexRoute = HistoriaIndexRouteImport.update({
   path: '/historia/',
   getParentRoute: () => rootRouteImport,
 } as any)
+const MapasIndexRoute = MapasIndexRouteImport.update({
+  id: '/mapas/',
+  path: '/mapas/',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const RankingsIndexRoute = RankingsIndexRouteImport.update({
   id: '/rankings/',
   path: '/rankings/',
@@ -85,9 +97,11 @@ export interface FileRoutesByFullPath {
   '/estatisticas/mapas': typeof EstatisticasMapasRoute
   '/estatisticas/partidas': typeof EstatisticasPartidasRoute
   '/estatisticas/trios': typeof EstatisticasTriosRoute
+  '/conquistas/': typeof ConquistasIndexRoute
   '/estatisticas/': typeof EstatisticasIndexRoute
   '/hall-da-historia/': typeof HallDaHistoriaIndexRoute
   '/historia/': typeof HistoriaIndexRoute
+  '/mapas/': typeof MapasIndexRoute
   '/rankings/': typeof RankingsIndexRoute
 }
 export interface FileRoutesByTo {
@@ -98,9 +112,11 @@ export interface FileRoutesByTo {
   '/estatisticas/mapas': typeof EstatisticasMapasRoute
   '/estatisticas/partidas': typeof EstatisticasPartidasRoute
   '/estatisticas/trios': typeof EstatisticasTriosRoute
+  '/conquistas': typeof ConquistasIndexRoute
   '/estatisticas': typeof EstatisticasIndexRoute
   '/hall-da-historia': typeof HallDaHistoriaIndexRoute
   '/historia': typeof HistoriaIndexRoute
+  '/mapas': typeof MapasIndexRoute
   '/rankings': typeof RankingsIndexRoute
 }
 export interface FileRoutesById {
@@ -112,9 +128,11 @@ export interface FileRoutesById {
   '/estatisticas/mapas': typeof EstatisticasMapasRoute
   '/estatisticas/partidas': typeof EstatisticasPartidasRoute
   '/estatisticas/trios': typeof EstatisticasTriosRoute
+  '/conquistas/': typeof ConquistasIndexRoute
   '/estatisticas/': typeof EstatisticasIndexRoute
   '/hall-da-historia/': typeof HallDaHistoriaIndexRoute
   '/historia/': typeof HistoriaIndexRoute
+  '/mapas/': typeof MapasIndexRoute
   '/rankings/': typeof RankingsIndexRoute
 }
 export interface FileRouteTypes {
@@ -127,9 +145,11 @@ export interface FileRouteTypes {
     | '/estatisticas/mapas'
     | '/estatisticas/partidas'
     | '/estatisticas/trios'
+    | '/conquistas/'
     | '/estatisticas/'
     | '/hall-da-historia/'
     | '/historia/'
+    | '/mapas/'
     | '/rankings/'
   fileRoutesByTo: FileRoutesByTo
   to:
@@ -140,9 +160,11 @@ export interface FileRouteTypes {
     | '/estatisticas/mapas'
     | '/estatisticas/partidas'
     | '/estatisticas/trios'
+    | '/conquistas'
     | '/estatisticas'
     | '/hall-da-historia'
     | '/historia'
+    | '/mapas'
     | '/rankings'
   id:
     | '__root__'
@@ -153,9 +175,11 @@ export interface FileRouteTypes {
     | '/estatisticas/mapas'
     | '/estatisticas/partidas'
     | '/estatisticas/trios'
+    | '/conquistas/'
     | '/estatisticas/'
     | '/hall-da-historia/'
     | '/historia/'
+    | '/mapas/'
     | '/rankings/'
   fileRoutesById: FileRoutesById
 }
@@ -167,9 +191,11 @@ export interface RootRouteChildren {
   EstatisticasMapasRoute: typeof EstatisticasMapasRoute
   EstatisticasPartidasRoute: typeof EstatisticasPartidasRoute
   EstatisticasTriosRoute: typeof EstatisticasTriosRoute
+  ConquistasIndexRoute: typeof ConquistasIndexRoute
   EstatisticasIndexRoute: typeof EstatisticasIndexRoute
   HallDaHistoriaIndexRoute: typeof HallDaHistoriaIndexRoute
   HistoriaIndexRoute: typeof HistoriaIndexRoute
+  MapasIndexRoute: typeof MapasIndexRoute
   RankingsIndexRoute: typeof RankingsIndexRoute
 }
 
@@ -180,6 +206,13 @@ declare module '@tanstack/react-router' {
       path: '/'
       fullPath: '/'
       preLoaderRoute: typeof IndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/conquistas/': {
+      id: '/conquistas/'
+      path: '/conquistas'
+      fullPath: '/conquistas/'
+      preLoaderRoute: typeof ConquistasIndexRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/estatisticas/': {
@@ -245,6 +278,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof HistoriaIndexRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/mapas/': {
+      id: '/mapas/'
+      path: '/mapas'
+      fullPath: '/mapas/'
+      preLoaderRoute: typeof MapasIndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/rankings/': {
       id: '/rankings/'
       path: '/rankings'
@@ -263,9 +303,11 @@ const rootRouteChildren: RootRouteChildren = {
   EstatisticasMapasRoute: EstatisticasMapasRoute,
   EstatisticasPartidasRoute: EstatisticasPartidasRoute,
   EstatisticasTriosRoute: EstatisticasTriosRoute,
+  ConquistasIndexRoute: ConquistasIndexRoute,
   EstatisticasIndexRoute: EstatisticasIndexRoute,
   HallDaHistoriaIndexRoute: HallDaHistoriaIndexRoute,
   HistoriaIndexRoute: HistoriaIndexRoute,
+  MapasIndexRoute: MapasIndexRoute,
   RankingsIndexRoute: RankingsIndexRoute,
 }
 export const routeTree = rootRouteImport

@@ -64,7 +64,7 @@ function Index() {
           {/* Background decorative elements */}
           <div className="absolute bottom-10 left-10 text-xs font-mono text-muted-foreground/30 hidden lg:block">
             BRASIL: RECIFE / OLINDA / PAULISTA / JOÃO PESSOA<br />
-            CANADÁ: MONTREAL / TORONTO | EUA: ORLANDO / BUFFALO | IRLANDA: DUBLIN
+            CANADÁ: MONTREAL / TORONTO | EUA: ORLANDO / BUFFALO | IRLANDA: CORK
           </div>
           <div className="absolute top-20 right-10 text-xs font-mono text-muted-foreground/30 hidden lg:block uppercase tracking-widest">
             DESDE 2006<br />
