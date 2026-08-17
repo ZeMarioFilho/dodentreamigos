@@ -45,7 +45,7 @@ function Historia() {
     {
       year: "2020",
       title: "O Reencontro",
-      description: "Durante a pandemia, antigos amigos voltaram a se procurar. Márcios (DELTA), morando no Canadá, retomou o contato e surgiu a ideia de voltar a jogar online.",
+      description: "Durante a pandemia, antigos amigos voltaram a se procurar. Marcius (DELTA), morando no Canadá, retomou o contato e surgiu a ideia de voltar a jogar online.",
       side: "left" as const
     },
     {
