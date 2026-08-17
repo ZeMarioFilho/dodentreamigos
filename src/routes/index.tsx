@@ -26,7 +26,7 @@ function Index() {
       
       <main className="flex-grow pt-16">
         {/* HERO CINEMATOGRÁFICO */}
-        <section className="relative h-[70vh] min-h-[620px] max-h-[760px] flex items-center justify-center overflow-hidden border-b border-border">
+        <section className="relative min-h-screen md:min-h-[620px] md:max-h-[850px] flex items-center justify-center overflow-hidden border-b border-border">
           {/* Background Image */}
           <div 
             className="absolute inset-0 z-0 bg-cover bg-center bg-no-repeat"
@@ -46,7 +46,7 @@ function Index() {
           </div>
           
           {/* Conteúdo Central */}
-          <div className="relative z-10 text-center px-4 max-w-4xl animate-in fade-in slide-in-from-bottom-8 duration-1000">
+          <div className="relative z-10 text-center px-4 py-12 md:py-0 max-w-4xl animate-in fade-in slide-in-from-bottom-8 duration-1000">
             {/* Logo Oficial */}
             <div className="mb-2 flex flex-col items-center">
               <img 
@@ -73,7 +73,7 @@ function Index() {
               </button>
             </div>
             
-            <div className="mt-12 pt-6 border-t border-off-white/10 max-w-2xl mx-auto">
+            <div className="mt-8 md:mt-12 pt-6 border-t border-off-white/10 max-w-2xl mx-auto">
               <span className="text-[10px] md:text-xs font-mono text-off-white/40 uppercase tracking-[0.2em] leading-relaxed block">
                 BRASIL: RECIFE / OLINDA / PAULISTA / JOÃO PESSOA | CANADÁ: MONTREAL / TORONTO | EUA: ORLANDO / BUFFALO | IRLANDA: CORK
               </span>
