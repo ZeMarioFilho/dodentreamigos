@@ -48,7 +48,7 @@ function Index() {
           {/* Conteúdo Central */}
           <div className="relative z-10 text-center px-4 py-12 md:py-0 max-w-4xl animate-in fade-in slide-in-from-bottom-8 duration-1000">
             {/* Logo Oficial */}
-            <div className="mb-2 flex flex-col items-center">
+            <div className="mb-0 flex flex-col items-center">
               <img 
                 src={logoAsset.url} 
                 alt="DEA - DOD Entre Amigos" 
