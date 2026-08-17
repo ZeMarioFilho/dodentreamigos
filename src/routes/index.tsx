@@ -56,7 +56,7 @@ function Index() {
               />
             </div>
             
-            <h1 className="text-4xl md:text-6xl font-display text-off-white tracking-wide mb-6 drop-shadow-lg">
+            <h1 className="text-3xl md:text-5xl font-display italic text-off-white tracking-wide mb-6 drop-shadow-lg">
               "Uma amizade que atravessou fronteiras."
             </h1>
             
