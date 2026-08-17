@@ -26,7 +26,7 @@ function Index() {
       
       <main className="flex-grow pt-16">
         {/* HERO CINEMATOGRÁFICO */}
-        <section className="relative min-h-screen md:min-h-[620px] md:max-h-[850px] flex items-center justify-center overflow-hidden border-b border-border">
+        <section className="relative min-h-[100svh] md:min-h-[620px] md:max-h-[850px] flex items-center justify-center overflow-hidden border-b border-border">
           {/* Background Image */}
           <div 
             className="absolute inset-0 z-0 bg-cover bg-center bg-no-repeat"
@@ -52,7 +52,7 @@ function Index() {
               <img 
                 src={logoAsset.url} 
                 alt="DEA - DOD Entre Amigos" 
-                className="w-[450px] md:w-[650px] h-auto drop-shadow-[0_0_30px_rgba(0,0,0,0.8)]"
+                className="w-[300px] sm:w-[400px] md:w-[650px] h-auto drop-shadow-[0_0_30px_rgba(0,0,0,0.8)]"
               />
             </div>
             
@@ -73,8 +73,8 @@ function Index() {
               </button>
             </div>
             
-            <div className="mt-8 md:mt-12 pt-6 border-t border-off-white/10 max-w-2xl mx-auto">
-              <span className="text-[10px] md:text-xs font-mono text-off-white/40 uppercase tracking-[0.2em] leading-relaxed block">
+            <div className="mt-8 md:mt-12 pt-6 border-t border-off-white/10 max-w-2xl mx-auto mb-8 md:mb-0">
+              <span className="text-[10px] md:text-xs font-mono text-off-white/40 uppercase tracking-[0.2em] leading-relaxed block px-2">
                 BRASIL: RECIFE / OLINDA / PAULISTA / JOÃO PESSOA | CANADÁ: MONTREAL / TORONTO | EUA: ORLANDO / BUFFALO | IRLANDA: CORK
               </span>
             </div>
