@@ -3,7 +3,7 @@ import { Link, useNavigate } from "@tanstack/react-router";
 import { useQueryClient } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { Button } from "@/components/ui/button";
-import { LayoutDashboard, ShieldCheck, LogOut, Upload } from "lucide-react";
+import { LayoutDashboard, ShieldCheck, LogOut, Upload, RefreshCw } from "lucide-react";
 
 export function AdminHeader() {
   const navigate = useNavigate();
@@ -56,7 +56,16 @@ export function AdminSidebar() {
           <Upload className="size-4" />
           Importação
         </Link>
+        <Link
+          to="/admin/rebuild"
+          className="flex items-center gap-2 rounded-md px-3 py-2 text-sm text-slate-300 hover:bg-slate-800 hover:text-slate-100"
+          activeProps={{ className: "bg-slate-800 text-slate-100" }}
+        >
+          <RefreshCw className="size-4" />
+          Rebuild
+        </Link>
       </nav>
+
       <p className="mt-6 px-3 text-xs text-slate-500">
         Módulos de rebuild e estatísticas serão adicionados nas próximas etapas.
       </p>
