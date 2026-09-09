@@ -1,0 +1,810 @@
+export type Json =
+  | string
+  | number
+  | boolean
+  | null
+  | { [key: string]: Json | undefined }
+  | Json[]
+
+export type Database = {
+  // Allows to automatically instantiate createClient with right options
+  // instead of createClient<Database, { PostgrestVersion: 'XX' }>(URL, KEY)
+  __InternalSupabase: {
+    PostgrestVersion: "14.5"
+  }
+  public: {
+    Tables: {
+      game_sessions: {
+        Row: {
+          created_at: string | null
+          ended_at: string | null
+          game_date: string
+          id: string
+          map_count: number | null
+          notes: string | null
+          started_at: string | null
+          status: Database["public"]["Enums"]["game_session_status"]
+          updated_at: string | null
+        }
+        Insert: {
+          created_at?: string | null
+          ended_at?: string | null
+          game_date: string
+          id?: string
+          map_count?: number | null
+          notes?: string | null
+          started_at?: string | null
+          status?: Database["public"]["Enums"]["game_session_status"]
+          updated_at?: string | null
+        }
+        Update: {
+          created_at?: string | null
+          ended_at?: string | null
+          game_date?: string
+          id?: string
+          map_count?: number | null
+          notes?: string | null
+          started_at?: string | null
+          status?: Database["public"]["Enums"]["game_session_status"]
+          updated_at?: string | null
+        }
+        Relationships: []
+      }
+      manual_bonuses: {
+        Row: {
+          bonus_type: Database["public"]["Enums"]["bonus_type"]
+          created_at: string | null
+          created_by: string | null
+          id: string
+          player_id: string
+          points: number
+          reason: string | null
+          round_id: string
+        }
+        Insert: {
+          bonus_type: Database["public"]["Enums"]["bonus_type"]
+          created_at?: string | null
+          created_by?: string | null
+          id?: string
+          player_id: string
+          points: number
+          reason?: string | null
+          round_id: string
+        }
+        Update: {
+          bonus_type?: Database["public"]["Enums"]["bonus_type"]
+          created_at?: string | null
+          created_by?: string | null
+          id?: string
+          player_id?: string
+          points?: number
+          reason?: string | null
+          round_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "manual_bonuses_player_id_fkey"
+            columns: ["player_id"]
+            isOneToOne: false
+            referencedRelation: "players"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "manual_bonuses_round_id_fkey"
+            columns: ["round_id"]
+            isOneToOne: false
+            referencedRelation: "rounds"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      map_round_conquerors: {
+        Row: {
+          created_at: string | null
+          event_id: number | null
+          id: string
+          is_primary: boolean | null
+          player_id: string
+          round_id: string
+          sequence: number
+        }
+        Insert: {
+          created_at?: string | null
+          event_id?: number | null
+          id?: string
+          is_primary?: boolean | null
+          player_id: string
+          round_id: string
+          sequence?: number
+        }
+        Update: {
+          created_at?: string | null
+          event_id?: number | null
+          id?: string
+          is_primary?: boolean | null
+          player_id?: string
+          round_id?: string
+          sequence?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "map_round_conquerors_event_id_fkey"
+            columns: ["event_id"]
+            isOneToOne: false
+            referencedRelation: "round_events"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "map_round_conquerors_player_id_fkey"
+            columns: ["player_id"]
+            isOneToOne: false
+            referencedRelation: "players"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "map_round_conquerors_round_id_fkey"
+            columns: ["round_id"]
+            isOneToOne: false
+            referencedRelation: "rounds"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      map_sessions: {
+        Row: {
+          created_at: string | null
+          duration_seconds: number | null
+          ended_at: string | null
+          game_over_reason: string | null
+          game_session_id: string
+          id: string
+          map_id: string
+          sequence_number: number
+          started_at: string | null
+        }
+        Insert: {
+          created_at?: string | null
+          duration_seconds?: number | null
+          ended_at?: string | null
+          game_over_reason?: string | null
+          game_session_id: string
+          id?: string
+          map_id: string
+          sequence_number: number
+          started_at?: string | null
+        }
+        Update: {
+          created_at?: string | null
+          duration_seconds?: number | null
+          ended_at?: string | null
+          game_over_reason?: string | null
+          game_session_id?: string
+          id?: string
+          map_id?: string
+          sequence_number?: number
+          started_at?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "map_sessions_game_session_id_fkey"
+            columns: ["game_session_id"]
+            isOneToOne: false
+            referencedRelation: "game_sessions"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "map_sessions_map_id_fkey"
+            columns: ["map_id"]
+            isOneToOne: false
+            referencedRelation: "maps"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      maps: {
+        Row: {
+          code: string
+          country: string | null
+          created_at: string | null
+          current_image_url: string | null
+          description: string | null
+          dod_image_url: string | null
+          historical_description: string | null
+          historical_image_url: string | null
+          historical_location: string | null
+          id: string
+          is_active: boolean | null
+          name: string
+          updated_at: string | null
+          video_url: string | null
+        }
+        Insert: {
+          code: string
+          country?: string | null
+          created_at?: string | null
+          current_image_url?: string | null
+          description?: string | null
+          dod_image_url?: string | null
+          historical_description?: string | null
+          historical_image_url?: string | null
+          historical_location?: string | null
+          id?: string
+          is_active?: boolean | null
+          name: string
+          updated_at?: string | null
+          video_url?: string | null
+        }
+        Update: {
+          code?: string
+          country?: string | null
+          created_at?: string | null
+          current_image_url?: string | null
+          description?: string | null
+          dod_image_url?: string | null
+          historical_description?: string | null
+          historical_image_url?: string | null
+          historical_location?: string | null
+          id?: string
+          is_active?: boolean | null
+          name?: string
+          updated_at?: string | null
+          video_url?: string | null
+        }
+        Relationships: []
+      }
+      players: {
+        Row: {
+          avatar_url: string | null
+          created_at: string | null
+          display_name: string
+          id: string
+          is_active: boolean | null
+          nickname: string
+          steam_id: string | null
+          updated_at: string | null
+        }
+        Insert: {
+          avatar_url?: string | null
+          created_at?: string | null
+          display_name: string
+          id?: string
+          is_active?: boolean | null
+          nickname: string
+          steam_id?: string | null
+          updated_at?: string | null
+        }
+        Update: {
+          avatar_url?: string | null
+          created_at?: string | null
+          display_name?: string
+          id?: string
+          is_active?: boolean | null
+          nickname?: string
+          steam_id?: string | null
+          updated_at?: string | null
+        }
+        Relationships: []
+      }
+      round_events: {
+        Row: {
+          created_at: string | null
+          event_hash: string | null
+          event_time: string
+          event_type: string
+          flag_index: number | null
+          flag_name: string | null
+          id: number
+          metadata: Json | null
+          player_id: string | null
+          player_name_raw: string | null
+          raw_line: string
+          round_id: string | null
+          source_file_id: string | null
+          source_line_number: number | null
+          target_name_raw: string | null
+          target_player_id: string | null
+          team: Database["public"]["Enums"]["player_team"] | null
+          total_value: number | null
+          value: number | null
+        }
+        Insert: {
+          created_at?: string | null
+          event_hash?: string | null
+          event_time: string
+          event_type: string
+          flag_index?: number | null
+          flag_name?: string | null
+          id?: never
+          metadata?: Json | null
+          player_id?: string | null
+          player_name_raw?: string | null
+          raw_line: string
+          round_id?: string | null
+          source_file_id?: string | null
+          source_line_number?: number | null
+          target_name_raw?: string | null
+          target_player_id?: string | null
+          team?: Database["public"]["Enums"]["player_team"] | null
+          total_value?: number | null
+          value?: number | null
+        }
+        Update: {
+          created_at?: string | null
+          event_hash?: string | null
+          event_time?: string
+          event_type?: string
+          flag_index?: number | null
+          flag_name?: string | null
+          id?: never
+          metadata?: Json | null
+          player_id?: string | null
+          player_name_raw?: string | null
+          raw_line?: string
+          round_id?: string | null
+          source_file_id?: string | null
+          source_line_number?: number | null
+          target_name_raw?: string | null
+          target_player_id?: string | null
+          team?: Database["public"]["Enums"]["player_team"] | null
+          total_value?: number | null
+          value?: number | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "round_events_player_id_fkey"
+            columns: ["player_id"]
+            isOneToOne: false
+            referencedRelation: "players"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "round_events_round_id_fkey"
+            columns: ["round_id"]
+            isOneToOne: false
+            referencedRelation: "rounds"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "round_events_source_file_id_fkey"
+            columns: ["source_file_id"]
+            isOneToOne: false
+            referencedRelation: "source_files"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "round_events_target_player_id_fkey"
+            columns: ["target_player_id"]
+            isOneToOne: false
+            referencedRelation: "players"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      round_player_participation: {
+        Row: {
+          created_at: string | null
+          defeat_points: number | null
+          id: string
+          joined_at: string | null
+          left_at: string | null
+          participated: boolean | null
+          player_id: string
+          result: Database["public"]["Enums"]["round_result"] | null
+          round_id: string
+          team: Database["public"]["Enums"]["player_team"]
+          team_at_end: Database["public"]["Enums"]["player_team"] | null
+          team_at_win: Database["public"]["Enums"]["player_team"] | null
+          victory: boolean
+          victory_bonus: boolean
+          victory_points: number | null
+        }
+        Insert: {
+          created_at?: string | null
+          defeat_points?: number | null
+          id?: string
+          joined_at?: string | null
+          left_at?: string | null
+          participated?: boolean | null
+          player_id: string
+          result?: Database["public"]["Enums"]["round_result"] | null
+          round_id: string
+          team?: Database["public"]["Enums"]["player_team"]
+          team_at_end?: Database["public"]["Enums"]["player_team"] | null
+          team_at_win?: Database["public"]["Enums"]["player_team"] | null
+          victory?: boolean
+          victory_bonus?: boolean
+          victory_points?: number | null
+        }
+        Update: {
+          created_at?: string | null
+          defeat_points?: number | null
+          id?: string
+          joined_at?: string | null
+          left_at?: string | null
+          participated?: boolean | null
+          player_id?: string
+          result?: Database["public"]["Enums"]["round_result"] | null
+          round_id?: string
+          team?: Database["public"]["Enums"]["player_team"]
+          team_at_end?: Database["public"]["Enums"]["player_team"] | null
+          team_at_win?: Database["public"]["Enums"]["player_team"] | null
+          victory?: boolean
+          victory_bonus?: boolean
+          victory_points?: number | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "round_player_participation_player_id_fkey"
+            columns: ["player_id"]
+            isOneToOne: false
+            referencedRelation: "players"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "round_player_participation_round_id_fkey"
+            columns: ["round_id"]
+            isOneToOne: false
+            referencedRelation: "rounds"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      rounds: {
+        Row: {
+          allies_at_win: number | null
+          allies_tickpoints: number | null
+          axis_at_win: number | null
+          axis_tickpoints: number | null
+          conqueror_determined: boolean | null
+          created_at: string | null
+          duration_seconds: number | null
+          ended_at: string | null
+          id: string
+          map_session_id: string
+          round_number: number
+          started_at: string | null
+          status: Database["public"]["Enums"]["round_status"]
+          winner_event_id: number | null
+          winner_team: Database["public"]["Enums"]["winner_team_type"] | null
+        }
+        Insert: {
+          allies_at_win?: number | null
+          allies_tickpoints?: number | null
+          axis_at_win?: number | null
+          axis_tickpoints?: number | null
+          conqueror_determined?: boolean | null
+          created_at?: string | null
+          duration_seconds?: number | null
+          ended_at?: string | null
+          id?: string
+          map_session_id: string
+          round_number: number
+          started_at?: string | null
+          status?: Database["public"]["Enums"]["round_status"]
+          winner_event_id?: number | null
+          winner_team?: Database["public"]["Enums"]["winner_team_type"] | null
+        }
+        Update: {
+          allies_at_win?: number | null
+          allies_tickpoints?: number | null
+          axis_at_win?: number | null
+          axis_tickpoints?: number | null
+          conqueror_determined?: boolean | null
+          created_at?: string | null
+          duration_seconds?: number | null
+          ended_at?: string | null
+          id?: string
+          map_session_id?: string
+          round_number?: number
+          started_at?: string | null
+          status?: Database["public"]["Enums"]["round_status"]
+          winner_event_id?: number | null
+          winner_team?: Database["public"]["Enums"]["winner_team_type"] | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "rounds_map_session_id_fkey"
+            columns: ["map_session_id"]
+            isOneToOne: false
+            referencedRelation: "map_sessions"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "rounds_winner_event_id_fkey"
+            columns: ["winner_event_id"]
+            isOneToOne: false
+            referencedRelation: "round_events"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      source_files: {
+        Row: {
+          created_at: string | null
+          error_message: string | null
+          file_hash: string | null
+          file_name: string
+          file_number: number | null
+          file_size: number
+          game_session_id: string | null
+          id: string
+          import_status: Database["public"]["Enums"]["source_file_status"]
+          imported_at: string | null
+          is_empty: boolean | null
+          map_session_id: string | null
+          storage_path: string | null
+        }
+        Insert: {
+          created_at?: string | null
+          error_message?: string | null
+          file_hash?: string | null
+          file_name: string
+          file_number?: number | null
+          file_size: number
+          game_session_id?: string | null
+          id?: string
+          import_status?: Database["public"]["Enums"]["source_file_status"]
+          imported_at?: string | null
+          is_empty?: boolean | null
+          map_session_id?: string | null
+          storage_path?: string | null
+        }
+        Update: {
+          created_at?: string | null
+          error_message?: string | null
+          file_hash?: string | null
+          file_name?: string
+          file_number?: number | null
+          file_size?: number
+          game_session_id?: string | null
+          id?: string
+          import_status?: Database["public"]["Enums"]["source_file_status"]
+          imported_at?: string | null
+          is_empty?: boolean | null
+          map_session_id?: string | null
+          storage_path?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "source_files_game_session_id_fkey"
+            columns: ["game_session_id"]
+            isOneToOne: false
+            referencedRelation: "game_sessions"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "source_files_map_session_id_fkey"
+            columns: ["map_session_id"]
+            isOneToOne: false
+            referencedRelation: "map_sessions"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      unrecognized_events: {
+        Row: {
+          created_at: string
+          event_time: string | null
+          id: string
+          raw_line: string
+          reason: string | null
+          source_file_id: string | null
+          source_line_number: number | null
+        }
+        Insert: {
+          created_at?: string
+          event_time?: string | null
+          id?: string
+          raw_line: string
+          reason?: string | null
+          source_file_id?: string | null
+          source_line_number?: number | null
+        }
+        Update: {
+          created_at?: string
+          event_time?: string | null
+          id?: string
+          raw_line?: string
+          reason?: string | null
+          source_file_id?: string | null
+          source_line_number?: number | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "unrecognized_events_source_file_id_fkey"
+            columns: ["source_file_id"]
+            isOneToOne: false
+            referencedRelation: "source_files"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      user_roles: {
+        Row: {
+          id: string
+          role: Database["public"]["Enums"]["app_role"]
+          user_id: string
+        }
+        Insert: {
+          id?: string
+          role: Database["public"]["Enums"]["app_role"]
+          user_id: string
+        }
+        Update: {
+          id?: string
+          role?: Database["public"]["Enums"]["app_role"]
+          user_id?: string
+        }
+        Relationships: []
+      }
+    }
+    Views: {
+      [_ in never]: never
+    }
+    Functions: {
+      has_role: {
+        Args: {
+          _role: Database["public"]["Enums"]["app_role"]
+          _user_id: string
+        }
+        Returns: boolean
+      }
+    }
+    Enums: {
+      app_role: "admin" | "moderator" | "user"
+      bonus_type: "victory_bonus" | "defeat_bonus"
+      game_session_status: "importing" | "completed" | "error"
+      player_team: "allies" | "axis" | "spectator" | "unknown"
+      round_result: "win" | "loss" | "draw" | "not_applicable"
+      round_status: "completed" | "time_limit" | "unknown"
+      source_file_status:
+        | "pending"
+        | "importing"
+        | "imported"
+        | "skipped"
+        | "error"
+      winner_team_type: "allies" | "axis" | "draw"
+    }
+    CompositeTypes: {
+      [_ in never]: never
+    }
+  }
+}
+
+type DatabaseWithoutInternals = Omit<Database, "__InternalSupabase">
+
+type DefaultSchema = DatabaseWithoutInternals[Extract<keyof Database, "public">]
+
+export type Tables<
+  DefaultSchemaTableNameOrOptions extends
+    | keyof (DefaultSchema["Tables"] & DefaultSchema["Views"])
+    | { schema: keyof DatabaseWithoutInternals },
+  TableName extends (DefaultSchemaTableNameOrOptions extends {
+    schema: keyof DatabaseWithoutInternals
+  }
+    ? keyof (DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Tables"] &
+        DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Views"])
+    : never) = never,
+> = DefaultSchemaTableNameOrOptions extends {
+  schema: keyof DatabaseWithoutInternals
+}
+  ? (DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Tables"] &
+      DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Views"])[TableName] extends {
+      Row: infer R
+    }
+    ? R
+    : never
+  : DefaultSchemaTableNameOrOptions extends keyof (DefaultSchema["Tables"] &
+        DefaultSchema["Views"])
+    ? (DefaultSchema["Tables"] &
+        DefaultSchema["Views"])[DefaultSchemaTableNameOrOptions] extends {
+        Row: infer R
+      }
+      ? R
+      : never
+    : never
+
+export type TablesInsert<
+  DefaultSchemaTableNameOrOptions extends
+    | keyof DefaultSchema["Tables"]
+    | { schema: keyof DatabaseWithoutInternals },
+  TableName extends (DefaultSchemaTableNameOrOptions extends {
+    schema: keyof DatabaseWithoutInternals
+  }
+    ? keyof DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Tables"]
+    : never) = never,
+> = DefaultSchemaTableNameOrOptions extends {
+  schema: keyof DatabaseWithoutInternals
+}
+  ? DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Tables"][TableName] extends {
+      Insert: infer I
+    }
+    ? I
+    : never
+  : DefaultSchemaTableNameOrOptions extends keyof DefaultSchema["Tables"]
+    ? DefaultSchema["Tables"][DefaultSchemaTableNameOrOptions] extends {
+        Insert: infer I
+      }
+      ? I
+      : never
+    : never
+
+export type TablesUpdate<
+  DefaultSchemaTableNameOrOptions extends
+    | keyof DefaultSchema["Tables"]
+    | { schema: keyof DatabaseWithoutInternals },
+  TableName extends (DefaultSchemaTableNameOrOptions extends {
+    schema: keyof DatabaseWithoutInternals
+  }
+    ? keyof DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Tables"]
+    : never) = never,
+> = DefaultSchemaTableNameOrOptions extends {
+  schema: keyof DatabaseWithoutInternals
+}
+  ? DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Tables"][TableName] extends {
+      Update: infer U
+    }
+    ? U
+    : never
+  : DefaultSchemaTableNameOrOptions extends keyof DefaultSchema["Tables"]
+    ? DefaultSchema["Tables"][DefaultSchemaTableNameOrOptions] extends {
+        Update: infer U
+      }
+      ? U
+      : never
+    : never
+
+export type Enums<
+  DefaultSchemaEnumNameOrOptions extends
+    | keyof DefaultSchema["Enums"]
+    | { schema: keyof DatabaseWithoutInternals },
+  EnumName extends (DefaultSchemaEnumNameOrOptions extends {
+    schema: keyof DatabaseWithoutInternals
+  }
+    ? keyof DatabaseWithoutInternals[DefaultSchemaEnumNameOrOptions["schema"]]["Enums"]
+    : never) = never,
+> = DefaultSchemaEnumNameOrOptions extends {
+  schema: keyof DatabaseWithoutInternals
+}
+  ? DatabaseWithoutInternals[DefaultSchemaEnumNameOrOptions["schema"]]["Enums"][EnumName]
+  : DefaultSchemaEnumNameOrOptions extends keyof DefaultSchema["Enums"]
+    ? DefaultSchema["Enums"][DefaultSchemaEnumNameOrOptions]
+    : never
+
+export type CompositeTypes<
+  PublicCompositeTypeNameOrOptions extends
+    | keyof DefaultSchema["CompositeTypes"]
+    | { schema: keyof DatabaseWithoutInternals },
+  CompositeTypeName extends (PublicCompositeTypeNameOrOptions extends {
+    schema: keyof DatabaseWithoutInternals
+  }
+    ? keyof DatabaseWithoutInternals[PublicCompositeTypeNameOrOptions["schema"]]["CompositeTypes"]
+    : never) = never,
+> = PublicCompositeTypeNameOrOptions extends {
+  schema: keyof DatabaseWithoutInternals
+}
+  ? DatabaseWithoutInternals[PublicCompositeTypeNameOrOptions["schema"]]["CompositeTypes"][CompositeTypeName]
+  : PublicCompositeTypeNameOrOptions extends keyof DefaultSchema["CompositeTypes"]
+    ? DefaultSchema["CompositeTypes"][PublicCompositeTypeNameOrOptions]
+    : never
+
+export const Constants = {
+  public: {
+    Enums: {
+      app_role: ["admin", "moderator", "user"],
+      bonus_type: ["victory_bonus", "defeat_bonus"],
+      game_session_status: ["importing", "completed", "error"],
+      player_team: ["allies", "axis", "spectator", "unknown"],
+      round_result: ["win", "loss", "draw", "not_applicable"],
+      round_status: ["completed", "time_limit", "unknown"],
+      source_file_status: [
+        "pending",
+        "importing",
+        "imported",
+        "skipped",
+        "error",
+      ],
+      winner_team_type: ["allies", "axis", "draw"],
+    },
+  },
+} as const
