@@ -2,7 +2,6 @@ import { createFileRoute } from "@tanstack/react-router";
 import { useState } from "react";
 import { useServerFn } from "@tanstack/react-start";
 import { importLogPair } from "@/lib/dea/importer.functions";
-import { AdminLayout } from "@/components/admin/AdminLayout";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 
@@ -78,7 +77,7 @@ function AdminImportPage() {
   );
 
   return (
-    <AdminLayout>
+    <>
       <div className="max-w-2xl space-y-6">
         <div>
           <h1 className="text-xl font-bold">Importação de Logs (Par A + B)</h1>
@@ -138,6 +137,6 @@ function AdminImportPage() {
           </div>
         )}
       </div>
-    </AdminLayout>
+    </>
   );
 }
