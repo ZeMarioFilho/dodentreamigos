@@ -187,6 +187,6 @@ function AdminRebuildPage() {
           </div>
         )}
       </div>
-    </AdminLayout>
+    </>
   );
 }

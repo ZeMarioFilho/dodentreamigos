@@ -137,6 +137,6 @@ function AdminImportPage() {
           </div>
         )}
       </div>
-    </AdminLayout>
+    </>
   );
 }
