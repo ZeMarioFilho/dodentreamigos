@@ -27,7 +27,7 @@ export function Navbar() {
                 alt="DEA Logo" 
                 className="w-12 h-12 object-contain group-hover:scale-105 transition-transform duration-300"
               />
-              <span className="text-off-white font-display text-2xl tracking-wider">DEA</span>
+              <span className="text-off-white font-display text-2xl tracking-wider">Dod entre Amigos</span>
             </Link>
           </div>
           
