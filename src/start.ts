@@ -27,4 +27,8 @@ const csrfMiddleware = createCsrfMiddleware({
 
 export const startInstance = createStart(() => ({
   requestMiddleware: [errorMiddleware, csrfMiddleware],
+  // Attaches the Supabase session bearer token to server function calls so
+  // future functions can authenticate via requireSupabaseAuth. No-ops when
+  // there is no session, so public behavior is unchanged.
+  functionMiddleware: [attachSupabaseAuth],
 }));
