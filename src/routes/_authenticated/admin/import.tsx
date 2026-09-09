@@ -77,7 +77,7 @@ function AdminImportPage() {
   );
 
   return (
-    <AdminLayout>
+    <>
       <div className="max-w-2xl space-y-6">
         <div>
           <h1 className="text-xl font-bold">Importação de Logs (Par A + B)</h1>
