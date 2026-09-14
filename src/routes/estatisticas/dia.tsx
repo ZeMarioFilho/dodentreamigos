@@ -1,0 +1,522 @@
+import { createFileRoute, useNavigate, Link } from "@tanstack/react-router";
+import { zodValidator, fallback } from "@tanstack/zod-adapter";
+import { z } from "zod";
+import { useQuery } from "@tanstack/react-query";
+import { useMemo } from "react";
+import {
+  Map as MapIcon,
+  Swords,
+  Target,
+  Skull,
+  ShieldAlert,
+  Flag,
+  Ban,
+  Crown,
+  ChevronLeft,
+  ChevronRight,
+  Users,
+  User,
+} from "lucide-react";
+import { LineChart, Line, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, Legend } from "recharts";
+import { Navbar } from "@/components/layout/Navbar";
+import { Footer } from "@/components/layout/Footer";
+import { fetchDayData, fetchDaySessions, type DayData, type DaySessionRef } from "@/lib/dea/day.queries";
+
+const searchSchema = z.object({
+  session: fallback(z.string(), "").default(""),
+});
+
+export const Route = createFileRoute("/estatisticas/dia")({
+  validateSearch: zodValidator(searchSchema),
+  component: ResultadosPorDia,
+  head: () => ({
+    meta: [
+      { title: "Resultados por Dia | DEA — DOD Entre Amigos" },
+      {
+        name: "description",
+        content:
+          "O resultado completo de cada noite do DEA: ranking, vitórias por equipe, mapas jogados, conquistas e humilhações.",
+      },
+      { property: "og:title", content: "Resultados por Dia | DEA — DOD Entre Amigos" },
+      {
+        property: "og:description",
+        content: "Uma noite de jogo. Muitas histórias. Ranking, mapas e conquistas de cada sessão do DEA.",
+      },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary_large_image" },
+    ],
+  }),
+});
+
+const WEEKDAYS = ["Domingo", "Segunda", "Terça", "Quarta", "Quinta", "Sexta", "Sábado"];
+const MONTHS = ["JAN", "FEV", "MAR", "ABR", "MAI", "JUN", "JUL", "AGO", "SET", "OUT", "NOV", "DEZ"];
+const SERIES_COLORS = [
+  "oklch(0.78 0.05 85)",
+  "oklch(0.55 0.13 145)",
+  "oklch(0.55 0.16 35)",
+  "oklch(0.75 0.14 85)",
+  "oklch(0.62 0.09 230)",
+  "oklch(0.68 0.12 300)",
+  "oklch(0.70 0.10 180)",
+  "oklch(0.60 0.12 20)",
+];
+
+function formatDateLabel(date: string) {
+  const [y, m, d] = date.split("-").map(Number);
+  return `${String(d).padStart(2, "0")} ${MONTHS[(m ?? 1) - 1]} ${y}`;
+}
+
+function weekday(date: string) {
+  const [y, m, d] = date.split("-").map(Number);
+  return WEEKDAYS[new Date(Date.UTC(y!, (m ?? 1) - 1, d!)).getUTCDay()];
+}
+
+function clockRange(session: DaySessionRef) {
+  if (!session.started_at || !session.ended_at) return null;
+  const fmt = (iso: string) =>
+    new Date(iso).toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit" });
+  return `${fmt(session.started_at)} às ${fmt(session.ended_at)}`;
+}
+
+function SummaryCard({ label, value, icon: Icon, tone = "sand" }: {
+  label: string;
+  value: number | string;
+  icon: any;
+  tone?: "sand" | "red" | "green";
+}) {
+  const toneClass =
+    tone === "red" ? "text-burnt-red" : tone === "green" ? "text-military-green" : "text-sand";
+  return (
+    <div className="group relative bg-card/70 border border-border/70 rounded-sm px-4 py-5 overflow-hidden transition-colors hover:border-sand/40">
+      <Icon className={`absolute -bottom-3 -right-2 w-14 h-14 opacity-[0.06] ${toneClass}`} />
+      <div className={`text-4xl font-display leading-none ${toneClass}`}>{value}</div>
+      <div className="mt-2 text-[10px] font-mono uppercase tracking-[0.2em] text-muted-foreground">{label}</div>
+    </div>
+  );
+}
+
+function Avatar({ url, name }: { url: string | null; name: string }) {
+  if (url) {
+    return <img src={url} alt={name} className="w-7 h-7 rounded-sm object-cover border border-border" />;
+  }
+  return (
+    <span className="w-7 h-7 rounded-sm border border-border bg-military-green/20 flex items-center justify-center">
+      <User className="w-4 h-4 text-military-green/70" />
+    </span>
+  );
+}
+
+function ResultadosPorDia() {
+  const navigate = useNavigate({ from: "/estatisticas/dia" });
+  const { session: sessionParam } = Route.useSearch();
+
+  const sessionsQuery = useQuery({ queryKey: ["dea", "day", "sessions"], queryFn: fetchDaySessions });
+  const sessions = sessionsQuery.data ?? [];
+  const consolidated = useMemo(() => sessions.filter((s) => s.has_snapshot), [sessions]);
+
+  const current =
+    consolidated.find((s) => s.id === sessionParam) ??
+    sessions.find((s) => s.id === sessionParam) ??
+    consolidated[0];
+
+  const dayQuery = useQuery({
+    queryKey: ["dea", "day", current?.id],
+    queryFn: () => fetchDayData(current!),
+    enabled: Boolean(current),
+  });
+
+  const index = current ? consolidated.findIndex((s) => s.id === current.id) : -1;
+  const newer = index > 0 ? consolidated[index - 1] : undefined;
+  const older = index >= 0 && index < consolidated.length - 1 ? consolidated[index + 1] : undefined;
+  const go = (s?: DaySessionRef) => s && navigate({ search: { session: s.id } });
+
+  return (
+    <div className="min-h-screen bg-coal flex flex-col">
+      <Navbar />
+
+      <main className="flex-grow pt-32 pb-24 px-4">
+        <div className="max-w-7xl mx-auto">
+          <header className="flex flex-col lg:flex-row lg:items-end justify-between gap-8 mb-12">
+            <div>
+              <div className="flex items-center gap-2 mb-2">
+                <div className="w-2 h-2 bg-burnt-red animate-pulse" />
+                <span className="text-xs font-mono text-burnt-red uppercase tracking-widest">Estatísticas</span>
+              </div>
+              <h1 className="text-5xl md:text-6xl">Resultados por Dia</h1>
+              <p className="mt-3 text-muted-foreground italic">Uma noite de jogo. Muitas histórias.</p>
+            </div>
+
+            {current && (
+              <div className="flex flex-wrap items-stretch gap-4">
+                <div className="bg-card/70 border border-border rounded-sm px-4 py-3 flex-1 min-w-[13rem] sm:min-w-[16rem]">
+                  <div className="flex items-center justify-between gap-4">
+                    <button
+                      type="button"
+                      onClick={() => go(older)}
+                      disabled={!older}
+                      aria-label="Noite anterior"
+                      className="p-1 border border-border rounded-sm text-muted-foreground hover:text-off-white hover:border-sand/50 disabled:opacity-30 transition-colors"
+                    >
+                      <ChevronLeft className="w-4 h-4" />
+                    </button>
+                    <span className="font-display text-2xl text-off-white tracking-wider">
+                      {formatDateLabel(current.game_date)}
+                    </span>
+                    <button
+                      type="button"
+                      onClick={() => go(newer)}
+                      disabled={!newer}
+                      aria-label="Próxima noite"
+                      className="p-1 border border-border rounded-sm text-muted-foreground hover:text-off-white hover:border-sand/50 disabled:opacity-30 transition-colors"
+                    >
+                      <ChevronRight className="w-4 h-4" />
+                    </button>
+                  </div>
+                  <div className="mt-2 text-center text-[10px] font-mono uppercase tracking-widest text-muted-foreground">
+                    {weekday(current.game_date)}
+                    {clockRange(current) ? ` • ${clockRange(current)}` : ""}
+                  </div>
+                </div>
+
+                <div className="bg-card/70 border border-border rounded-sm px-5 py-3 flex flex-col items-center justify-center">
+                  <span className="text-3xl font-display text-sand leading-none">
+                    {dayQuery.data?.players.length ?? "--"}
+                  </span>
+                  <span className="mt-1 text-[10px] font-mono uppercase tracking-widest text-muted-foreground flex items-center gap-1">
+                    <Users className="w-3 h-3" /> Jogadores
+                  </span>
+                </div>
+              </div>
+            )}
+          </header>
+
+          {sessionsQuery.isLoading && (
+            <p className="font-mono text-sm text-muted-foreground">Carregando noites...</p>
+          )}
+
+          {!sessionsQuery.isLoading && consolidated.length === 0 && (
+            <EmptyState title="Não há noites de jogo disponíveis." />
+          )}
+
+          {current && dayQuery.isLoading && (
+            <p className="font-mono text-sm text-muted-foreground">Abrindo o arquivo desta noite...</p>
+          )}
+
+          {current && dayQuery.isError && (
+            <EmptyState title="Não foi possível carregar esta noite." />
+          )}
+
+          {current && !current.has_snapshot && !dayQuery.isLoading && (
+            <EmptyState title="Estatísticas desta noite ainda estão sendo reconstruídas." />
+          )}
+
+          {dayQuery.data && current?.has_snapshot && <DayReport data={dayQuery.data} />}
+        </div>
+      </main>
+
+      <Footer />
+    </div>
+  );
+}
+
+function EmptyState({ title }: { title: string }) {
+  return (
+    <div className="border border-dashed border-border bg-card/40 rounded-sm p-12 text-center">
+      <ShieldAlert className="w-10 h-10 text-burnt-red/60 mx-auto mb-4" />
+      <p className="text-off-white text-lg italic">{title}</p>
+    </div>
+  );
+}
+
+function DayReport({ data }: { data: DayData }) {
+  const allies = data.teams.find((t) => t.team === "allies");
+  const axis = data.teams.find((t) => t.team === "axis");
+  const alliesWins = allies?.rounds_won ?? 0;
+  const axisWins = axis?.rounds_won ?? 0;
+  const totalWins = alliesWins + axisWins;
+  const pct = (v: number) => (totalWins > 0 ? Math.round((v / totalWins) * 100) : 0);
+  const maxWins = Math.max(alliesWins, axisWins, 1);
+
+  return (
+    <div className="space-y-16">
+      <section className="grid grid-cols-2 md:grid-cols-4 gap-4">
+        <SummaryCard label="Mapas" value={data.totals.maps} icon={MapIcon} />
+        <SummaryCard label="Rounds" value={data.totals.rounds} icon={Swords} />
+        <SummaryCard label="Kills" value={data.totals.kills} icon={Target} tone="red" />
+        <SummaryCard label="Mortes" value={data.totals.deaths} icon={Skull} tone="red" />
+        <SummaryCard label="Team Kills" value={data.totals.team_kills} icon={ShieldAlert} tone="red" />
+        <SummaryCard label="Bandeiras" value={data.totals.captures} icon={Flag} />
+        <SummaryCard label="Bloqueios" value={data.totals.capblocks} icon={Ban} tone="green" />
+        <SummaryCard label="Conquistas" value={data.totals.conquests} icon={Crown} />
+      </section>
+
+      <section className="grid lg:grid-cols-10 gap-6 items-stretch">
+        <div className="lg:col-span-7 min-w-0 bg-card/60 border border-border rounded-sm p-6 flex flex-col">
+          <div className="mb-6">
+            <h2 className="text-2xl">Ranking da Noite</h2>
+            <p className="text-sm text-muted-foreground italic">Pontuação, desempenho e consistência.</p>
+          </div>
+          <div className="overflow-x-auto flex-grow">
+            <table className="w-full text-sm min-w-[46rem]">
+              <thead>
+                <tr className="text-[10px] font-mono uppercase tracking-widest text-muted-foreground border-b border-border">
+                  <th className="text-left py-2 pr-2">#</th>
+                  <th className="text-left py-2 pr-2">Jogador</th>
+                  <th className="text-right py-2 px-2">Pontos</th>
+                  <th className="text-right py-2 px-2">Vit.</th>
+                  <th className="text-right py-2 px-2">Band.</th>
+                  <th className="text-right py-2 px-2">Bloq.</th>
+                  <th className="text-right py-2 px-2">Matou</th>
+                  <th className="text-right py-2 px-2">Morreu</th>
+                  <th className="text-right py-2 px-2">TK</th>
+                  <th className="text-right py-2 px-2">K/D</th>
+                  <th className="text-right py-2 px-2">Mapas</th>
+                  <th className="text-right py-2 pl-2">V+B+B</th>
+                </tr>
+              </thead>
+              <tbody>
+                {data.players.map((p, i) => {
+                  const first = (p.ranking_position ?? i + 1) === 1;
+                  return (
+                    <tr
+                      key={p.player_id}
+                      className={`border-b border-border/40 transition-colors hover:bg-military-green/10 ${
+                        first ? "bg-sand/[0.06]" : ""
+                      }`}
+                    >
+                      <td className={`py-2 pr-2 font-mono ${first ? "text-sand" : "text-muted-foreground"}`}>
+                        {p.ranking_position ?? i + 1}
+                      </td>
+                      <td className="py-2 pr-2">
+                        <span className="flex items-center gap-2">
+                          <Avatar url={p.avatar_url} name={p.nickname} />
+                          <span className={first ? "text-sand font-medium" : "text-off-white"}>{p.nickname}</span>
+                        </span>
+                      </td>
+                      <td className="py-2 px-2 text-right font-mono text-sand">{p.ranking_points ?? "--"}</td>
+                      <td className="py-2 px-2 text-right font-mono">{p.victory}</td>
+                      <td className="py-2 px-2 text-right font-mono">{p.captures}</td>
+                      <td className="py-2 px-2 text-right font-mono">{p.capblocks}</td>
+                      <td className="py-2 px-2 text-right font-mono">{p.kills}</td>
+                      <td className="py-2 px-2 text-right font-mono text-muted-foreground">{p.deaths}</td>
+                      <td className="py-2 px-2 text-right font-mono text-burnt-red">{p.team_kills}</td>
+                      <td className="py-2 px-2 text-right font-mono">{p.kd.toFixed(2)}</td>
+                      <td className="py-2 px-2 text-right font-mono text-muted-foreground">{p.maps_played}</td>
+                      <td className="py-2 pl-2 text-right font-mono">
+                        {p.victory + p.victory_bonus + p.capblocks}
+                      </td>
+                    </tr>
+                  );
+                })}
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <div className="lg:col-span-3 min-w-0 bg-card/60 border border-border rounded-sm p-6 flex flex-col">
+          <div className="mb-6">
+            <h2 className="text-2xl">Vitórias por Equipe</h2>
+            <p className="text-sm text-muted-foreground italic">Quem dominou a noite.</p>
+          </div>
+          <div className="flex-grow flex items-end justify-center gap-10 pb-6 min-h-[16rem]">
+            {[
+              { label: "Alemão", sub: "Axis", wins: axisWins, color: "bg-burnt-red", text: "text-burnt-red" },
+              { label: "Americano", sub: "Allies", wins: alliesWins, color: "bg-military-green", text: "text-military-green" },
+            ].map((t) => (
+              <div key={t.sub} className="flex flex-col items-center gap-3 w-24">
+                <span className={`font-display text-3xl ${t.text}`}>{t.wins}</span>
+                <div className="w-12 h-40 bg-coal/60 border border-border/60 flex items-end">
+                  <div
+                    className={`w-full ${t.color} transition-[height] duration-700 ease-out`}
+                    style={{ height: `${Math.round((t.wins / maxWins) * 100)}%` }}
+                  />
+                </div>
+                <span className="text-[10px] font-mono uppercase tracking-widest text-off-white">{t.label}</span>
+                <span className="text-[10px] font-mono uppercase tracking-widest text-muted-foreground">
+                  {t.sub} • {pct(t.wins)}%
+                </span>
+              </div>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      <section>
+        <div className="mb-6">
+          <h2 className="text-2xl">Mapas da Noite</h2>
+          <p className="text-sm text-muted-foreground italic">Os campos de batalha desta noite.</p>
+        </div>
+        <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-4">
+          {data.maps.map((m) => (
+            <article
+              key={m.map_session_id}
+              className="group bg-card/60 border border-border rounded-sm overflow-hidden transition-all hover:border-sand/40 hover:-translate-y-0.5"
+            >
+              <div className="h-28 bg-coal/80 military-grid relative overflow-hidden">
+                {m.image_url ? (
+                  <img
+                    src={m.image_url}
+                    alt={m.name}
+                    loading="lazy"
+                    className="w-full h-full object-cover opacity-80 group-hover:opacity-100 transition-opacity"
+                  />
+                ) : (
+                  <MapIcon className="absolute inset-0 m-auto w-8 h-8 text-military-green/30" />
+                )}
+                <span className="absolute bottom-1 right-2 font-mono text-[9px] text-muted-foreground/60">
+                  #{m.sequence_number}
+                </span>
+              </div>
+              <div className="p-4">
+                <h3 className="text-lg text-off-white truncate">{m.name}</h3>
+                <p className="font-mono text-[10px] uppercase tracking-widest text-muted-foreground mb-3">
+                  {m.rounds} rounds
+                </p>
+                <div className="grid grid-cols-3 gap-2 text-center">
+                  <div>
+                    <div className="font-mono text-sm text-military-green">{m.allies_wins}</div>
+                    <div className="text-[9px] font-mono uppercase text-muted-foreground">Allies</div>
+                  </div>
+                  <div>
+                    <div className="font-mono text-sm text-burnt-red">{m.axis_wins}</div>
+                    <div className="text-[9px] font-mono uppercase text-muted-foreground">Axis</div>
+                  </div>
+                  <div>
+                    <div className="font-mono text-sm text-sand">{m.draws}</div>
+                    <div className="text-[9px] font-mono uppercase text-muted-foreground">Empates</div>
+                  </div>
+                </div>
+              </div>
+            </article>
+          ))}
+        </div>
+        <div className="mt-4 text-right">
+          <Link
+            to="/mapas"
+            className="font-mono text-[10px] uppercase tracking-widest text-muted-foreground hover:text-sand transition-colors"
+          >
+            Ver mapas em Mapas →
+          </Link>
+        </div>
+      </section>
+
+      <section className="grid lg:grid-cols-3 gap-6 [&>div]:min-w-0">
+        <div className="bg-card/60 border border-border rounded-sm p-6">
+          <h2 className="text-xl">Conquistas da Noite</h2>
+          <p className="text-sm text-muted-foreground italic mb-6">Evolução das conquistas ao longo dos rounds.</p>
+          {data.conquestSeries.length > 0 && data.conquestPlayers.length > 0 ? (
+            <div className="h-64">
+              <ResponsiveContainer width="100%" height="100%">
+                <LineChart data={data.conquestSeries} margin={{ top: 4, right: 8, left: -20, bottom: 0 }}>
+                  <CartesianGrid stroke="var(--border)" strokeDasharray="3 3" />
+                  <XAxis
+                    dataKey="round"
+                    tick={{ fontSize: 10, fill: "var(--muted-foreground)" }}
+                    tickFormatter={(v) => `R${v}`}
+                  />
+                  <YAxis allowDecimals={false} tick={{ fontSize: 10, fill: "var(--muted-foreground)" }} />
+                  <Tooltip
+                    contentStyle={{
+                      background: "var(--card)",
+                      border: "1px solid var(--border)",
+                      fontSize: 12,
+                    }}
+                    labelFormatter={(v) => `Round ${v}`}
+                  />
+                  <Legend wrapperStyle={{ fontSize: 10 }} />
+                  {data.conquestPlayers.map((p, i) => (
+                    <Line
+                      key={p}
+                      type="monotone"
+                      dataKey={p}
+                      stroke={SERIES_COLORS[i % SERIES_COLORS.length]}
+                      strokeWidth={2}
+                      dot={false}
+                    />
+                  ))}
+                </LineChart>
+              </ResponsiveContainer>
+            </div>
+          ) : (
+            <p className="font-mono text-xs text-muted-foreground">Nenhuma conquista registrada nesta noite.</p>
+          )}
+        </div>
+
+        <div className="bg-card/60 border border-border rounded-sm p-6">
+          <h2 className="text-xl">Conquistas</h2>
+          <p className="text-sm text-muted-foreground italic mb-6">Quem mais garantiu bandeiras para a vitória.</p>
+          {data.conquerors.length > 0 ? (
+            <table className="w-full text-sm">
+              <thead>
+                <tr className="text-[10px] font-mono uppercase tracking-widest text-muted-foreground border-b border-border">
+                  <th className="text-left py-2">#</th>
+                  <th className="text-left py-2">Jogador</th>
+                  <th className="text-right py-2">Qtd</th>
+                </tr>
+              </thead>
+              <tbody>
+                {data.conquerors.map((c, i) => (
+                  <tr key={c.nickname} className="border-b border-border/40">
+                    <td className="py-2 font-mono text-muted-foreground">{i + 1}</td>
+                    <td className="py-2 text-off-white">{c.nickname}</td>
+                    <td className="py-2 text-right font-mono text-sand">{c.qty}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          ) : (
+            <p className="font-mono text-xs text-muted-foreground">Nenhum conquistador nesta noite.</p>
+          )}
+        </div>
+
+        <div className="bg-card/60 border border-border rounded-sm p-6">
+          <h2 className="text-xl">Humilhações</h2>
+          <p className="text-sm text-muted-foreground italic mb-6">Pá, faca e soco também fazem história.</p>
+          {data.humiliations.total > 0 ? (
+            <div className="overflow-x-auto">
+              <table className="w-full text-xs min-w-[18rem]">
+                <thead>
+                  <tr className="text-[10px] font-mono uppercase tracking-widest text-muted-foreground border-b border-border">
+                    <th className="text-left py-2 pr-2" />
+                    {data.humiliations.victims.map((v) => (
+                      <th key={v} className="text-right py-2 px-1 font-normal">
+                        {v}
+                      </th>
+                    ))}
+                    <th className="text-right py-2 pl-2">Total</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {data.humiliations.attackers.map((a) => (
+                    <tr key={a} className="border-b border-border/40">
+                      <td className="py-2 pr-2 text-off-white whitespace-nowrap">{a}</td>
+                      {data.humiliations.victims.map((v) => (
+                        <td key={v} className="py-2 px-1 text-right font-mono text-sand">
+                          {data.humiliations.matrix[a]?.[v] ?? ""}
+                        </td>
+                      ))}
+                      <td className="py-2 pl-2 text-right font-mono text-burnt-red">
+                        {data.humiliations.totalsByAttacker[a]}
+                      </td>
+                    </tr>
+                  ))}
+                  <tr>
+                    <td className="py-2 pr-2 font-mono text-[10px] uppercase text-muted-foreground">Total</td>
+                    {data.humiliations.victims.map((v) => (
+                      <td key={v} className="py-2 px-1 text-right font-mono text-muted-foreground">
+                        {data.humiliations.totalsByVictim[v]}
+                      </td>
+                    ))}
+                    <td className="py-2 pl-2 text-right font-mono text-sand">{data.humiliations.total}</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          ) : (
+            <p className="font-mono text-xs text-muted-foreground">Nenhuma humilhação registrada nesta noite.</p>
+          )}
+        </div>
+      </section>
+    </div>
+  );
+}

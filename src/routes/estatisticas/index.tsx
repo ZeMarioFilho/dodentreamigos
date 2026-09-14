@@ -1,4 +1,4 @@
-import { createFileRoute } from "@tanstack/react-router";
+import { createFileRoute, Link } from "@tanstack/react-router";
 import { Navbar } from "@/components/layout/Navbar";
 import { Footer } from "@/components/layout/Footer";
 import { Users, Map, Sword, Target, Flag, TrendingUp, Medal } from "lucide-react";
@@ -54,8 +54,16 @@ function Estatisticas() {
               </div>
               <h1 className="text-5xl md:text-6xl">Visão Geral</h1>
             </div>
-            <div className="bg-burnt-red/10 border border-burnt-red/20 px-4 py-2 rounded-sm">
-              <span className="text-xs font-mono text-burnt-red uppercase">EM RECONSTRUÇÃO</span>
+            <div className="flex items-center gap-3">
+              <Link
+                to="/estatisticas/dia"
+                className="border border-sand/40 text-sand hover:bg-sand/10 px-4 py-2 rounded-sm text-xs font-mono uppercase tracking-widest transition-colors"
+              >
+                Resultados por Dia →
+              </Link>
+              <div className="bg-burnt-red/10 border border-burnt-red/20 px-4 py-2 rounded-sm">
+                <span className="text-xs font-mono text-burnt-red uppercase">EM RECONSTRUÇÃO</span>
+              </div>
             </div>
           </div>
 
