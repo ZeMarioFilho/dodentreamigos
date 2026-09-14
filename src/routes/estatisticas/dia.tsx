@@ -232,11 +232,11 @@ function DayReport({ data }: { data: DayData }) {
 
   return (
     <div className="space-y-16">
-      <section className="grid grid-cols-2 md:grid-cols-4 gap-4">
+      <section className="grid grid-cols-2 md:grid-cols-4 2xl:grid-cols-8 gap-4">
         <SummaryCard label="Mapas" value={data.totals.maps} icon={MapIcon} />
         <SummaryCard label="Rounds" value={data.totals.rounds} icon={Swords} />
+        <SummaryCard label="Jogadores" value={data.players.length} icon={Users} />
         <SummaryCard label="Kills" value={data.totals.kills} icon={Target} tone="red" />
-        <SummaryCard label="Mortes" value={data.totals.deaths} icon={Skull} tone="red" />
         <SummaryCard label="Team Kills" value={data.totals.team_kills} icon={ShieldAlert} tone="red" />
         <SummaryCard label="Bandeiras" value={data.totals.captures} icon={Flag} />
         <SummaryCard label="Bloqueios" value={data.totals.capblocks} icon={Ban} tone="green" />
