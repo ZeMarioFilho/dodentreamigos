@@ -330,21 +330,23 @@ function DayReport({ data }: { data: DayData }) {
             <h2 className="text-2xl">Vitórias por Equipe</h2>
             <p className="text-sm text-muted-foreground italic">Quem dominou a noite.</p>
           </div>
-          <div className="flex-grow flex items-end justify-center gap-10 pb-6 min-h-[16rem]">
+          <div className="flex-grow flex items-end justify-center gap-6 pb-6 min-h-[16rem]">
             {[
               { label: "Alemão", sub: "Axis", wins: axisWins, color: "bg-burnt-red", text: "text-burnt-red" },
               { label: "Americano", sub: "Allies", wins: alliesWins, color: "bg-military-green", text: "text-military-green" },
             ].map((t) => (
-              <div key={t.sub} className="flex flex-col items-center gap-3 w-24">
+              <div key={t.sub} className="flex flex-col items-center gap-3 min-w-0 flex-1">
                 <span className={`font-display text-3xl ${t.text}`}>{t.wins}</span>
-                <div className="w-12 h-40 bg-coal/60 border border-border/60 flex items-end">
+                <div className="w-10 h-40 bg-coal/60 border border-border/60 flex items-end">
                   <div
                     className={`w-full ${t.color} transition-[height] duration-700 ease-out`}
                     style={{ height: `${Math.round((t.wins / maxWins) * 100)}%` }}
                   />
                 </div>
-                <span className="text-[10px] font-mono uppercase tracking-widest text-off-white">{t.label}</span>
-                <span className="text-[10px] font-mono uppercase tracking-widest text-muted-foreground">
+                <span className="text-[10px] font-mono uppercase tracking-widest text-off-white text-center">
+                  {t.label}
+                </span>
+                <span className="text-[10px] font-mono uppercase tracking-widest text-muted-foreground text-center">
                   {t.sub} • {pct(t.wins)}%
                 </span>
               </div>
@@ -353,64 +355,7 @@ function DayReport({ data }: { data: DayData }) {
         </div>
       </section>
 
-      <section>
-        <div className="mb-6">
-          <h2 className="text-2xl">Mapas da Noite</h2>
-          <p className="text-sm text-muted-foreground italic">Os campos de batalha desta noite.</p>
-        </div>
-        <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-4">
-          {data.maps.map((m) => (
-            <article
-              key={m.map_session_id}
-              className="group bg-card/60 border border-border rounded-sm overflow-hidden transition-all hover:border-sand/40 hover:-translate-y-0.5"
-            >
-              <div className="h-28 bg-coal/80 military-grid relative overflow-hidden">
-                {m.image_url ? (
-                  <img
-                    src={m.image_url}
-                    alt={m.name}
-                    loading="lazy"
-                    className="w-full h-full object-cover opacity-80 group-hover:opacity-100 transition-opacity"
-                  />
-                ) : (
-                  <MapIcon className="absolute inset-0 m-auto w-8 h-8 text-military-green/30" />
-                )}
-                <span className="absolute bottom-1 right-2 font-mono text-[9px] text-muted-foreground/60">
-                  #{m.sequence_number}
-                </span>
-              </div>
-              <div className="p-4">
-                <h3 className="text-lg text-off-white truncate">{m.name}</h3>
-                <p className="font-mono text-[10px] uppercase tracking-widest text-muted-foreground mb-3">
-                  {m.rounds} rounds
-                </p>
-                <div className="grid grid-cols-3 gap-2 text-center">
-                  <div>
-                    <div className="font-mono text-sm text-military-green">{m.allies_wins}</div>
-                    <div className="text-[9px] font-mono uppercase text-muted-foreground">Allies</div>
-                  </div>
-                  <div>
-                    <div className="font-mono text-sm text-burnt-red">{m.axis_wins}</div>
-                    <div className="text-[9px] font-mono uppercase text-muted-foreground">Axis</div>
-                  </div>
-                  <div>
-                    <div className="font-mono text-sm text-sand">{m.draws}</div>
-                    <div className="text-[9px] font-mono uppercase text-muted-foreground">Empates</div>
-                  </div>
-                </div>
-              </div>
-            </article>
-          ))}
-        </div>
-        <div className="mt-4 text-right">
-          <Link
-            to="/mapas"
-            className="font-mono text-[10px] uppercase tracking-widest text-muted-foreground hover:text-sand transition-colors"
-          >
-            Ver mapas em Mapas →
-          </Link>
-        </div>
-      </section>
+      <MapsCarousel maps={data.maps} />
 
       <section className="grid lg:grid-cols-3 gap-6 [&>div]:min-w-0">
         <div className="bg-card/60 border border-border rounded-sm p-6">
