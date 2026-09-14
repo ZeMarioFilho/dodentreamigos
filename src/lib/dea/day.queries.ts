@@ -88,6 +88,9 @@ export interface DayData {
   };
   conquestSeries: ConquestPoint[];
   conquestPlayers: string[];
+  /** Evolução acumulada de rounds vencidos por jogador (snapshot round_player_stats.victory). */
+  winSeries: ConquestPoint[];
+  winPlayers: string[];
   conquerors: { nickname: string; qty: number }[];
   humiliations: {
     attackers: string[];
@@ -142,7 +145,7 @@ export async function fetchDayData(session: DaySessionRef): Promise<DayData> {
     supabase.from("map_session_team_stats").select("*").eq("game_session_id", id),
     supabase
       .from("round_player_stats")
-      .select("round_id, player_id, conquests")
+      .select("round_id, player_id, conquests, victory")
       .eq("game_session_id", id),
   ]);
 
@@ -201,7 +204,12 @@ export async function fetchDayData(session: DaySessionRef): Promise<DayData> {
     };
   });
 
-  const roundPlayer = (roundPlayerRes.data ?? []) as { round_id: string; player_id: string; conquests: number }[];
+  const roundPlayer = (roundPlayerRes.data ?? []) as {
+    round_id: string;
+    player_id: string;
+    conquests: number;
+    victory: number;
+  }[];
   const roundIds = Array.from(new Set(roundPlayer.map((r) => r.round_id)));
 
   // Ordem cronológica dos rounds da noite (mapa -> round).
@@ -238,6 +246,35 @@ export async function fetchDayData(session: DaySessionRef): Promise<DayData> {
   for (let i = 1; i <= orderedRounds.length; i++) {
     for (const c of byRound.get(i) ?? []) running[c.nickname] = (running[c.nickname] ?? 0) + c.conquests;
     conquestSeries.push({ round: i, ...running } as ConquestPoint);
+  }
+
+  // Evolução acumulada dos rounds vencidos (snapshot round_player_stats.victory).
+  const winTotals = new Map<string, number>();
+  for (const rp of roundPlayer) {
+    if ((rp.victory ?? 0) <= 0) continue;
+    const nickname = nickById.get(rp.player_id);
+    if (!nickname) continue;
+    winTotals.set(nickname, (winTotals.get(nickname) ?? 0) + rp.victory);
+  }
+  const winPlayers = Array.from(winTotals.entries())
+    .sort((a, b) => b[1] - a[1])
+    .map(([n]) => n);
+  const runningWins: Record<string, number> = Object.fromEntries(winPlayers.map((n) => [n, 0]));
+  const winsByRound = new Map<number, { nickname: string; victory: number }[]>();
+  for (const rp of roundPlayer) {
+    if ((rp.victory ?? 0) <= 0) continue;
+    const idx = roundIndex.get(rp.round_id);
+    const nickname = nickById.get(rp.player_id);
+    if (!idx || !nickname) continue;
+    const list = winsByRound.get(idx) ?? [];
+    list.push({ nickname, victory: rp.victory });
+    winsByRound.set(idx, list);
+  }
+  const winSeries: ConquestPoint[] = [];
+  for (let i = 1; i <= orderedRounds.length; i++) {
+    for (const w of winsByRound.get(i) ?? [])
+      runningWins[w.nickname] = (runningWins[w.nickname] ?? 0) + w.victory;
+    winSeries.push({ round: i, ...runningWins } as ConquestPoint);
   }
 
   const conquerors = players
@@ -292,6 +329,8 @@ export async function fetchDayData(session: DaySessionRef): Promise<DayData> {
     totals,
     conquestSeries,
     conquestPlayers,
+    winSeries,
+    winPlayers,
     conquerors,
     humiliations: {
       attackers: Object.keys(totalsByAttacker).sort((a, b) => totalsByAttacker[b]! - totalsByAttacker[a]!),

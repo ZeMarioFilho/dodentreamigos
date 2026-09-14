@@ -7,7 +7,6 @@ import {
   Map as MapIcon,
   Swords,
   Target,
-  Skull,
   ShieldAlert,
   Flag,
   Ban,
@@ -150,44 +149,33 @@ function ResultadosPorDia() {
             </div>
 
             {current && (
-              <div className="flex flex-wrap items-stretch gap-4">
-                <div className="bg-card/70 border border-border rounded-sm px-4 py-3 flex-1 min-w-[13rem] sm:min-w-[16rem]">
-                  <div className="flex items-center justify-between gap-4">
-                    <button
-                      type="button"
-                      onClick={() => go(older)}
-                      disabled={!older}
-                      aria-label="Noite anterior"
-                      className="p-1 border border-border rounded-sm text-muted-foreground hover:text-off-white hover:border-sand/50 disabled:opacity-30 transition-colors"
-                    >
-                      <ChevronLeft className="w-4 h-4" />
-                    </button>
-                    <span className="font-display text-2xl text-off-white tracking-wider">
-                      {formatDateLabel(current.game_date)}
-                    </span>
-                    <button
-                      type="button"
-                      onClick={() => go(newer)}
-                      disabled={!newer}
-                      aria-label="Próxima noite"
-                      className="p-1 border border-border rounded-sm text-muted-foreground hover:text-off-white hover:border-sand/50 disabled:opacity-30 transition-colors"
-                    >
-                      <ChevronRight className="w-4 h-4" />
-                    </button>
-                  </div>
-                  <div className="mt-2 text-center text-[10px] font-mono uppercase tracking-widest text-muted-foreground">
-                    {weekday(current.game_date)}
-                    {clockRange(current) ? ` • ${clockRange(current)}` : ""}
-                  </div>
+              <div className="bg-card/70 border border-border rounded-sm px-4 py-3 min-w-[13rem] sm:min-w-[16rem]">
+                <div className="flex items-center justify-between gap-4">
+                  <button
+                    type="button"
+                    onClick={() => go(older)}
+                    disabled={!older}
+                    aria-label="Noite anterior"
+                    className="p-1 border border-border rounded-sm text-muted-foreground hover:text-off-white hover:border-sand/50 disabled:opacity-30 transition-colors"
+                  >
+                    <ChevronLeft className="w-4 h-4" />
+                  </button>
+                  <span className="font-display text-2xl text-off-white tracking-wider">
+                    {formatDateLabel(current.game_date)}
+                  </span>
+                  <button
+                    type="button"
+                    onClick={() => go(newer)}
+                    disabled={!newer}
+                    aria-label="Próxima noite"
+                    className="p-1 border border-border rounded-sm text-muted-foreground hover:text-off-white hover:border-sand/50 disabled:opacity-30 transition-colors"
+                  >
+                    <ChevronRight className="w-4 h-4" />
+                  </button>
                 </div>
-
-                <div className="bg-card/70 border border-border rounded-sm px-5 py-3 flex flex-col items-center justify-center">
-                  <span className="text-3xl font-display text-sand leading-none">
-                    {dayQuery.data?.players.length ?? "--"}
-                  </span>
-                  <span className="mt-1 text-[10px] font-mono uppercase tracking-widest text-muted-foreground flex items-center gap-1">
-                    <Users className="w-3 h-3" /> Jogadores
-                  </span>
+                <div className="mt-2 text-center text-[10px] font-mono uppercase tracking-widest text-muted-foreground">
+                  {weekday(current.game_date)}
+                  {clockRange(current) ? ` • ${clockRange(current)}` : ""}
                 </div>
               </div>
             )}
@@ -243,11 +231,11 @@ function DayReport({ data }: { data: DayData }) {
 
   return (
     <div className="space-y-16">
-      <section className="grid grid-cols-2 md:grid-cols-4 gap-4">
+      <section className="grid grid-cols-2 md:grid-cols-4 2xl:grid-cols-8 gap-4">
         <SummaryCard label="Mapas" value={data.totals.maps} icon={MapIcon} />
         <SummaryCard label="Rounds" value={data.totals.rounds} icon={Swords} />
+        <SummaryCard label="Jogadores" value={data.players.length} icon={Users} />
         <SummaryCard label="Kills" value={data.totals.kills} icon={Target} tone="red" />
-        <SummaryCard label="Mortes" value={data.totals.deaths} icon={Skull} tone="red" />
         <SummaryCard label="Team Kills" value={data.totals.team_kills} icon={ShieldAlert} tone="red" />
         <SummaryCard label="Bandeiras" value={data.totals.captures} icon={Flag} />
         <SummaryCard label="Bloqueios" value={data.totals.capblocks} icon={Ban} tone="green" />
@@ -264,19 +252,19 @@ function DayReport({ data }: { data: DayData }) {
             <table className="w-full text-sm min-w-[46rem]">
               <thead>
                 <tr className="text-[10px] font-mono uppercase tracking-widest text-muted-foreground border-b border-border">
-                  <th className="text-left py-2 pr-2">#</th>
+                  <th className="text-center py-2 pr-2">#</th>
                   <th className="text-left py-2 pr-2">Jogador</th>
-                  <th className="text-right py-2 px-2">Pontos</th>
-                  <th className="text-right py-2 px-2">Vit.</th>
-                  <th className="text-right py-2 px-2">Vit. Bônus</th>
-                  <th className="text-right py-2 px-2">Band.</th>
-                  <th className="text-right py-2 px-2">Bloq.</th>
-                  <th className="text-right py-2 px-2">Matou</th>
-                  <th className="text-right py-2 px-2">Morreu</th>
-                  <th className="text-right py-2 px-2">TK</th>
-                  <th className="text-right py-2 px-2">K/D</th>
-                  <th className="text-right py-2 px-2">Mapas</th>
-                  <th className="text-right py-2 pl-2">V+B+B</th>
+                  <th className="text-center py-2 px-2">Pontos</th>
+                  <th className="text-center py-2 px-2">Vitória</th>
+                  <th className="text-center py-2 px-2">Vitória Bônus</th>
+                  <th className="text-center py-2 px-2">Bandeiras</th>
+                  <th className="text-center py-2 px-2">Bloqueios</th>
+                  <th className="text-center py-2 px-2">Matou</th>
+                  <th className="text-center py-2 px-2">Morreu</th>
+                  <th className="text-center py-2 px-2">TK</th>
+                  <th className="text-center py-2 px-2">K/D</th>
+                  <th className="text-center py-2 px-2">Mapas</th>
+                  <th className="text-center py-2 pl-2">V+B+B</th>
                 </tr>
               </thead>
               <tbody>
@@ -289,7 +277,7 @@ function DayReport({ data }: { data: DayData }) {
                         first ? "bg-sand/[0.06]" : ""
                       }`}
                     >
-                      <td className={`py-2 pr-2 font-mono ${first ? "text-sand" : "text-muted-foreground"}`}>
+                      <td className={`py-2 pr-2 text-center font-mono ${first ? "text-sand" : "text-muted-foreground"}`}>
                         {p.ranking_position ?? i + 1}
                       </td>
                       <td className="py-2 pr-2">
@@ -298,23 +286,23 @@ function DayReport({ data }: { data: DayData }) {
                           <span className={first ? "text-sand font-medium" : "text-off-white"}>{p.nickname}</span>
                         </span>
                       </td>
-                      <td className="py-2 px-2 text-right font-mono text-sand">{p.ranking_points ?? "--"}</td>
-                      <td className="py-2 px-2 text-right font-mono">{p.victory}</td>
+                      <td className="py-2 px-2 text-center font-mono text-sand">{p.ranking_points ?? "--"}</td>
+                      <td className="py-2 px-2 text-center font-mono">{p.victory}</td>
                       <td
-                        className={`py-2 px-2 text-right font-mono ${
+                        className={`py-2 px-2 text-center font-mono ${
                           p.victory_bonus > 0 ? "text-sand font-medium" : "text-muted-foreground"
                         }`}
                       >
                         {p.victory_bonus}
                       </td>
-                      <td className="py-2 px-2 text-right font-mono">{p.captures}</td>
-                      <td className="py-2 px-2 text-right font-mono">{p.capblocks}</td>
-                      <td className="py-2 px-2 text-right font-mono">{p.kills}</td>
-                      <td className="py-2 px-2 text-right font-mono text-muted-foreground">{p.deaths}</td>
-                      <td className="py-2 px-2 text-right font-mono text-burnt-red">{p.team_kills}</td>
-                      <td className="py-2 px-2 text-right font-mono">{p.kd.toFixed(2)}</td>
-                      <td className="py-2 px-2 text-right font-mono text-muted-foreground">{p.maps_played}</td>
-                      <td className="py-2 pl-2 text-right font-mono">
+                      <td className="py-2 px-2 text-center font-mono">{p.captures}</td>
+                      <td className="py-2 px-2 text-center font-mono">{p.capblocks}</td>
+                      <td className="py-2 px-2 text-center font-mono">{p.kills}</td>
+                      <td className="py-2 px-2 text-center font-mono text-muted-foreground">{p.deaths}</td>
+                      <td className="py-2 px-2 text-center font-mono text-burnt-red">{p.team_kills}</td>
+                      <td className="py-2 px-2 text-center font-mono">{p.kd.toFixed(2)}</td>
+                      <td className="py-2 px-2 text-center font-mono text-muted-foreground">{p.maps_played}</td>
+                      <td className="py-2 pl-2 text-center font-mono">
                         {(((p.victory + p.victory_bonus) * 1000) + p.captures + p.capblocks).toLocaleString("pt-BR")}
                       </td>
                     </tr>
@@ -357,8 +345,8 @@ function DayReport({ data }: { data: DayData }) {
 
       <MapsCarousel maps={data.maps} />
 
-      <section className="grid lg:grid-cols-2 gap-6 items-stretch [&>div]:min-w-0">
-        <div className="bg-card/60 border border-border rounded-sm p-6 flex flex-col">
+      <section className="grid lg:grid-cols-12 gap-6 items-stretch [&>div]:min-w-0">
+        <div className="lg:col-span-4 bg-card/60 border border-border rounded-sm p-6 flex flex-col">
           <h2 className="text-xl">Conquistas</h2>
           <p className="text-sm text-muted-foreground italic mb-6">Quem mais garantiu bandeiras para a vitória.</p>
           {data.conquerors.length > 0 ? (
@@ -385,11 +373,11 @@ function DayReport({ data }: { data: DayData }) {
           )}
         </div>
 
-        <div className="bg-card/60 border border-border rounded-sm p-6 flex flex-col">
+        <div className="lg:col-span-8 bg-card/60 border border-border rounded-sm p-6 flex flex-col">
           <h2 className="text-xl">Humilhações</h2>
           <p className="text-sm text-muted-foreground italic mb-6">Pá, faca e soco também fazem história.</p>
           {data.humiliations.total > 0 ? (
-            <div className="overflow-x-auto">
+            <div className="overflow-x-auto no-scrollbar">
               <table className="w-full text-xs min-w-[18rem]">
                 <thead>
                   <tr className="text-[10px] font-mono uppercase tracking-widest text-muted-foreground border-b border-border">
@@ -435,12 +423,14 @@ function DayReport({ data }: { data: DayData }) {
       </section>
 
       <section className="bg-card/60 border border-border rounded-sm p-6 min-w-0">
-        <h2 className="text-xl">Conquistas da Noite</h2>
-        <p className="text-sm text-muted-foreground italic mb-6">Evolução das conquistas ao longo dos rounds.</p>
-        {data.conquestSeries.length > 0 && data.conquestPlayers.length > 0 ? (
+        <h2 className="text-xl">Rounds Vencidos</h2>
+        <p className="text-sm text-muted-foreground italic mb-6">
+          Como as vitórias foram construídas ao longo da noite.
+        </p>
+        {data.winSeries.length > 0 && data.winPlayers.length > 0 ? (
           <div className="h-[22rem]">
             <ResponsiveContainer width="100%" height="100%">
-              <LineChart data={data.conquestSeries} margin={{ top: 4, right: 16, left: -16, bottom: 0 }}>
+              <LineChart data={data.winSeries} margin={{ top: 4, right: 16, left: -16, bottom: 0 }}>
                 <CartesianGrid stroke="var(--border)" strokeDasharray="3 3" />
                 <XAxis
                   dataKey="round"
@@ -453,7 +443,7 @@ function DayReport({ data }: { data: DayData }) {
                   labelFormatter={(v) => `Round ${v}`}
                 />
                 <Legend wrapperStyle={{ fontSize: 10 }} />
-                {data.conquestPlayers.map((p, i) => (
+                {data.winPlayers.map((p, i) => (
                   <Line
                     key={p}
                     type="monotone"
@@ -467,7 +457,7 @@ function DayReport({ data }: { data: DayData }) {
             </ResponsiveContainer>
           </div>
         ) : (
-          <p className="font-mono text-xs text-muted-foreground">Nenhuma conquista registrada nesta noite.</p>
+          <p className="font-mono text-xs text-muted-foreground">Nenhum round vencido registrado nesta noite.</p>
         )}
       </section>
     </div>
@@ -517,7 +507,7 @@ function MapsCarousel({ maps }: { maps: DayData["maps"] }) {
 
       <div
         ref={trackRef}
-        className="flex gap-4 overflow-x-auto snap-x snap-mandatory pb-3 [scrollbar-width:thin]"
+        className="flex gap-4 overflow-x-auto no-scrollbar snap-x snap-mandatory pb-1"
       >
         {maps.map((m) => (
           <article
