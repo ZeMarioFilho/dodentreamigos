@@ -3,7 +3,7 @@ import { Link, useNavigate } from "@tanstack/react-router";
 import { useQueryClient } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { Button } from "@/components/ui/button";
-import { LayoutDashboard, ShieldCheck, LogOut, Upload, RefreshCw } from "lucide-react";
+import { LayoutDashboard, ShieldCheck, LogOut, Upload, RefreshCw, BarChart3 } from "lucide-react";
 
 export function AdminHeader() {
   const navigate = useNavigate();
