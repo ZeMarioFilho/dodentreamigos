@@ -2,7 +2,7 @@ import { createFileRoute, useNavigate, Link } from "@tanstack/react-router";
 import { zodValidator, fallback } from "@tanstack/zod-adapter";
 import { z } from "zod";
 import { useQuery } from "@tanstack/react-query";
-import { useMemo } from "react";
+import { useMemo, useRef } from "react";
 import {
   Map as MapIcon,
   Swords,
@@ -20,6 +20,7 @@ import {
 import { LineChart, Line, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, Legend } from "recharts";
 import { Navbar } from "@/components/layout/Navbar";
 import { Footer } from "@/components/layout/Footer";
+import { StatsSidebar } from "@/components/layout/StatsSidebar";
 import { fetchDayData, fetchDaySessions, type DayData, type DaySessionRef } from "@/lib/dea/day.queries";
 
 const searchSchema = z.object({
@@ -134,8 +135,10 @@ function ResultadosPorDia() {
     <div className="min-h-screen bg-coal flex flex-col">
       <Navbar />
 
-      <main className="flex-grow pt-32 pb-24 px-4">
-        <div className="max-w-7xl mx-auto">
+      <main className="flex-grow pt-32 pb-24 px-4 overflow-x-hidden">
+        <div className="max-w-[92rem] mx-auto grid lg:grid-cols-[14rem_minmax(0,1fr)] gap-8 items-start">
+          <StatsSidebar active="Resultados por Dia" />
+          <div className="min-w-0">
           <header className="flex flex-col lg:flex-row lg:items-end justify-between gap-8 mb-12">
             <div>
               <div className="flex items-center gap-2 mb-2">
@@ -211,6 +214,7 @@ function ResultadosPorDia() {
           )}
 
           {dayQuery.data && current?.has_snapshot && <DayReport data={dayQuery.data} />}
+          </div>
         </div>
       </main>
 
@@ -250,8 +254,8 @@ function DayReport({ data }: { data: DayData }) {
         <SummaryCard label="Conquistas" value={data.totals.conquests} icon={Crown} />
       </section>
 
-      <section className="grid lg:grid-cols-10 gap-6 items-stretch">
-        <div className="lg:col-span-7 min-w-0 bg-card/60 border border-border rounded-sm p-6 flex flex-col">
+      <section className="grid lg:grid-cols-4 gap-6 items-stretch">
+        <div className="lg:col-span-3 min-w-0 bg-card/60 border border-border rounded-sm p-6 flex flex-col">
           <div className="mb-6">
             <h2 className="text-2xl">Ranking da Noite</h2>
             <p className="text-sm text-muted-foreground italic">Pontuação, desempenho e consistência.</p>
@@ -264,6 +268,7 @@ function DayReport({ data }: { data: DayData }) {
                   <th className="text-left py-2 pr-2">Jogador</th>
                   <th className="text-right py-2 px-2">Pontos</th>
                   <th className="text-right py-2 px-2">Vit.</th>
+                  <th className="text-right py-2 px-2">Vit. Bônus</th>
                   <th className="text-right py-2 px-2">Band.</th>
                   <th className="text-right py-2 px-2">Bloq.</th>
                   <th className="text-right py-2 px-2">Matou</th>
@@ -295,6 +300,13 @@ function DayReport({ data }: { data: DayData }) {
                       </td>
                       <td className="py-2 px-2 text-right font-mono text-sand">{p.ranking_points ?? "--"}</td>
                       <td className="py-2 px-2 text-right font-mono">{p.victory}</td>
+                      <td
+                        className={`py-2 px-2 text-right font-mono ${
+                          p.victory_bonus > 0 ? "text-sand font-medium" : "text-muted-foreground"
+                        }`}
+                      >
+                        {p.victory_bonus}
+                      </td>
                       <td className="py-2 px-2 text-right font-mono">{p.captures}</td>
                       <td className="py-2 px-2 text-right font-mono">{p.capblocks}</td>
                       <td className="py-2 px-2 text-right font-mono">{p.kills}</td>
@@ -313,26 +325,28 @@ function DayReport({ data }: { data: DayData }) {
           </div>
         </div>
 
-        <div className="lg:col-span-3 min-w-0 bg-card/60 border border-border rounded-sm p-6 flex flex-col">
+        <div className="lg:col-span-1 min-w-0 bg-card/60 border border-border rounded-sm p-6 flex flex-col">
           <div className="mb-6">
             <h2 className="text-2xl">Vitórias por Equipe</h2>
             <p className="text-sm text-muted-foreground italic">Quem dominou a noite.</p>
           </div>
-          <div className="flex-grow flex items-end justify-center gap-10 pb-6 min-h-[16rem]">
+          <div className="flex-grow flex items-end justify-center gap-6 pb-6 min-h-[16rem]">
             {[
               { label: "Alemão", sub: "Axis", wins: axisWins, color: "bg-burnt-red", text: "text-burnt-red" },
               { label: "Americano", sub: "Allies", wins: alliesWins, color: "bg-military-green", text: "text-military-green" },
             ].map((t) => (
-              <div key={t.sub} className="flex flex-col items-center gap-3 w-24">
+              <div key={t.sub} className="flex flex-col items-center gap-3 min-w-0 flex-1">
                 <span className={`font-display text-3xl ${t.text}`}>{t.wins}</span>
-                <div className="w-12 h-40 bg-coal/60 border border-border/60 flex items-end">
+                <div className="w-10 h-40 bg-coal/60 border border-border/60 flex items-end">
                   <div
                     className={`w-full ${t.color} transition-[height] duration-700 ease-out`}
                     style={{ height: `${Math.round((t.wins / maxWins) * 100)}%` }}
                   />
                 </div>
-                <span className="text-[10px] font-mono uppercase tracking-widest text-off-white">{t.label}</span>
-                <span className="text-[10px] font-mono uppercase tracking-widest text-muted-foreground">
+                <span className="text-[10px] font-mono uppercase tracking-widest text-off-white text-center">
+                  {t.label}
+                </span>
+                <span className="text-[10px] font-mono uppercase tracking-widest text-muted-foreground text-center">
                   {t.sub} • {pct(t.wins)}%
                 </span>
               </div>
@@ -341,108 +355,10 @@ function DayReport({ data }: { data: DayData }) {
         </div>
       </section>
 
-      <section>
-        <div className="mb-6">
-          <h2 className="text-2xl">Mapas da Noite</h2>
-          <p className="text-sm text-muted-foreground italic">Os campos de batalha desta noite.</p>
-        </div>
-        <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-4">
-          {data.maps.map((m) => (
-            <article
-              key={m.map_session_id}
-              className="group bg-card/60 border border-border rounded-sm overflow-hidden transition-all hover:border-sand/40 hover:-translate-y-0.5"
-            >
-              <div className="h-28 bg-coal/80 military-grid relative overflow-hidden">
-                {m.image_url ? (
-                  <img
-                    src={m.image_url}
-                    alt={m.name}
-                    loading="lazy"
-                    className="w-full h-full object-cover opacity-80 group-hover:opacity-100 transition-opacity"
-                  />
-                ) : (
-                  <MapIcon className="absolute inset-0 m-auto w-8 h-8 text-military-green/30" />
-                )}
-                <span className="absolute bottom-1 right-2 font-mono text-[9px] text-muted-foreground/60">
-                  #{m.sequence_number}
-                </span>
-              </div>
-              <div className="p-4">
-                <h3 className="text-lg text-off-white truncate">{m.name}</h3>
-                <p className="font-mono text-[10px] uppercase tracking-widest text-muted-foreground mb-3">
-                  {m.rounds} rounds
-                </p>
-                <div className="grid grid-cols-3 gap-2 text-center">
-                  <div>
-                    <div className="font-mono text-sm text-military-green">{m.allies_wins}</div>
-                    <div className="text-[9px] font-mono uppercase text-muted-foreground">Allies</div>
-                  </div>
-                  <div>
-                    <div className="font-mono text-sm text-burnt-red">{m.axis_wins}</div>
-                    <div className="text-[9px] font-mono uppercase text-muted-foreground">Axis</div>
-                  </div>
-                  <div>
-                    <div className="font-mono text-sm text-sand">{m.draws}</div>
-                    <div className="text-[9px] font-mono uppercase text-muted-foreground">Empates</div>
-                  </div>
-                </div>
-              </div>
-            </article>
-          ))}
-        </div>
-        <div className="mt-4 text-right">
-          <Link
-            to="/mapas"
-            className="font-mono text-[10px] uppercase tracking-widest text-muted-foreground hover:text-sand transition-colors"
-          >
-            Ver mapas em Mapas →
-          </Link>
-        </div>
-      </section>
+      <MapsCarousel maps={data.maps} />
 
-      <section className="grid lg:grid-cols-3 gap-6 [&>div]:min-w-0">
-        <div className="bg-card/60 border border-border rounded-sm p-6">
-          <h2 className="text-xl">Conquistas da Noite</h2>
-          <p className="text-sm text-muted-foreground italic mb-6">Evolução das conquistas ao longo dos rounds.</p>
-          {data.conquestSeries.length > 0 && data.conquestPlayers.length > 0 ? (
-            <div className="h-64">
-              <ResponsiveContainer width="100%" height="100%">
-                <LineChart data={data.conquestSeries} margin={{ top: 4, right: 8, left: -20, bottom: 0 }}>
-                  <CartesianGrid stroke="var(--border)" strokeDasharray="3 3" />
-                  <XAxis
-                    dataKey="round"
-                    tick={{ fontSize: 10, fill: "var(--muted-foreground)" }}
-                    tickFormatter={(v) => `R${v}`}
-                  />
-                  <YAxis allowDecimals={false} tick={{ fontSize: 10, fill: "var(--muted-foreground)" }} />
-                  <Tooltip
-                    contentStyle={{
-                      background: "var(--card)",
-                      border: "1px solid var(--border)",
-                      fontSize: 12,
-                    }}
-                    labelFormatter={(v) => `Round ${v}`}
-                  />
-                  <Legend wrapperStyle={{ fontSize: 10 }} />
-                  {data.conquestPlayers.map((p, i) => (
-                    <Line
-                      key={p}
-                      type="monotone"
-                      dataKey={p}
-                      stroke={SERIES_COLORS[i % SERIES_COLORS.length]}
-                      strokeWidth={2}
-                      dot={false}
-                    />
-                  ))}
-                </LineChart>
-              </ResponsiveContainer>
-            </div>
-          ) : (
-            <p className="font-mono text-xs text-muted-foreground">Nenhuma conquista registrada nesta noite.</p>
-          )}
-        </div>
-
-        <div className="bg-card/60 border border-border rounded-sm p-6">
+      <section className="grid lg:grid-cols-2 gap-6 items-stretch [&>div]:min-w-0">
+        <div className="bg-card/60 border border-border rounded-sm p-6 flex flex-col">
           <h2 className="text-xl">Conquistas</h2>
           <p className="text-sm text-muted-foreground italic mb-6">Quem mais garantiu bandeiras para a vitória.</p>
           {data.conquerors.length > 0 ? (
@@ -469,7 +385,7 @@ function DayReport({ data }: { data: DayData }) {
           )}
         </div>
 
-        <div className="bg-card/60 border border-border rounded-sm p-6">
+        <div className="bg-card/60 border border-border rounded-sm p-6 flex flex-col">
           <h2 className="text-xl">Humilhações</h2>
           <p className="text-sm text-muted-foreground italic mb-6">Pá, faca e soco também fazem história.</p>
           {data.humiliations.total > 0 ? (
@@ -517,6 +433,144 @@ function DayReport({ data }: { data: DayData }) {
           )}
         </div>
       </section>
+
+      <section className="bg-card/60 border border-border rounded-sm p-6 min-w-0">
+        <h2 className="text-xl">Conquistas da Noite</h2>
+        <p className="text-sm text-muted-foreground italic mb-6">Evolução das conquistas ao longo dos rounds.</p>
+        {data.conquestSeries.length > 0 && data.conquestPlayers.length > 0 ? (
+          <div className="h-[22rem]">
+            <ResponsiveContainer width="100%" height="100%">
+              <LineChart data={data.conquestSeries} margin={{ top: 4, right: 16, left: -16, bottom: 0 }}>
+                <CartesianGrid stroke="var(--border)" strokeDasharray="3 3" />
+                <XAxis
+                  dataKey="round"
+                  tick={{ fontSize: 10, fill: "var(--muted-foreground)" }}
+                  tickFormatter={(v) => `R${v}`}
+                />
+                <YAxis allowDecimals={false} tick={{ fontSize: 10, fill: "var(--muted-foreground)" }} />
+                <Tooltip
+                  contentStyle={{ background: "var(--card)", border: "1px solid var(--border)", fontSize: 12 }}
+                  labelFormatter={(v) => `Round ${v}`}
+                />
+                <Legend wrapperStyle={{ fontSize: 10 }} />
+                {data.conquestPlayers.map((p, i) => (
+                  <Line
+                    key={p}
+                    type="monotone"
+                    dataKey={p}
+                    stroke={SERIES_COLORS[i % SERIES_COLORS.length]}
+                    strokeWidth={2}
+                    dot={false}
+                  />
+                ))}
+              </LineChart>
+            </ResponsiveContainer>
+          </div>
+        ) : (
+          <p className="font-mono text-xs text-muted-foreground">Nenhuma conquista registrada nesta noite.</p>
+        )}
+      </section>
     </div>
+  );
+}
+
+function MapsCarousel({ maps }: { maps: DayData["maps"] }) {
+  const trackRef = useRef<HTMLDivElement>(null);
+  const scrollBy = (dir: 1 | -1) => {
+    const el = trackRef.current;
+    if (el) el.scrollBy({ left: dir * Math.max(el.clientWidth * 0.8, 320), behavior: "smooth" });
+  };
+
+  return (
+    <section className="min-w-0">
+      <div className="flex flex-wrap items-end justify-between gap-4 mb-6">
+        <div>
+          <h2 className="text-2xl">Mapas da Noite</h2>
+          <p className="text-sm text-muted-foreground italic">Os campos de batalha desta noite.</p>
+        </div>
+        <div className="flex items-center gap-3">
+          <span className="font-mono text-[10px] uppercase tracking-widest text-sand">
+            {maps.length} {maps.length === 1 ? "mapa jogado" : "mapas jogados"}
+          </span>
+          {maps.length > 1 && (
+            <span className="hidden sm:flex items-center gap-1">
+              <button
+                type="button"
+                onClick={() => scrollBy(-1)}
+                aria-label="Mapas anteriores"
+                className="p-1 border border-border rounded-sm text-muted-foreground hover:text-off-white hover:border-sand/50 transition-colors"
+              >
+                <ChevronLeft className="w-4 h-4" />
+              </button>
+              <button
+                type="button"
+                onClick={() => scrollBy(1)}
+                aria-label="Próximos mapas"
+                className="p-1 border border-border rounded-sm text-muted-foreground hover:text-off-white hover:border-sand/50 transition-colors"
+              >
+                <ChevronRight className="w-4 h-4" />
+              </button>
+            </span>
+          )}
+        </div>
+      </div>
+
+      <div
+        ref={trackRef}
+        className="flex gap-4 overflow-x-auto snap-x snap-mandatory pb-3 [scrollbar-width:thin]"
+      >
+        {maps.map((m) => (
+          <article
+            key={m.map_session_id}
+            className="group snap-start shrink-0 w-[16rem] bg-card/60 border border-border rounded-sm overflow-hidden transition-all hover:border-sand/40 hover:-translate-y-0.5"
+          >
+            <div className="h-28 bg-coal/80 military-grid relative overflow-hidden">
+              {m.image_url ? (
+                <img
+                  src={m.image_url}
+                  alt={m.name}
+                  loading="lazy"
+                  className="w-full h-full object-cover opacity-80 group-hover:opacity-100 transition-opacity"
+                />
+              ) : (
+                <MapIcon className="absolute inset-0 m-auto w-8 h-8 text-military-green/30" />
+              )}
+              <span className="absolute top-1 left-2 font-mono text-[9px] text-sand/80">
+                {String(m.sequence_number).padStart(2, "0")}
+              </span>
+            </div>
+            <div className="p-4">
+              <h3 className="text-lg text-off-white truncate">{m.name}</h3>
+              <p className="font-mono text-[10px] uppercase tracking-widest text-muted-foreground mb-3">
+                {m.rounds} rounds
+              </p>
+              <div className="grid grid-cols-3 gap-2 text-center">
+                <div>
+                  <div className="font-mono text-sm text-military-green">{m.allies_wins}</div>
+                  <div className="text-[9px] font-mono uppercase text-muted-foreground">Allies</div>
+                </div>
+                <div>
+                  <div className="font-mono text-sm text-burnt-red">{m.axis_wins}</div>
+                  <div className="text-[9px] font-mono uppercase text-muted-foreground">Axis</div>
+                </div>
+                <div>
+                  <div className="font-mono text-sm text-sand">{m.draws}</div>
+                  <div className="text-[9px] font-mono uppercase text-muted-foreground">Empates</div>
+                </div>
+              </div>
+            </div>
+          </article>
+        ))}
+      </div>
+
+      <div className="mt-2 text-right">
+        <Link
+          to="/mapas"
+          className="font-mono text-[10px] uppercase tracking-widest text-muted-foreground hover:text-sand transition-colors"
+        >
+          Ver mapas em Mapas →
+        </Link>
+      </div>
+    </section>
   );
 }
