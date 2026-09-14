@@ -88,6 +88,9 @@ export interface DayData {
   };
   conquestSeries: ConquestPoint[];
   conquestPlayers: string[];
+  /** Evolução acumulada de rounds vencidos por jogador (snapshot round_player_stats.victory). */
+  winSeries: ConquestPoint[];
+  winPlayers: string[];
   conquerors: { nickname: string; qty: number }[];
   humiliations: {
     attackers: string[];
