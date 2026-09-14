@@ -14,6 +14,167 @@ export type Database = {
   }
   public: {
     Tables: {
+      game_session_player_stats: {
+        Row: {
+          calculated_at: string
+          capblocks: number
+          captures: number
+          conquests: number
+          deaths: number
+          game_session_id: string
+          id: string
+          kd: number
+          kills: number
+          maps_played: number
+          player_id: string
+          ranking_points: number | null
+          ranking_position: number | null
+          rounds_draw: number
+          rounds_lost: number
+          rounds_played: number
+          rounds_won: number
+          score: number
+          stats_version: string
+          team: Database["public"]["Enums"]["stats_team_scope"]
+          team_kills: number
+          tick_score: number
+          victory: number
+          victory_bonus: number
+        }
+        Insert: {
+          calculated_at?: string
+          capblocks?: number
+          captures?: number
+          conquests?: number
+          deaths?: number
+          game_session_id: string
+          id?: string
+          kd?: number
+          kills?: number
+          maps_played?: number
+          player_id: string
+          ranking_points?: number | null
+          ranking_position?: number | null
+          rounds_draw?: number
+          rounds_lost?: number
+          rounds_played?: number
+          rounds_won?: number
+          score?: number
+          stats_version: string
+          team: Database["public"]["Enums"]["stats_team_scope"]
+          team_kills?: number
+          tick_score?: number
+          victory?: number
+          victory_bonus?: number
+        }
+        Update: {
+          calculated_at?: string
+          capblocks?: number
+          captures?: number
+          conquests?: number
+          deaths?: number
+          game_session_id?: string
+          id?: string
+          kd?: number
+          kills?: number
+          maps_played?: number
+          player_id?: string
+          ranking_points?: number | null
+          ranking_position?: number | null
+          rounds_draw?: number
+          rounds_lost?: number
+          rounds_played?: number
+          rounds_won?: number
+          score?: number
+          stats_version?: string
+          team?: Database["public"]["Enums"]["stats_team_scope"]
+          team_kills?: number
+          tick_score?: number
+          victory?: number
+          victory_bonus?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "game_session_player_stats_game_session_id_fkey"
+            columns: ["game_session_id"]
+            isOneToOne: false
+            referencedRelation: "game_sessions"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "game_session_player_stats_player_id_fkey"
+            columns: ["player_id"]
+            isOneToOne: false
+            referencedRelation: "players"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      game_session_team_stats: {
+        Row: {
+          calculated_at: string
+          capblocks: number
+          captures: number
+          conquests: number
+          deaths: number
+          game_session_id: string
+          id: string
+          kills: number
+          rounds: number
+          rounds_draw: number
+          rounds_lost: number
+          rounds_won: number
+          stats_version: string
+          team: Database["public"]["Enums"]["stats_team"]
+          team_kills: number
+          tick_score: number
+        }
+        Insert: {
+          calculated_at?: string
+          capblocks?: number
+          captures?: number
+          conquests?: number
+          deaths?: number
+          game_session_id: string
+          id?: string
+          kills?: number
+          rounds?: number
+          rounds_draw?: number
+          rounds_lost?: number
+          rounds_won?: number
+          stats_version: string
+          team: Database["public"]["Enums"]["stats_team"]
+          team_kills?: number
+          tick_score?: number
+        }
+        Update: {
+          calculated_at?: string
+          capblocks?: number
+          captures?: number
+          conquests?: number
+          deaths?: number
+          game_session_id?: string
+          id?: string
+          kills?: number
+          rounds?: number
+          rounds_draw?: number
+          rounds_lost?: number
+          rounds_won?: number
+          stats_version?: string
+          team?: Database["public"]["Enums"]["stats_team"]
+          team_kills?: number
+          tick_score?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "game_session_team_stats_game_session_id_fkey"
+            columns: ["game_session_id"]
+            isOneToOne: false
+            referencedRelation: "game_sessions"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       game_sessions: {
         Row: {
           created_at: string | null
@@ -146,6 +307,178 @@ export type Database = {
             columns: ["round_id"]
             isOneToOne: false
             referencedRelation: "rounds"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      map_session_player_stats: {
+        Row: {
+          calculated_at: string
+          capblocks: number
+          captures: number
+          conquests: number
+          deaths: number
+          game_session_id: string
+          id: string
+          kd: number
+          kills: number
+          map_session_id: string
+          player_id: string
+          rounds_draw: number
+          rounds_lost: number
+          rounds_played: number
+          rounds_won: number
+          score: number
+          stats_version: string
+          team: Database["public"]["Enums"]["stats_team_scope"]
+          team_kills: number
+          tick_score: number
+          victory: number
+          victory_bonus: number
+        }
+        Insert: {
+          calculated_at?: string
+          capblocks?: number
+          captures?: number
+          conquests?: number
+          deaths?: number
+          game_session_id: string
+          id?: string
+          kd?: number
+          kills?: number
+          map_session_id: string
+          player_id: string
+          rounds_draw?: number
+          rounds_lost?: number
+          rounds_played?: number
+          rounds_won?: number
+          score?: number
+          stats_version: string
+          team: Database["public"]["Enums"]["stats_team_scope"]
+          team_kills?: number
+          tick_score?: number
+          victory?: number
+          victory_bonus?: number
+        }
+        Update: {
+          calculated_at?: string
+          capblocks?: number
+          captures?: number
+          conquests?: number
+          deaths?: number
+          game_session_id?: string
+          id?: string
+          kd?: number
+          kills?: number
+          map_session_id?: string
+          player_id?: string
+          rounds_draw?: number
+          rounds_lost?: number
+          rounds_played?: number
+          rounds_won?: number
+          score?: number
+          stats_version?: string
+          team?: Database["public"]["Enums"]["stats_team_scope"]
+          team_kills?: number
+          tick_score?: number
+          victory?: number
+          victory_bonus?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "map_session_player_stats_game_session_id_fkey"
+            columns: ["game_session_id"]
+            isOneToOne: false
+            referencedRelation: "game_sessions"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "map_session_player_stats_map_session_id_fkey"
+            columns: ["map_session_id"]
+            isOneToOne: false
+            referencedRelation: "map_sessions"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "map_session_player_stats_player_id_fkey"
+            columns: ["player_id"]
+            isOneToOne: false
+            referencedRelation: "players"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      map_session_team_stats: {
+        Row: {
+          calculated_at: string
+          capblocks: number
+          captures: number
+          conquests: number
+          deaths: number
+          game_session_id: string
+          id: string
+          kills: number
+          map_session_id: string
+          rounds: number
+          rounds_draw: number
+          rounds_lost: number
+          rounds_won: number
+          stats_version: string
+          team: Database["public"]["Enums"]["stats_team"]
+          team_kills: number
+          tick_score: number
+        }
+        Insert: {
+          calculated_at?: string
+          capblocks?: number
+          captures?: number
+          conquests?: number
+          deaths?: number
+          game_session_id: string
+          id?: string
+          kills?: number
+          map_session_id: string
+          rounds?: number
+          rounds_draw?: number
+          rounds_lost?: number
+          rounds_won?: number
+          stats_version: string
+          team: Database["public"]["Enums"]["stats_team"]
+          team_kills?: number
+          tick_score?: number
+        }
+        Update: {
+          calculated_at?: string
+          capblocks?: number
+          captures?: number
+          conquests?: number
+          deaths?: number
+          game_session_id?: string
+          id?: string
+          kills?: number
+          map_session_id?: string
+          rounds?: number
+          rounds_draw?: number
+          rounds_lost?: number
+          rounds_won?: number
+          stats_version?: string
+          team?: Database["public"]["Enums"]["stats_team"]
+          team_kills?: number
+          tick_score?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "map_session_team_stats_game_session_id_fkey"
+            columns: ["game_session_id"]
+            isOneToOne: false
+            referencedRelation: "game_sessions"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "map_session_team_stats_map_session_id_fkey"
+            columns: ["map_session_id"]
+            isOneToOne: false
+            referencedRelation: "map_sessions"
             referencedColumns: ["id"]
           },
         ]
@@ -449,6 +782,168 @@ export type Database = {
           },
         ]
       }
+      round_player_stats: {
+        Row: {
+          calculated_at: string
+          capblocks: number
+          captures: number
+          conquests: number
+          deaths: number
+          game_session_id: string
+          id: string
+          kd: number
+          kills: number
+          map_session_id: string
+          player_id: string
+          result: Database["public"]["Enums"]["stats_result"]
+          round_id: string
+          score: number
+          stats_version: string
+          team_at_end: Database["public"]["Enums"]["stats_team"] | null
+          team_at_start: Database["public"]["Enums"]["stats_team"] | null
+          team_kills: number
+          tick_score: number
+          victory: number
+          victory_bonus: number
+        }
+        Insert: {
+          calculated_at?: string
+          capblocks?: number
+          captures?: number
+          conquests?: number
+          deaths?: number
+          game_session_id: string
+          id?: string
+          kd?: number
+          kills?: number
+          map_session_id: string
+          player_id: string
+          result: Database["public"]["Enums"]["stats_result"]
+          round_id: string
+          score?: number
+          stats_version: string
+          team_at_end?: Database["public"]["Enums"]["stats_team"] | null
+          team_at_start?: Database["public"]["Enums"]["stats_team"] | null
+          team_kills?: number
+          tick_score?: number
+          victory?: number
+          victory_bonus?: number
+        }
+        Update: {
+          calculated_at?: string
+          capblocks?: number
+          captures?: number
+          conquests?: number
+          deaths?: number
+          game_session_id?: string
+          id?: string
+          kd?: number
+          kills?: number
+          map_session_id?: string
+          player_id?: string
+          result?: Database["public"]["Enums"]["stats_result"]
+          round_id?: string
+          score?: number
+          stats_version?: string
+          team_at_end?: Database["public"]["Enums"]["stats_team"] | null
+          team_at_start?: Database["public"]["Enums"]["stats_team"] | null
+          team_kills?: number
+          tick_score?: number
+          victory?: number
+          victory_bonus?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "round_player_stats_game_session_id_fkey"
+            columns: ["game_session_id"]
+            isOneToOne: false
+            referencedRelation: "game_sessions"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "round_player_stats_map_session_id_fkey"
+            columns: ["map_session_id"]
+            isOneToOne: false
+            referencedRelation: "map_sessions"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "round_player_stats_player_id_fkey"
+            columns: ["player_id"]
+            isOneToOne: false
+            referencedRelation: "players"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "round_player_stats_round_id_fkey"
+            columns: ["round_id"]
+            isOneToOne: false
+            referencedRelation: "rounds"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      round_team_stats: {
+        Row: {
+          calculated_at: string
+          game_session_id: string
+          id: string
+          map_session_id: string
+          players: number
+          result: Database["public"]["Enums"]["stats_result"]
+          round_id: string
+          stats_version: string
+          team: Database["public"]["Enums"]["stats_team"]
+          tick_score: number
+        }
+        Insert: {
+          calculated_at?: string
+          game_session_id: string
+          id?: string
+          map_session_id: string
+          players?: number
+          result: Database["public"]["Enums"]["stats_result"]
+          round_id: string
+          stats_version: string
+          team: Database["public"]["Enums"]["stats_team"]
+          tick_score?: number
+        }
+        Update: {
+          calculated_at?: string
+          game_session_id?: string
+          id?: string
+          map_session_id?: string
+          players?: number
+          result?: Database["public"]["Enums"]["stats_result"]
+          round_id?: string
+          stats_version?: string
+          team?: Database["public"]["Enums"]["stats_team"]
+          tick_score?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "round_team_stats_game_session_id_fkey"
+            columns: ["game_session_id"]
+            isOneToOne: false
+            referencedRelation: "game_sessions"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "round_team_stats_map_session_id_fkey"
+            columns: ["map_session_id"]
+            isOneToOne: false
+            referencedRelation: "map_sessions"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "round_team_stats_round_id_fkey"
+            columns: ["round_id"]
+            isOneToOne: false
+            referencedRelation: "rounds"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       rounds: {
         Row: {
           allies_at_win: number | null
@@ -663,6 +1158,9 @@ export type Database = {
         | "imported"
         | "skipped"
         | "error"
+      stats_result: "win" | "loss" | "draw"
+      stats_team: "allies" | "axis"
+      stats_team_scope: "allies" | "axis" | "total"
       winner_team_type: "allies" | "axis" | "draw"
     }
     CompositeTypes: {
@@ -804,6 +1302,9 @@ export const Constants = {
         "skipped",
         "error",
       ],
+      stats_result: ["win", "loss", "draw"],
+      stats_team: ["allies", "axis"],
+      stats_team_scope: ["allies", "axis", "total"],
       winner_team_type: ["allies", "axis", "draw"],
     },
   },
