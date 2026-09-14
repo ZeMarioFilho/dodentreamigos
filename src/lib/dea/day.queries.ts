@@ -248,6 +248,35 @@ export async function fetchDayData(session: DaySessionRef): Promise<DayData> {
     conquestSeries.push({ round: i, ...running } as ConquestPoint);
   }
 
+  // Evolução acumulada dos rounds vencidos (snapshot round_player_stats.victory).
+  const winTotals = new Map<string, number>();
+  for (const rp of roundPlayer) {
+    if ((rp.victory ?? 0) <= 0) continue;
+    const nickname = nickById.get(rp.player_id);
+    if (!nickname) continue;
+    winTotals.set(nickname, (winTotals.get(nickname) ?? 0) + rp.victory);
+  }
+  const winPlayers = Array.from(winTotals.entries())
+    .sort((a, b) => b[1] - a[1])
+    .map(([n]) => n);
+  const runningWins: Record<string, number> = Object.fromEntries(winPlayers.map((n) => [n, 0]));
+  const winsByRound = new Map<number, { nickname: string; victory: number }[]>();
+  for (const rp of roundPlayer) {
+    if ((rp.victory ?? 0) <= 0) continue;
+    const idx = roundIndex.get(rp.round_id);
+    const nickname = nickById.get(rp.player_id);
+    if (!idx || !nickname) continue;
+    const list = winsByRound.get(idx) ?? [];
+    list.push({ nickname, victory: rp.victory });
+    winsByRound.set(idx, list);
+  }
+  const winSeries: ConquestPoint[] = [];
+  for (let i = 1; i <= orderedRounds.length; i++) {
+    for (const w of winsByRound.get(i) ?? [])
+      runningWins[w.nickname] = (runningWins[w.nickname] ?? 0) + w.victory;
+    winSeries.push({ round: i, ...runningWins } as ConquestPoint);
+  }
+
   const conquerors = players
     .filter((p) => p.conquests > 0)
     .map((p) => ({ nickname: p.nickname, qty: p.conquests }))
