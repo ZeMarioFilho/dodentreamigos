@@ -75,7 +75,7 @@ function Index() {
             
             <div className="mt-8 md:mt-12 pt-6 border-t border-off-white/10 max-w-2xl mx-auto mb-8 md:mb-0">
               <span className="text-[10px] md:text-xs font-mono text-off-white/40 uppercase tracking-[0.2em] leading-relaxed block px-2">
-                BRASIL: RECIFE / OLINDA / PAULISTA / JOÃO PESSOA | CANADÁ: MONTREAL / TORONTO | EUA: ORLANDO / BUFFALO | IRLANDA: CORK
+                BRASIL: RECIFE / OLINDA / PAULISTA / JOÃO PESSOA<br />CANADÁ: MONTREAL / TORONTO | EUA: ORLANDO / BUFFALO | IRLANDA: CORK
               </span>
             </div>
           </div>
