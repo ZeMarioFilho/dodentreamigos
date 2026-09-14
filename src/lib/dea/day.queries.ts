@@ -329,6 +329,8 @@ export async function fetchDayData(session: DaySessionRef): Promise<DayData> {
     totals,
     conquestSeries,
     conquestPlayers,
+    winSeries,
+    winPlayers,
     conquerors,
     humiliations: {
       attackers: Object.keys(totalsByAttacker).sort((a, b) => totalsByAttacker[b]! - totalsByAttacker[a]!),
