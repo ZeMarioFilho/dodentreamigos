@@ -150,44 +150,33 @@ function ResultadosPorDia() {
             </div>
 
             {current && (
-              <div className="flex flex-wrap items-stretch gap-4">
-                <div className="bg-card/70 border border-border rounded-sm px-4 py-3 flex-1 min-w-[13rem] sm:min-w-[16rem]">
-                  <div className="flex items-center justify-between gap-4">
-                    <button
-                      type="button"
-                      onClick={() => go(older)}
-                      disabled={!older}
-                      aria-label="Noite anterior"
-                      className="p-1 border border-border rounded-sm text-muted-foreground hover:text-off-white hover:border-sand/50 disabled:opacity-30 transition-colors"
-                    >
-                      <ChevronLeft className="w-4 h-4" />
-                    </button>
-                    <span className="font-display text-2xl text-off-white tracking-wider">
-                      {formatDateLabel(current.game_date)}
-                    </span>
-                    <button
-                      type="button"
-                      onClick={() => go(newer)}
-                      disabled={!newer}
-                      aria-label="Próxima noite"
-                      className="p-1 border border-border rounded-sm text-muted-foreground hover:text-off-white hover:border-sand/50 disabled:opacity-30 transition-colors"
-                    >
-                      <ChevronRight className="w-4 h-4" />
-                    </button>
-                  </div>
-                  <div className="mt-2 text-center text-[10px] font-mono uppercase tracking-widest text-muted-foreground">
-                    {weekday(current.game_date)}
-                    {clockRange(current) ? ` • ${clockRange(current)}` : ""}
-                  </div>
+              <div className="bg-card/70 border border-border rounded-sm px-4 py-3 min-w-[13rem] sm:min-w-[16rem]">
+                <div className="flex items-center justify-between gap-4">
+                  <button
+                    type="button"
+                    onClick={() => go(older)}
+                    disabled={!older}
+                    aria-label="Noite anterior"
+                    className="p-1 border border-border rounded-sm text-muted-foreground hover:text-off-white hover:border-sand/50 disabled:opacity-30 transition-colors"
+                  >
+                    <ChevronLeft className="w-4 h-4" />
+                  </button>
+                  <span className="font-display text-2xl text-off-white tracking-wider">
+                    {formatDateLabel(current.game_date)}
+                  </span>
+                  <button
+                    type="button"
+                    onClick={() => go(newer)}
+                    disabled={!newer}
+                    aria-label="Próxima noite"
+                    className="p-1 border border-border rounded-sm text-muted-foreground hover:text-off-white hover:border-sand/50 disabled:opacity-30 transition-colors"
+                  >
+                    <ChevronRight className="w-4 h-4" />
+                  </button>
                 </div>
-
-                <div className="bg-card/70 border border-border rounded-sm px-5 py-3 flex flex-col items-center justify-center">
-                  <span className="text-3xl font-display text-sand leading-none">
-                    {dayQuery.data?.players.length ?? "--"}
-                  </span>
-                  <span className="mt-1 text-[10px] font-mono uppercase tracking-widest text-muted-foreground flex items-center gap-1">
-                    <Users className="w-3 h-3" /> Jogadores
-                  </span>
+                <div className="mt-2 text-center text-[10px] font-mono uppercase tracking-widest text-muted-foreground">
+                  {weekday(current.game_date)}
+                  {clockRange(current) ? ` • ${clockRange(current)}` : ""}
                 </div>
               </div>
             )}
