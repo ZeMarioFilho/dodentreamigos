@@ -253,19 +253,19 @@ function DayReport({ data }: { data: DayData }) {
             <table className="w-full text-sm min-w-[46rem]">
               <thead>
                 <tr className="text-[10px] font-mono uppercase tracking-widest text-muted-foreground border-b border-border">
-                  <th className="text-left py-2 pr-2">#</th>
+                  <th className="text-center py-2 pr-2">#</th>
                   <th className="text-left py-2 pr-2">Jogador</th>
-                  <th className="text-right py-2 px-2">Pontos</th>
-                  <th className="text-right py-2 px-2">Vit.</th>
-                  <th className="text-right py-2 px-2">Vit. Bônus</th>
-                  <th className="text-right py-2 px-2">Band.</th>
-                  <th className="text-right py-2 px-2">Bloq.</th>
-                  <th className="text-right py-2 px-2">Matou</th>
-                  <th className="text-right py-2 px-2">Morreu</th>
-                  <th className="text-right py-2 px-2">TK</th>
-                  <th className="text-right py-2 px-2">K/D</th>
-                  <th className="text-right py-2 px-2">Mapas</th>
-                  <th className="text-right py-2 pl-2">V+B+B</th>
+                  <th className="text-center py-2 px-2">Pontos</th>
+                  <th className="text-center py-2 px-2">Vitória</th>
+                  <th className="text-center py-2 px-2">Vitória Bônus</th>
+                  <th className="text-center py-2 px-2">Bandeiras</th>
+                  <th className="text-center py-2 px-2">Bloqueios</th>
+                  <th className="text-center py-2 px-2">Matou</th>
+                  <th className="text-center py-2 px-2">Morreu</th>
+                  <th className="text-center py-2 px-2">TK</th>
+                  <th className="text-center py-2 px-2">K/D</th>
+                  <th className="text-center py-2 px-2">Mapas</th>
+                  <th className="text-center py-2 pl-2">V+B+B</th>
                 </tr>
               </thead>
               <tbody>
