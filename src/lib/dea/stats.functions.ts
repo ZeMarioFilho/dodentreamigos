@@ -40,11 +40,47 @@ export const diagnoseSessionStats = createServerFn({ method: "POST" })
     const { input, counts } = await loadStatsInput(supabaseAdmin, sessionIds);
     if (input.gameSessions.length === 0) throw new Error("Sessão inexistente.");
 
+    // ETAPA 3D.1 — detalhamento por mapa (escopo MAP SESSION), apenas para
+    // deixar explícito na resposta o que pertence a cada mapa vs. ao total da
+    // GAME SESSION. Nenhuma regra estatística é alterada: os totais abaixo são
+    // derivados das mesmas linhas já carregadas em `input`.
+    const mapIds = [...new Set(input.mapSessions.map((m) => m.map_id))];
+    const mapNames = new Map<string, string>();
+    if (mapIds.length > 0) {
+      const { data: mapsData, error: mapsErr } = await supabaseAdmin
+        .from("maps")
+        .select("id, name")
+        .in("id", mapIds);
+      if (mapsErr) throw new Error(`Falha ao ler maps: ${mapsErr.message}`);
+      for (const m of mapsData ?? []) {
+        if (typeof m.name === "string") mapNames.set(m.id, m.name);
+      }
+    }
+    const maps = input.mapSessions.map((ms) => {
+      const msRounds = input.rounds.filter((r) => r.map_session_id === ms.id);
+      const roundIds = new Set(msRounds.map((r) => r.id));
+      return {
+        map_session_id: ms.id,
+        map_id: ms.map_id,
+        map_name: mapNames.get(ms.map_id) ?? null,
+        rounds: msRounds.length,
+        events: input.events.filter((e) => e.round_id != null && roundIds.has(e.round_id)).length,
+        participations: input.participations.filter(
+          (p) => p.round_id != null && roundIds.has(p.round_id),
+        ).length,
+        conquerors: input.conquerors.filter(
+          (c) => c.round_id != null && roundIds.has(c.round_id),
+        ).length,
+      };
+    });
+
     const stats = computePlayerStats(input).sort(comparePlayerStats);
     const ranking = rankPlayers(stats);
 
     return {
+      scope: "game_session" as const,
       sessions: input.gameSessions,
+      maps,
       counts: {
         players: stats.length,
         rounds: counts.rounds,
