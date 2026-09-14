@@ -64,11 +64,16 @@ export function AdminSidebar() {
           <RefreshCw className="size-4" />
           Rebuild
         </Link>
+        <Link
+          to="/admin/snapshots"
+          className="flex items-center gap-2 rounded-md px-3 py-2 text-sm text-slate-300 hover:bg-slate-800 hover:text-slate-100"
+          activeProps={{ className: "bg-slate-800 text-slate-100" }}
+        >
+          <BarChart3 className="size-4" />
+          Estatísticas
+        </Link>
       </nav>
 
-      <p className="mt-6 px-3 text-xs text-slate-500">
-        Módulos de rebuild e estatísticas serão adicionados nas próximas etapas.
-      </p>
     </aside>
   );
 }
