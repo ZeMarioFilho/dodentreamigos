@@ -147,8 +147,8 @@ function ResultadosPorDia() {
             </div>
 
             {current && (
-              <div className="flex items-stretch gap-4">
-                <div className="bg-card/70 border border-border rounded-sm px-4 py-3 min-w-[16rem]">
+              <div className="flex flex-wrap items-stretch gap-4">
+                <div className="bg-card/70 border border-border rounded-sm px-4 py-3 flex-1 min-w-[13rem] sm:min-w-[16rem]">
                   <div className="flex items-center justify-between gap-4">
                     <button
                       type="button"
