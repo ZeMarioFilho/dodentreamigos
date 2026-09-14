@@ -303,7 +303,7 @@ function DayReport({ data }: { data: DayData }) {
                       <td className="py-2 px-2 text-right font-mono">{p.kd.toFixed(2)}</td>
                       <td className="py-2 px-2 text-right font-mono text-muted-foreground">{p.maps_played}</td>
                       <td className="py-2 pl-2 text-right font-mono">
-                        {p.victory + p.victory_bonus + p.capblocks}
+                        {(((p.victory + p.victory_bonus) * 1000) + p.captures + p.capblocks).toLocaleString("pt-BR")}
                       </td>
                     </tr>
                   );
