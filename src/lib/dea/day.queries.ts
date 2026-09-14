@@ -204,7 +204,12 @@ export async function fetchDayData(session: DaySessionRef): Promise<DayData> {
     };
   });
 
-  const roundPlayer = (roundPlayerRes.data ?? []) as { round_id: string; player_id: string; conquests: number }[];
+  const roundPlayer = (roundPlayerRes.data ?? []) as {
+    round_id: string;
+    player_id: string;
+    conquests: number;
+    victory: number;
+  }[];
   const roundIds = Array.from(new Set(roundPlayer.map((r) => r.round_id)));
 
   // Ordem cronológica dos rounds da noite (mapa -> round).
