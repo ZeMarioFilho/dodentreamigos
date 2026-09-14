@@ -64,9 +64,13 @@ export const diagnoseSessionStats = createServerFn({ method: "POST" })
         map_id: ms.map_id,
         map_name: mapNames.get(ms.map_id) ?? null,
         rounds: msRounds.length,
-        events: input.events.filter((e) => roundIds.has(e.round_id)).length,
-        participations: input.participations.filter((p) => roundIds.has(p.round_id)).length,
-        conquerors: input.conquerors.filter((c) => roundIds.has(c.round_id)).length,
+        events: input.events.filter((e) => e.round_id != null && roundIds.has(e.round_id)).length,
+        participations: input.participations.filter(
+          (p) => p.round_id != null && roundIds.has(p.round_id),
+        ).length,
+        conquerors: input.conquerors.filter(
+          (c) => c.round_id != null && roundIds.has(c.round_id),
+        ).length,
       };
     });
 
