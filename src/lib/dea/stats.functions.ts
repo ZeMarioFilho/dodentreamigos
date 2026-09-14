@@ -52,7 +52,9 @@ export const diagnoseSessionStats = createServerFn({ method: "POST" })
         .select("id, name")
         .in("id", mapIds);
       if (mapsErr) throw new Error(`Falha ao ler maps: ${mapsErr.message}`);
-      for (const m of mapsData ?? []) mapNames.set(m.id, m.name);
+      for (const m of mapsData ?? []) {
+        if (typeof m.name === "string") mapNames.set(m.id, m.name);
+      }
     }
     const maps = input.mapSessions.map((ms) => {
       const msRounds = input.rounds.filter((r) => r.map_session_id === ms.id);
