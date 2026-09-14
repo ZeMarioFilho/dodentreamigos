@@ -145,7 +145,7 @@ export async function fetchDayData(session: DaySessionRef): Promise<DayData> {
     supabase.from("map_session_team_stats").select("*").eq("game_session_id", id),
     supabase
       .from("round_player_stats")
-      .select("round_id, player_id, conquests")
+      .select("round_id, player_id, conquests, victory")
       .eq("game_session_id", id),
   ]);
 
