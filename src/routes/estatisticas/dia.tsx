@@ -251,7 +251,7 @@ function DayReport({ data }: { data: DayData }) {
       </section>
 
       <section className="grid lg:grid-cols-10 gap-6 items-stretch">
-        <div className="lg:col-span-7 bg-card/60 border border-border rounded-sm p-6 flex flex-col">
+        <div className="lg:col-span-7 min-w-0 bg-card/60 border border-border rounded-sm p-6 flex flex-col">
           <div className="mb-6">
             <h2 className="text-2xl">Ranking da Noite</h2>
             <p className="text-sm text-muted-foreground italic">Pontuação, desempenho e consistência.</p>
@@ -313,7 +313,7 @@ function DayReport({ data }: { data: DayData }) {
           </div>
         </div>
 
-        <div className="lg:col-span-3 bg-card/60 border border-border rounded-sm p-6 flex flex-col">
+        <div className="lg:col-span-3 min-w-0 bg-card/60 border border-border rounded-sm p-6 flex flex-col">
           <div className="mb-6">
             <h2 className="text-2xl">Vitórias por Equipe</h2>
             <p className="text-sm text-muted-foreground italic">Quem dominou a noite.</p>
@@ -400,7 +400,7 @@ function DayReport({ data }: { data: DayData }) {
         </div>
       </section>
 
-      <section className="grid lg:grid-cols-3 gap-6">
+      <section className="grid lg:grid-cols-3 gap-6 [&>div]:min-w-0">
         <div className="bg-card/60 border border-border rounded-sm p-6">
           <h2 className="text-xl">Conquistas da Noite</h2>
           <p className="text-sm text-muted-foreground italic mb-6">Evolução das conquistas ao longo dos rounds.</p>
