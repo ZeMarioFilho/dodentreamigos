@@ -7,7 +7,6 @@ import {
   Map as MapIcon,
   Swords,
   Target,
-  Skull,
   ShieldAlert,
   Flag,
   Ban,
@@ -346,8 +345,8 @@ function DayReport({ data }: { data: DayData }) {
 
       <MapsCarousel maps={data.maps} />
 
-      <section className="grid lg:grid-cols-2 gap-6 items-stretch [&>div]:min-w-0">
-        <div className="bg-card/60 border border-border rounded-sm p-6 flex flex-col">
+      <section className="grid lg:grid-cols-12 gap-6 items-stretch [&>div]:min-w-0">
+        <div className="lg:col-span-4 bg-card/60 border border-border rounded-sm p-6 flex flex-col">
           <h2 className="text-xl">Conquistas</h2>
           <p className="text-sm text-muted-foreground italic mb-6">Quem mais garantiu bandeiras para a vitória.</p>
           {data.conquerors.length > 0 ? (
@@ -374,11 +373,11 @@ function DayReport({ data }: { data: DayData }) {
           )}
         </div>
 
-        <div className="bg-card/60 border border-border rounded-sm p-6 flex flex-col">
+        <div className="lg:col-span-8 bg-card/60 border border-border rounded-sm p-6 flex flex-col">
           <h2 className="text-xl">Humilhações</h2>
           <p className="text-sm text-muted-foreground italic mb-6">Pá, faca e soco também fazem história.</p>
           {data.humiliations.total > 0 ? (
-            <div className="overflow-x-auto">
+            <div className="overflow-x-auto no-scrollbar">
               <table className="w-full text-xs min-w-[18rem]">
                 <thead>
                   <tr className="text-[10px] font-mono uppercase tracking-widest text-muted-foreground border-b border-border">
@@ -424,12 +423,14 @@ function DayReport({ data }: { data: DayData }) {
       </section>
 
       <section className="bg-card/60 border border-border rounded-sm p-6 min-w-0">
-        <h2 className="text-xl">Conquistas da Noite</h2>
-        <p className="text-sm text-muted-foreground italic mb-6">Evolução das conquistas ao longo dos rounds.</p>
-        {data.conquestSeries.length > 0 && data.conquestPlayers.length > 0 ? (
+        <h2 className="text-xl">Rounds Vencidos</h2>
+        <p className="text-sm text-muted-foreground italic mb-6">
+          Como as vitórias foram construídas ao longo da noite.
+        </p>
+        {data.winSeries.length > 0 && data.winPlayers.length > 0 ? (
           <div className="h-[22rem]">
             <ResponsiveContainer width="100%" height="100%">
-              <LineChart data={data.conquestSeries} margin={{ top: 4, right: 16, left: -16, bottom: 0 }}>
+              <LineChart data={data.winSeries} margin={{ top: 4, right: 16, left: -16, bottom: 0 }}>
                 <CartesianGrid stroke="var(--border)" strokeDasharray="3 3" />
                 <XAxis
                   dataKey="round"
@@ -442,7 +443,7 @@ function DayReport({ data }: { data: DayData }) {
                   labelFormatter={(v) => `Round ${v}`}
                 />
                 <Legend wrapperStyle={{ fontSize: 10 }} />
-                {data.conquestPlayers.map((p, i) => (
+                {data.winPlayers.map((p, i) => (
                   <Line
                     key={p}
                     type="monotone"
@@ -456,7 +457,7 @@ function DayReport({ data }: { data: DayData }) {
             </ResponsiveContainer>
           </div>
         ) : (
-          <p className="font-mono text-xs text-muted-foreground">Nenhuma conquista registrada nesta noite.</p>
+          <p className="font-mono text-xs text-muted-foreground">Nenhum round vencido registrado nesta noite.</p>
         )}
       </section>
     </div>
@@ -506,7 +507,7 @@ function MapsCarousel({ maps }: { maps: DayData["maps"] }) {
 
       <div
         ref={trackRef}
-        className="flex gap-4 overflow-x-auto snap-x snap-mandatory pb-3 [scrollbar-width:thin]"
+        className="flex gap-4 overflow-x-auto no-scrollbar snap-x snap-mandatory pb-1"
       >
         {maps.map((m) => (
           <article
