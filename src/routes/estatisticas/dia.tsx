@@ -2,7 +2,7 @@ import { createFileRoute, useNavigate, Link } from "@tanstack/react-router";
 import { zodValidator, fallback } from "@tanstack/zod-adapter";
 import { z } from "zod";
 import { useQuery } from "@tanstack/react-query";
-import { useMemo } from "react";
+import { useMemo, useRef } from "react";
 import {
   Map as MapIcon,
   Swords,
@@ -20,6 +20,7 @@ import {
 import { LineChart, Line, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, Legend } from "recharts";
 import { Navbar } from "@/components/layout/Navbar";
 import { Footer } from "@/components/layout/Footer";
+import { StatsSidebar } from "@/components/layout/StatsSidebar";
 import { fetchDayData, fetchDaySessions, type DayData, type DaySessionRef } from "@/lib/dea/day.queries";
 
 const searchSchema = z.object({
@@ -134,8 +135,10 @@ function ResultadosPorDia() {
     <div className="min-h-screen bg-coal flex flex-col">
       <Navbar />
 
-      <main className="flex-grow pt-32 pb-24 px-4">
-        <div className="max-w-7xl mx-auto">
+      <main className="flex-grow pt-32 pb-24 px-4 overflow-x-hidden">
+        <div className="max-w-[92rem] mx-auto grid lg:grid-cols-[14rem_minmax(0,1fr)] gap-8 items-start">
+          <StatsSidebar active="Resultados por Dia" />
+          <div className="min-w-0">
           <header className="flex flex-col lg:flex-row lg:items-end justify-between gap-8 mb-12">
             <div>
               <div className="flex items-center gap-2 mb-2">
@@ -211,6 +214,7 @@ function ResultadosPorDia() {
           )}
 
           {dayQuery.data && current?.has_snapshot && <DayReport data={dayQuery.data} />}
+          </div>
         </div>
       </main>
 
@@ -250,8 +254,8 @@ function DayReport({ data }: { data: DayData }) {
         <SummaryCard label="Conquistas" value={data.totals.conquests} icon={Crown} />
       </section>
 
-      <section className="grid lg:grid-cols-10 gap-6 items-stretch">
-        <div className="lg:col-span-7 min-w-0 bg-card/60 border border-border rounded-sm p-6 flex flex-col">
+      <section className="grid lg:grid-cols-4 gap-6 items-stretch">
+        <div className="lg:col-span-3 min-w-0 bg-card/60 border border-border rounded-sm p-6 flex flex-col">
           <div className="mb-6">
             <h2 className="text-2xl">Ranking da Noite</h2>
             <p className="text-sm text-muted-foreground italic">Pontuação, desempenho e consistência.</p>
@@ -264,6 +268,7 @@ function DayReport({ data }: { data: DayData }) {
                   <th className="text-left py-2 pr-2">Jogador</th>
                   <th className="text-right py-2 px-2">Pontos</th>
                   <th className="text-right py-2 px-2">Vit.</th>
+                  <th className="text-right py-2 px-2">Vit. Bônus</th>
                   <th className="text-right py-2 px-2">Band.</th>
                   <th className="text-right py-2 px-2">Bloq.</th>
                   <th className="text-right py-2 px-2">Matou</th>
@@ -295,6 +300,13 @@ function DayReport({ data }: { data: DayData }) {
                       </td>
                       <td className="py-2 px-2 text-right font-mono text-sand">{p.ranking_points ?? "--"}</td>
                       <td className="py-2 px-2 text-right font-mono">{p.victory}</td>
+                      <td
+                        className={`py-2 px-2 text-right font-mono ${
+                          p.victory_bonus > 0 ? "text-sand font-medium" : "text-muted-foreground"
+                        }`}
+                      >
+                        {p.victory_bonus}
+                      </td>
                       <td className="py-2 px-2 text-right font-mono">{p.captures}</td>
                       <td className="py-2 px-2 text-right font-mono">{p.capblocks}</td>
                       <td className="py-2 px-2 text-right font-mono">{p.kills}</td>
@@ -313,7 +325,7 @@ function DayReport({ data }: { data: DayData }) {
           </div>
         </div>
 
-        <div className="lg:col-span-3 min-w-0 bg-card/60 border border-border rounded-sm p-6 flex flex-col">
+        <div className="lg:col-span-1 min-w-0 bg-card/60 border border-border rounded-sm p-6 flex flex-col">
           <div className="mb-6">
             <h2 className="text-2xl">Vitórias por Equipe</h2>
             <p className="text-sm text-muted-foreground italic">Quem dominou a noite.</p>
