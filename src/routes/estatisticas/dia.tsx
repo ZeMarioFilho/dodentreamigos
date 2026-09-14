@@ -278,7 +278,7 @@ function DayReport({ data }: { data: DayData }) {
                         first ? "bg-sand/[0.06]" : ""
                       }`}
                     >
-                      <td className={`py-2 pr-2 font-mono ${first ? "text-sand" : "text-muted-foreground"}`}>
+                      <td className={`py-2 pr-2 text-center font-mono ${first ? "text-sand" : "text-muted-foreground"}`}>
                         {p.ranking_position ?? i + 1}
                       </td>
                       <td className="py-2 pr-2">
@@ -287,23 +287,23 @@ function DayReport({ data }: { data: DayData }) {
                           <span className={first ? "text-sand font-medium" : "text-off-white"}>{p.nickname}</span>
                         </span>
                       </td>
-                      <td className="py-2 px-2 text-right font-mono text-sand">{p.ranking_points ?? "--"}</td>
-                      <td className="py-2 px-2 text-right font-mono">{p.victory}</td>
+                      <td className="py-2 px-2 text-center font-mono text-sand">{p.ranking_points ?? "--"}</td>
+                      <td className="py-2 px-2 text-center font-mono">{p.victory}</td>
                       <td
-                        className={`py-2 px-2 text-right font-mono ${
+                        className={`py-2 px-2 text-center font-mono ${
                           p.victory_bonus > 0 ? "text-sand font-medium" : "text-muted-foreground"
                         }`}
                       >
                         {p.victory_bonus}
                       </td>
-                      <td className="py-2 px-2 text-right font-mono">{p.captures}</td>
-                      <td className="py-2 px-2 text-right font-mono">{p.capblocks}</td>
-                      <td className="py-2 px-2 text-right font-mono">{p.kills}</td>
-                      <td className="py-2 px-2 text-right font-mono text-muted-foreground">{p.deaths}</td>
-                      <td className="py-2 px-2 text-right font-mono text-burnt-red">{p.team_kills}</td>
-                      <td className="py-2 px-2 text-right font-mono">{p.kd.toFixed(2)}</td>
-                      <td className="py-2 px-2 text-right font-mono text-muted-foreground">{p.maps_played}</td>
-                      <td className="py-2 pl-2 text-right font-mono">
+                      <td className="py-2 px-2 text-center font-mono">{p.captures}</td>
+                      <td className="py-2 px-2 text-center font-mono">{p.capblocks}</td>
+                      <td className="py-2 px-2 text-center font-mono">{p.kills}</td>
+                      <td className="py-2 px-2 text-center font-mono text-muted-foreground">{p.deaths}</td>
+                      <td className="py-2 px-2 text-center font-mono text-burnt-red">{p.team_kills}</td>
+                      <td className="py-2 px-2 text-center font-mono">{p.kd.toFixed(2)}</td>
+                      <td className="py-2 px-2 text-center font-mono text-muted-foreground">{p.maps_played}</td>
+                      <td className="py-2 pl-2 text-center font-mono">
                         {(((p.victory + p.victory_bonus) * 1000) + p.captures + p.capblocks).toLocaleString("pt-BR")}
                       </td>
                     </tr>
