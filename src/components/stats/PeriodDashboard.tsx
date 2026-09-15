@@ -1,6 +1,5 @@
 import { useMemo } from "react";
 import { useQuery } from "@tanstack/react-query";
-import { useNavigate } from "@tanstack/react-router";
 import { Ban, CalendarDays, ChevronLeft, ChevronRight, Crown, Flag, Map as MapIcon, ShieldAlert, Swords, Target, User, Users } from "lucide-react";
 import { CartesianGrid, Line, LineChart, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
 import { fetchPeriodData, fetchPeriodRefs, type PeriodData, type PeriodKind } from "@/lib/dea/period.queries";
@@ -29,7 +28,7 @@ export function PeriodDashboard({ kind, requestedPeriod, onPeriodChange }: Perio
 
   return (
     <div className="min-w-0">
-      <header className="grid grid-cols-[minmax(0,1fr)_auto] items-end gap-4 mb-12">
+      <header className="flex flex-col sm:grid sm:grid-cols-[minmax(0,1fr)_auto] sm:items-end gap-6 mb-12">
         <div className="min-w-0">
           <div className="flex items-center gap-2 mb-2">
             <CalendarDays className="w-4 h-4 shrink-0 text-burnt-red" />
@@ -39,7 +38,7 @@ export function PeriodDashboard({ kind, requestedPeriod, onPeriodChange }: Perio
           <p className="mt-3 text-muted-foreground italic">Cada noite conta uma parte da história.</p>
         </div>
         {current && (
-          <div className="bg-card/70 border border-border rounded-sm px-3 py-3 min-w-[10rem] sm:min-w-[15rem]">
+          <div className="w-full sm:w-auto bg-card/70 border border-border rounded-sm px-3 py-3 sm:min-w-[15rem]">
             <div className="grid grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-2">
               <button type="button" onClick={() => older && onPeriodChange(older.key)} disabled={!older} aria-label={`Período ${kind === "month" ? "mensal" : "anual"} anterior`} className="p-1 border border-border rounded-sm text-muted-foreground hover:text-off-white disabled:opacity-30">
                 <ChevronLeft className="w-4 h-4" />

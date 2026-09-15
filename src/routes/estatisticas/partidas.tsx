@@ -4,9 +4,13 @@ import { Sword, Clock, Users, ChevronRight, Activity } from "lucide-react";
 export const Route = createFileRoute("/estatisticas/partidas")({
   component: Partidas,
   head: () => ({
-    title: "Partidas | DEA — DOD Entre Amigos",
     meta: [
+      { title: "Partidas | DEA — DOD Entre Amigos" },
       { name: "description", content: "Histórico de partidas do servidor DEA." },
+      { property: "og:title", content: "Partidas | DEA — DOD Entre Amigos" },
+      { property: "og:description", content: "Histórico de partidas do servidor DEA." },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary_large_image" },
     ],
   }),
 });

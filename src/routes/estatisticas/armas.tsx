@@ -4,9 +4,13 @@ import { Sword, Target, Shield, Info } from "lucide-react";
 export const Route = createFileRoute("/estatisticas/armas")({
   component: Armas,
   head: () => ({
-    title: "Armas | DEA — DOD Entre Amigos",
     meta: [
+      { title: "Armas | DEA — DOD Entre Amigos" },
       { name: "description", content: "Estatísticas de armas do servidor DEA." },
+      { property: "og:title", content: "Armas | DEA — DOD Entre Amigos" },
+      { property: "og:description", content: "Estatísticas de armas do servidor DEA." },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary_large_image" },
     ],
   }),
 });

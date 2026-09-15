@@ -4,9 +4,13 @@ import { Users, UserPlus, Info, TrendingUp } from "lucide-react";
 export const Route = createFileRoute("/estatisticas/duplas")({
   component: Duplas,
   head: () => ({
-    title: "Duplas | DEA — DOD Entre Amigos",
     meta: [
+      { title: "Duplas | DEA — DOD Entre Amigos" },
       { name: "description", content: "Estatísticas de duplas do servidor DEA." },
+      { property: "og:title", content: "Duplas | DEA — DOD Entre Amigos" },
+      { property: "og:description", content: "Estatísticas de duplas do servidor DEA." },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary_large_image" },
     ],
   }),
 });

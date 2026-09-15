@@ -4,9 +4,13 @@ import { Users, Shield, Info, Activity } from "lucide-react";
 export const Route = createFileRoute("/estatisticas/trios")({
   component: Trios,
   head: () => ({
-    title: "Trios | DEA — DOD Entre Amigos",
     meta: [
+      { title: "Trios | DEA — DOD Entre Amigos" },
       { name: "description", content: "Estatísticas de trios do servidor DEA." },
+      { property: "og:title", content: "Trios | DEA — DOD Entre Amigos" },
+      { property: "og:description", content: "Estatísticas de trios do servidor DEA." },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary_large_image" },
     ],
   }),
 });
