@@ -30,12 +30,12 @@ export function StatsSidebar() {
   return (
     <nav
       aria-label="Seções de estatísticas"
-      className="no-scrollbar lg:sticky lg:top-24 lg:max-h-[calc(100vh-7rem)] lg:overflow-y-auto bg-card/50 border border-border rounded-sm p-2 lg:p-3 z-20"
+      className="w-full min-w-0 max-w-full overflow-hidden no-scrollbar lg:sticky lg:top-24 lg:max-h-[calc(100vh-7rem)] lg:overflow-y-auto bg-card/50 border border-border rounded-sm p-2 lg:p-3 z-20"
     >
       <div className="hidden lg:block px-2 pb-2 mb-1 border-b border-border/60 text-[10px] font-mono uppercase tracking-[0.2em] text-muted-foreground">
         Estatísticas
       </div>
-      <ul className="flex lg:flex-col gap-1 overflow-x-auto no-scrollbar lg:overflow-visible">
+      <ul className="flex w-full min-w-0 max-w-full lg:flex-col gap-1 overflow-x-auto no-scrollbar lg:overflow-visible">
         {ITEMS.map((item) => {
           const isActive = item.to === "/estatisticas" ? pathname === "/estatisticas" || pathname === "/estatisticas/" : pathname === item.to;
           if (!item.to) {

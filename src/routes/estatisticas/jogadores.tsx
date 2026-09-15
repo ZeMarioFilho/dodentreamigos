@@ -76,9 +76,9 @@ function Jogadores() {
           </div>
 
           <div className="grid sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
-            {members.map((member) => (
+            {members.map((member, index) => (
               <PlayerCard 
-                key={member.name}
+                key={`${member.name}-${index}`}
                 name={member.name}
                 rank={member.rank}
               />
