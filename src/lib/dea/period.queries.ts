@@ -1,0 +1,290 @@
+/**
+ * DEA — Agregação pública e somente leitura de snapshots oficiais por período.
+ * Pontos são somados das classificações já fechadas de cada noite.
+ */
+import { supabase } from "@/integrations/supabase/client";
+
+export type PeriodKind = "month" | "year";
+
+export interface PeriodRef {
+  key: string;
+  label: string;
+  sessions: number;
+}
+
+export interface PeriodPlayerRow {
+  player_id: string;
+  nickname: string;
+  avatar_url: string | null;
+  ranking_points: number;
+  nights: number;
+  maps_played: number;
+  rounds_played: number;
+  victory: number;
+  victory_bonus: number;
+  captures: number;
+  capblocks: number;
+  conquests: number;
+  kills: number;
+  deaths: number;
+  team_kills: number;
+  kd: number;
+  score: number;
+}
+
+export interface PeriodTeamRow {
+  team: "allies" | "axis";
+  rounds: number;
+  rounds_won: number;
+  rounds_lost: number;
+  rounds_draw: number;
+  kills: number;
+  deaths: number;
+  team_kills: number;
+  captures: number;
+  capblocks: number;
+  conquests: number;
+}
+
+export interface PeriodMapRow {
+  map_id: string;
+  name: string;
+  code: string;
+  image_url: string | null;
+  sessions: number;
+  rounds: number;
+  allies_wins: number;
+  axis_wins: number;
+  draws: number;
+}
+
+export interface PeriodTrendPoint {
+  key: string;
+  label: string;
+  sessions: number;
+  rounds: number;
+  kills: number;
+  captures: number;
+}
+
+export interface PeriodData {
+  kind: PeriodKind;
+  period: PeriodRef;
+  players: PeriodPlayerRow[];
+  teams: PeriodTeamRow[];
+  maps: PeriodMapRow[];
+  trend: PeriodTrendPoint[];
+  totals: {
+    nights: number;
+    maps: number;
+    rounds: number;
+    players: number;
+    kills: number;
+    team_kills: number;
+    captures: number;
+    capblocks: number;
+    conquests: number;
+  };
+}
+
+const MONTH_NAMES = ["Janeiro", "Fevereiro", "Março", "Abril", "Maio", "Junho", "Julho", "Agosto", "Setembro", "Outubro", "Novembro", "Dezembro"];
+const PAGE = 1000;
+const CHUNK = 100;
+
+function periodKey(date: string, kind: PeriodKind) {
+  return kind === "month" ? date.slice(0, 7) : date.slice(0, 4);
+}
+
+function periodLabel(key: string, kind: PeriodKind) {
+  if (kind === "year") return key;
+  const [year, month] = key.split("-").map(Number);
+  return `${MONTH_NAMES[(month ?? 1) - 1]} de ${year}`;
+}
+
+function chunks<T>(values: T[], size = CHUNK) {
+  const result: T[][] = [];
+  for (let index = 0; index < values.length; index += size) result.push(values.slice(index, index + size));
+  return result;
+}
+
+async function selectIn<T>(table: string, columns: string, column: string, values: string[]): Promise<T[]> {
+  if (values.length === 0) return [];
+  const rows: T[] = [];
+  for (const part of chunks(values)) {
+    let from = 0;
+    for (;;) {
+      const { data, error } = await supabase.from(table as any).select(columns).in(column, part).range(from, from + PAGE - 1);
+      if (error) throw new Error(error.message);
+      const page = (data ?? []) as T[];
+      rows.push(...page);
+      if (page.length < PAGE) break;
+      from += PAGE;
+    }
+  }
+  return rows;
+}
+
+export async function fetchPeriodRefs(kind: PeriodKind): Promise<PeriodRef[]> {
+  const [{ data: sessions, error }, { data: snapshots, error: snapshotError }] = await Promise.all([
+    supabase.from("game_sessions").select("id, game_date").order("game_date", { ascending: false }),
+    supabase.from("game_session_player_stats").select("game_session_id").eq("team", "total"),
+  ]);
+  if (error) throw new Error(error.message);
+  if (snapshotError) throw new Error(snapshotError.message);
+
+  const consolidated = new Set((snapshots ?? []).map((row) => row.game_session_id));
+  const counts = new Map<string, number>();
+  for (const session of sessions ?? []) {
+    if (!consolidated.has(session.id)) continue;
+    const key = periodKey(session.game_date, kind);
+    counts.set(key, (counts.get(key) ?? 0) + 1);
+  }
+  return Array.from(counts, ([key, count]) => ({ key, label: periodLabel(key, kind), sessions: count }))
+    .sort((a, b) => b.key.localeCompare(a.key));
+}
+
+type SessionRow = { id: string; game_date: string };
+type PlayerSnapshot = {
+  game_session_id: string; player_id: string; ranking_points: number | null; maps_played: number; rounds_played: number;
+  victory: number; victory_bonus: number; captures: number; capblocks: number; conquests: number; kills: number;
+  deaths: number; team_kills: number; score: number; players: { nickname: string | null; display_name: string | null; avatar_url: string | null } | null;
+};
+type TeamSnapshot = Omit<PeriodTeamRow, "team"> & { game_session_id: string; team: "allies" | "axis" };
+type MapSession = { id: string; map_id: string; game_session_id: string; maps: { name: string | null; code: string | null; current_image_url: string | null; dod_image_url: string | null; historical_image_url: string | null } | null };
+type MapTeamSnapshot = { map_session_id: string; team: "allies" | "axis"; rounds: number; rounds_won: number; rounds_draw: number };
+
+export async function fetchPeriodData(kind: PeriodKind, key: string): Promise<PeriodData | null> {
+  const start = kind === "month" ? `${key}-01` : `${key}-01-01`;
+  const [year, month = 1] = key.split("-").map(Number);
+  const end = kind === "month"
+    ? new Date(Date.UTC(year!, month, 1)).toISOString().slice(0, 10)
+    : `${(year ?? 0) + 1}-01-01`;
+  const { data: sessionData, error: sessionError } = await supabase
+    .from("game_sessions").select("id, game_date").gte("game_date", start).lt("game_date", end).order("game_date");
+  if (sessionError) throw new Error(sessionError.message);
+  const candidateSessions = (sessionData ?? []) as SessionRow[];
+  if (candidateSessions.length === 0) return null;
+
+  const candidateIds = candidateSessions.map((session) => session.id);
+  const playerRows = await selectIn<PlayerSnapshot>(
+    "game_session_player_stats",
+    "game_session_id, player_id, ranking_points, maps_played, rounds_played, victory, victory_bonus, captures, capblocks, conquests, kills, deaths, team_kills, score, players(nickname, display_name, avatar_url)",
+    "game_session_id",
+    candidateIds,
+  );
+  const consolidatedIds = new Set(playerRows.map((row) => row.game_session_id));
+  const sessions = candidateSessions.filter((session) => consolidatedIds.has(session.id));
+  const sessionIds = sessions.map((session) => session.id);
+  if (sessionIds.length === 0) return null;
+
+  const [teamRows, mapSessions] = await Promise.all([
+    selectIn<TeamSnapshot>("game_session_team_stats", "game_session_id, team, rounds, rounds_won, rounds_lost, rounds_draw, kills, deaths, team_kills, captures, capblocks, conquests", "game_session_id", sessionIds),
+    selectIn<MapSession>("map_sessions", "id, map_id, game_session_id, maps(name, code, current_image_url, dod_image_url, historical_image_url)", "game_session_id", sessionIds),
+  ]);
+  const mapTeamRows = await selectIn<MapTeamSnapshot>("map_session_team_stats", "map_session_id, team, rounds, rounds_won, rounds_draw", "map_session_id", mapSessions.map((map) => map.id));
+
+  const playerMap = new Map<string, PeriodPlayerRow>();
+  for (const row of playerRows.filter((item) => item.team === undefined || true)) {
+    if (!sessionIds.includes(row.game_session_id)) continue;
+    const current = playerMap.get(row.player_id) ?? {
+      player_id: row.player_id,
+      nickname: row.players?.nickname ?? row.players?.display_name ?? "Desconhecido",
+      avatar_url: row.players?.avatar_url ?? null,
+      ranking_points: 0, nights: 0, maps_played: 0, rounds_played: 0, victory: 0, victory_bonus: 0,
+      captures: 0, capblocks: 0, conquests: 0, kills: 0, deaths: 0, team_kills: 0, kd: 0, score: 0,
+    };
+    current.ranking_points += row.ranking_points ?? 0;
+    current.nights += 1;
+    current.maps_played += row.maps_played;
+    current.rounds_played += row.rounds_played;
+    current.victory += row.victory;
+    current.victory_bonus += row.victory_bonus;
+    current.captures += row.captures;
+    current.capblocks += row.capblocks;
+    current.conquests += row.conquests;
+    current.kills += row.kills;
+    current.deaths += row.deaths;
+    current.team_kills += row.team_kills;
+    current.score += row.score;
+    playerMap.set(row.player_id, current);
+  }
+  const players = Array.from(playerMap.values()).map((player) => ({
+    ...player,
+    kd: player.deaths === 0 ? player.kills : player.kills / player.deaths,
+  })).sort((a, b) => b.ranking_points - a.ranking_points || b.score - a.score || b.captures - a.captures || b.kd - a.kd || a.nickname.localeCompare(b.nickname));
+
+  const emptyTeam = (team: "allies" | "axis"): PeriodTeamRow => ({ team, rounds: 0, rounds_won: 0, rounds_lost: 0, rounds_draw: 0, kills: 0, deaths: 0, team_kills: 0, captures: 0, capblocks: 0, conquests: 0 });
+  const teamMap = new Map<"allies" | "axis", PeriodTeamRow>([["allies", emptyTeam("allies")], ["axis", emptyTeam("axis")]]);
+  for (const row of teamRows) {
+    const current = teamMap.get(row.team);
+    if (!current) continue;
+    for (const field of ["rounds", "rounds_won", "rounds_lost", "rounds_draw", "kills", "deaths", "team_kills", "captures", "capblocks", "conquests"] as const) current[field] += row[field];
+  }
+
+  const mapTeams = new Map<string, MapTeamSnapshot[]>();
+  for (const row of mapTeamRows) mapTeams.set(row.map_session_id, [...(mapTeams.get(row.map_session_id) ?? []), row]);
+  const mapMap = new Map<string, PeriodMapRow>();
+  for (const mapSession of mapSessions) {
+    const meta = mapSession.maps;
+    const current = mapMap.get(mapSession.map_id) ?? {
+      map_id: mapSession.map_id, name: meta?.name ?? meta?.code ?? "Mapa", code: meta?.code ?? "",
+      image_url: meta?.dod_image_url ?? meta?.current_image_url ?? meta?.historical_image_url ?? null,
+      sessions: 0, rounds: 0, allies_wins: 0, axis_wins: 0, draws: 0,
+    };
+    const rows = mapTeams.get(mapSession.id) ?? [];
+    const allies = rows.find((row) => row.team === "allies");
+    const axis = rows.find((row) => row.team === "axis");
+    current.sessions += 1;
+    current.rounds += Math.max(allies?.rounds ?? 0, axis?.rounds ?? 0);
+    current.allies_wins += allies?.rounds_won ?? 0;
+    current.axis_wins += axis?.rounds_won ?? 0;
+    current.draws += Math.max(allies?.rounds_draw ?? 0, axis?.rounds_draw ?? 0);
+    mapMap.set(mapSession.map_id, current);
+  }
+  const maps = Array.from(mapMap.values()).sort((a, b) => b.sessions - a.sessions || b.rounds - a.rounds || a.name.localeCompare(b.name));
+
+  const sessionById = new Map(sessions.map((session) => [session.id, session]));
+  const trendMap = new Map<string, PeriodTrendPoint>();
+  for (const row of playerRows) {
+    const session = sessionById.get(row.game_session_id);
+    if (!session) continue;
+    const trendKey = kind === "month" ? session.game_date : session.game_date.slice(0, 7);
+    const label = kind === "month" ? session.game_date.slice(8, 10) : MONTH_NAMES[Number(trendKey.slice(5, 7)) - 1].slice(0, 3).toUpperCase();
+    const point = trendMap.get(trendKey) ?? { key: trendKey, label, sessions: 0, rounds: 0, kills: 0, captures: 0 };
+    point.kills += row.kills;
+    point.captures += row.captures;
+    trendMap.set(trendKey, point);
+  }
+  for (const session of sessions) {
+    const trendKey = kind === "month" ? session.game_date : session.game_date.slice(0, 7);
+    const point = trendMap.get(trendKey);
+    if (point) point.sessions += 1;
+  }
+  for (const row of teamRows.filter((team) => team.team === "allies")) {
+    const session = sessionById.get(row.game_session_id);
+    if (!session) continue;
+    const point = trendMap.get(kind === "month" ? session.game_date : session.game_date.slice(0, 7));
+    if (point) point.rounds += row.rounds;
+  }
+
+  const teams = Array.from(teamMap.values());
+  return {
+    kind,
+    period: { key, label: periodLabel(key, kind), sessions: sessions.length },
+    players,
+    teams,
+    maps,
+    trend: Array.from(trendMap.values()).sort((a, b) => a.key.localeCompare(b.key)),
+    totals: {
+      nights: sessions.length,
+      maps: mapSessions.length,
+      rounds: teams.find((team) => team.team === "allies")?.rounds ?? 0,
+      players: players.length,
+      kills: players.reduce((sum, player) => sum + player.kills, 0),
+      team_kills: players.reduce((sum, player) => sum + player.team_kills, 0),
+      captures: players.reduce((sum, player) => sum + player.captures, 0),
+      capblocks: players.reduce((sum, player) => sum + player.capblocks, 0),
+      conquests: players.reduce((sum, player) => sum + player.conquests, 0),
+    },
+  };
+}
