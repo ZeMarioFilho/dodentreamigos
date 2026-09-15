@@ -1,14 +1,16 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { Navbar } from "@/components/layout/Navbar";
-import { Footer } from "@/components/layout/Footer";
 import { Users, User, ArrowRight, Shield, Target } from "lucide-react";
 
 export const Route = createFileRoute("/estatisticas/jogadores")({
   component: Jogadores,
   head: () => ({
-    title: "Jogadores | DEA — DOD Entre Amigos",
     meta: [
+      { title: "Jogadores | DEA — DOD Entre Amigos" },
       { name: "description", content: "Lista de membros da comunidade DEA." },
+      { property: "og:title", content: "Jogadores | DEA — DOD Entre Amigos" },
+      { property: "og:description", content: "Lista de membros da comunidade DEA." },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary_large_image" },
     ],
   }),
 });
@@ -59,11 +61,7 @@ function Jogadores() {
   ];
 
   return (
-    <div className="min-h-screen bg-coal flex flex-col">
-      <Navbar />
-      
-      <main className="flex-grow pt-32 pb-24 px-4">
-        <div className="max-w-7xl mx-auto">
+    <div className="min-w-0">
           <div className="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-12">
             <div>
               <div className="flex items-center gap-2 mb-2">
@@ -105,10 +103,6 @@ function Jogadores() {
               CLASSIFIED // EYES ONLY
             </div>
           </div>
-        </div>
-      </main>
-
-      <Footer />
     </div>
   );
 }

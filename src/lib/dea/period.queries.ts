@@ -145,7 +145,7 @@ export async function fetchPeriodRefs(kind: PeriodKind): Promise<PeriodRef[]> {
 
 type SessionRow = { id: string; game_date: string };
 type PlayerSnapshot = {
-  game_session_id: string; player_id: string; ranking_points: number | null; maps_played: number; rounds_played: number;
+  game_session_id: string; player_id: string; team: "allies" | "axis" | "total"; ranking_points: number | null; maps_played: number; rounds_played: number;
   victory: number; victory_bonus: number; captures: number; capblocks: number; conquests: number; kills: number;
   deaths: number; team_kills: number; score: number; players: { nickname: string | null; display_name: string | null; avatar_url: string | null } | null;
 };
@@ -168,7 +168,7 @@ export async function fetchPeriodData(kind: PeriodKind, key: string): Promise<Pe
   const candidateIds = candidateSessions.map((session) => session.id);
   const playerRows = await selectIn<PlayerSnapshot>(
     "game_session_player_stats",
-    "game_session_id, player_id, ranking_points, maps_played, rounds_played, victory, victory_bonus, captures, capblocks, conquests, kills, deaths, team_kills, score, players(nickname, display_name, avatar_url)",
+    "game_session_id, player_id, team, ranking_points, maps_played, rounds_played, victory, victory_bonus, captures, capblocks, conquests, kills, deaths, team_kills, score, players(nickname, display_name, avatar_url)",
     "game_session_id",
     candidateIds,
   );
@@ -184,7 +184,7 @@ export async function fetchPeriodData(kind: PeriodKind, key: string): Promise<Pe
   const mapTeamRows = await selectIn<MapTeamSnapshot>("map_session_team_stats", "map_session_id, team, rounds, rounds_won, rounds_draw", "map_session_id", mapSessions.map((map) => map.id));
 
   const playerMap = new Map<string, PeriodPlayerRow>();
-  for (const row of playerRows.filter((item) => item.team === undefined || true)) {
+  for (const row of playerRows.filter((item) => item.team === "total")) {
     if (!sessionIds.includes(row.game_session_id)) continue;
     const current = playerMap.get(row.player_id) ?? {
       player_id: row.player_id,
@@ -249,7 +249,8 @@ export async function fetchPeriodData(kind: PeriodKind, key: string): Promise<Pe
     const session = sessionById.get(row.game_session_id);
     if (!session) continue;
     const trendKey = kind === "month" ? session.game_date : session.game_date.slice(0, 7);
-    const label = kind === "month" ? session.game_date.slice(8, 10) : MONTH_NAMES[Number(trendKey.slice(5, 7)) - 1].slice(0, 3).toUpperCase();
+    const monthLabel = MONTH_NAMES[Number(trendKey.slice(5, 7)) - 1] ?? trendKey;
+    const label = kind === "month" ? session.game_date.slice(8, 10) : monthLabel.slice(0, 3).toUpperCase();
     const point = trendMap.get(trendKey) ?? { key: trendKey, label, sessions: 0, rounds: 0, kills: 0, captures: 0 };
     point.kills += row.kills;
     point.captures += row.captures;
