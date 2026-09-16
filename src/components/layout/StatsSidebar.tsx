@@ -1,15 +1,17 @@
-import { Link } from "@tanstack/react-router";
-import { BarChart3, CalendarDays, Users, Map as MapIcon, Award, Trophy } from "lucide-react";
+import { Link, useRouterState } from "@tanstack/react-router";
+import { BarChart3, CalendarDays, CalendarRange, Users, Map as MapIcon, Award, Trophy } from "lucide-react";
 
 type Item = {
   label: string;
   icon: typeof BarChart3;
-  to?: "/estatisticas" | "/estatisticas/dia" | "/estatisticas/jogadores" | "/estatisticas/mapas" | "/conquistas";
+  to?: "/estatisticas" | "/estatisticas/dia" | "/estatisticas/mes" | "/estatisticas/ano" | "/estatisticas/jogadores" | "/estatisticas/mapas" | "/conquistas";
 };
 
 const ITEMS: Item[] = [
   { label: "Visão Geral", icon: BarChart3, to: "/estatisticas" },
-  { label: "Resultados por Dia", icon: CalendarDays, to: "/estatisticas/dia" },
+  { label: "Por Dia", icon: CalendarDays, to: "/estatisticas/dia" },
+  { label: "Por Mês", icon: CalendarRange, to: "/estatisticas/mes" },
+  { label: "Por Ano", icon: CalendarRange, to: "/estatisticas/ano" },
   { label: "Jogadores", icon: Users, to: "/estatisticas/jogadores" },
   { label: "Mapas", icon: MapIcon, to: "/estatisticas/mapas" },
   { label: "Conquistas", icon: Award, to: "/conquistas" },
@@ -23,18 +25,19 @@ const base =
  * Navegação lateral da área de Estatísticas.
  * Desktop: coluna persistente. Mobile: faixa rolável horizontalmente.
  */
-export function StatsSidebar({ active }: { active: string }) {
+export function StatsSidebar() {
+  const pathname = useRouterState({ select: (state) => state.location.pathname });
   return (
     <nav
       aria-label="Seções de estatísticas"
-      className="lg:sticky lg:top-24 bg-card/50 border border-border rounded-sm p-2 lg:p-3"
+      className="w-full min-w-0 max-w-full overflow-hidden no-scrollbar lg:sticky lg:top-24 lg:max-h-[calc(100vh-7rem)] lg:overflow-y-auto bg-card/50 border border-border rounded-sm p-2 lg:p-3 z-20"
     >
       <div className="hidden lg:block px-2 pb-2 mb-1 border-b border-border/60 text-[10px] font-mono uppercase tracking-[0.2em] text-muted-foreground">
         Estatísticas
       </div>
-      <ul className="flex lg:flex-col gap-1 overflow-x-auto lg:overflow-visible">
+      <ul className="flex w-full min-w-0 max-w-full lg:flex-col gap-1 overflow-x-auto no-scrollbar lg:overflow-visible">
         {ITEMS.map((item) => {
-          const isActive = item.label === active;
+          const isActive = item.to === "/estatisticas" ? pathname === "/estatisticas" || pathname === "/estatisticas/" : pathname === item.to;
           if (!item.to) {
             return (
               <li key={item.label}>

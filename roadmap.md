@@ -9,6 +9,8 @@
 - [x] Testes (28/28), tsgo, build
 - [x] Consolidação real das 12 noites + teste de idempotência
 
-## Próximas etapas (não iniciadas)
-- [ ] Telas públicas de estatísticas / rankings sobre a base consolidada
-- [ ] Ranking histórico mensal/anual somando ranking_points das noites fechadas
+## Telas públicas de estatísticas
+- [x] Resultados por noite sobre snapshots consolidados
+- [x] Layout e navegação compartilhados da área de Estatísticas
+- [x] Painéis mensais e anuais com ranking pela soma dos ranking_points das noites fechadas
+- [ ] Demais rankings históricos sobre a base consolidada

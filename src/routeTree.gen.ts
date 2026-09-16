@@ -12,14 +12,17 @@ import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as AuthenticatedRouteRouteImport } from './routes/_authenticated/route'
 import { Route as AuthRouteImport } from './routes/auth'
+import { Route as EstatisticasRouteImport } from './routes/estatisticas'
 import { Route as AuthenticatedAdminRouteRouteImport } from './routes/_authenticated/admin/route'
 import { Route as ConquistasIndexRouteImport } from './routes/conquistas/index'
 import { Route as EstatisticasIndexRouteImport } from './routes/estatisticas/index'
+import { Route as EstatisticasAnoRouteImport } from './routes/estatisticas/ano'
 import { Route as EstatisticasArmasRouteImport } from './routes/estatisticas/armas'
 import { Route as EstatisticasDiaRouteImport } from './routes/estatisticas/dia'
 import { Route as EstatisticasDuplasRouteImport } from './routes/estatisticas/duplas'
 import { Route as EstatisticasJogadoresRouteImport } from './routes/estatisticas/jogadores'
 import { Route as EstatisticasMapasRouteImport } from './routes/estatisticas/mapas'
+import { Route as EstatisticasMesRouteImport } from './routes/estatisticas/mes'
 import { Route as EstatisticasPartidasRouteImport } from './routes/estatisticas/partidas'
 import { Route as EstatisticasTriosRouteImport } from './routes/estatisticas/trios'
 import { Route as HallDaHistoriaIndexRouteImport } from './routes/hall-da-historia/index'
@@ -45,6 +48,11 @@ const AuthRoute = AuthRouteImport.update({
   path: '/auth',
   getParentRoute: () => rootRouteImport,
 } as any)
+const EstatisticasRoute = EstatisticasRouteImport.update({
+  id: '/estatisticas',
+  path: '/estatisticas',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const AuthenticatedAdminRouteRoute = AuthenticatedAdminRouteRouteImport.update({
   id: '/admin',
   path: '/admin',
@@ -56,44 +64,54 @@ const ConquistasIndexRoute = ConquistasIndexRouteImport.update({
   getParentRoute: () => rootRouteImport,
 } as any)
 const EstatisticasIndexRoute = EstatisticasIndexRouteImport.update({
-  id: '/estatisticas/',
-  path: '/estatisticas/',
-  getParentRoute: () => rootRouteImport,
+  id: '/',
+  path: '/',
+  getParentRoute: () => EstatisticasRoute,
+} as any)
+const EstatisticasAnoRoute = EstatisticasAnoRouteImport.update({
+  id: '/ano',
+  path: '/ano',
+  getParentRoute: () => EstatisticasRoute,
 } as any)
 const EstatisticasArmasRoute = EstatisticasArmasRouteImport.update({
-  id: '/estatisticas/armas',
-  path: '/estatisticas/armas',
-  getParentRoute: () => rootRouteImport,
+  id: '/armas',
+  path: '/armas',
+  getParentRoute: () => EstatisticasRoute,
 } as any)
 const EstatisticasDiaRoute = EstatisticasDiaRouteImport.update({
-  id: '/estatisticas/dia',
-  path: '/estatisticas/dia',
-  getParentRoute: () => rootRouteImport,
+  id: '/dia',
+  path: '/dia',
+  getParentRoute: () => EstatisticasRoute,
 } as any)
 const EstatisticasDuplasRoute = EstatisticasDuplasRouteImport.update({
-  id: '/estatisticas/duplas',
-  path: '/estatisticas/duplas',
-  getParentRoute: () => rootRouteImport,
+  id: '/duplas',
+  path: '/duplas',
+  getParentRoute: () => EstatisticasRoute,
 } as any)
 const EstatisticasJogadoresRoute = EstatisticasJogadoresRouteImport.update({
-  id: '/estatisticas/jogadores',
-  path: '/estatisticas/jogadores',
-  getParentRoute: () => rootRouteImport,
+  id: '/jogadores',
+  path: '/jogadores',
+  getParentRoute: () => EstatisticasRoute,
 } as any)
 const EstatisticasMapasRoute = EstatisticasMapasRouteImport.update({
-  id: '/estatisticas/mapas',
-  path: '/estatisticas/mapas',
-  getParentRoute: () => rootRouteImport,
+  id: '/mapas',
+  path: '/mapas',
+  getParentRoute: () => EstatisticasRoute,
+} as any)
+const EstatisticasMesRoute = EstatisticasMesRouteImport.update({
+  id: '/mes',
+  path: '/mes',
+  getParentRoute: () => EstatisticasRoute,
 } as any)
 const EstatisticasPartidasRoute = EstatisticasPartidasRouteImport.update({
-  id: '/estatisticas/partidas',
-  path: '/estatisticas/partidas',
-  getParentRoute: () => rootRouteImport,
+  id: '/partidas',
+  path: '/partidas',
+  getParentRoute: () => EstatisticasRoute,
 } as any)
 const EstatisticasTriosRoute = EstatisticasTriosRouteImport.update({
-  id: '/estatisticas/trios',
-  path: '/estatisticas/trios',
-  getParentRoute: () => rootRouteImport,
+  id: '/trios',
+  path: '/trios',
+  getParentRoute: () => EstatisticasRoute,
 } as any)
 const HallDaHistoriaIndexRoute = HallDaHistoriaIndexRouteImport.update({
   id: '/hall-da-historia/',
@@ -142,12 +160,15 @@ const AuthenticatedAdminSnapshotsRoute =
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/auth': typeof AuthRoute
+  '/estatisticas': typeof EstatisticasRouteWithChildren
   '/admin': typeof AuthenticatedAdminRouteRouteWithChildren
+  '/estatisticas/ano': typeof EstatisticasAnoRoute
   '/estatisticas/armas': typeof EstatisticasArmasRoute
   '/estatisticas/dia': typeof EstatisticasDiaRoute
   '/estatisticas/duplas': typeof EstatisticasDuplasRoute
   '/estatisticas/jogadores': typeof EstatisticasJogadoresRoute
   '/estatisticas/mapas': typeof EstatisticasMapasRoute
+  '/estatisticas/mes': typeof EstatisticasMesRoute
   '/estatisticas/partidas': typeof EstatisticasPartidasRoute
   '/estatisticas/trios': typeof EstatisticasTriosRoute
   '/conquistas/': typeof ConquistasIndexRoute
@@ -164,11 +185,13 @@ export interface FileRoutesByFullPath {
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/auth': typeof AuthRoute
+  '/estatisticas/ano': typeof EstatisticasAnoRoute
   '/estatisticas/armas': typeof EstatisticasArmasRoute
   '/estatisticas/dia': typeof EstatisticasDiaRoute
   '/estatisticas/duplas': typeof EstatisticasDuplasRoute
   '/estatisticas/jogadores': typeof EstatisticasJogadoresRoute
   '/estatisticas/mapas': typeof EstatisticasMapasRoute
+  '/estatisticas/mes': typeof EstatisticasMesRoute
   '/estatisticas/partidas': typeof EstatisticasPartidasRoute
   '/estatisticas/trios': typeof EstatisticasTriosRoute
   '/conquistas': typeof ConquistasIndexRoute
@@ -187,12 +210,15 @@ export interface FileRoutesById {
   '/': typeof IndexRoute
   '/_authenticated': typeof AuthenticatedRouteRouteWithChildren
   '/auth': typeof AuthRoute
+  '/estatisticas': typeof EstatisticasRouteWithChildren
   '/_authenticated/admin': typeof AuthenticatedAdminRouteRouteWithChildren
+  '/estatisticas/ano': typeof EstatisticasAnoRoute
   '/estatisticas/armas': typeof EstatisticasArmasRoute
   '/estatisticas/dia': typeof EstatisticasDiaRoute
   '/estatisticas/duplas': typeof EstatisticasDuplasRoute
   '/estatisticas/jogadores': typeof EstatisticasJogadoresRoute
   '/estatisticas/mapas': typeof EstatisticasMapasRoute
+  '/estatisticas/mes': typeof EstatisticasMesRoute
   '/estatisticas/partidas': typeof EstatisticasPartidasRoute
   '/estatisticas/trios': typeof EstatisticasTriosRoute
   '/conquistas/': typeof ConquistasIndexRoute
@@ -211,12 +237,15 @@ export interface FileRouteTypes {
   fullPaths:
     | '/'
     | '/auth'
+    | '/estatisticas'
     | '/admin'
+    | '/estatisticas/ano'
     | '/estatisticas/armas'
     | '/estatisticas/dia'
     | '/estatisticas/duplas'
     | '/estatisticas/jogadores'
     | '/estatisticas/mapas'
+    | '/estatisticas/mes'
     | '/estatisticas/partidas'
     | '/estatisticas/trios'
     | '/conquistas/'
@@ -233,11 +262,13 @@ export interface FileRouteTypes {
   to:
     | '/'
     | '/auth'
+    | '/estatisticas/ano'
     | '/estatisticas/armas'
     | '/estatisticas/dia'
     | '/estatisticas/duplas'
     | '/estatisticas/jogadores'
     | '/estatisticas/mapas'
+    | '/estatisticas/mes'
     | '/estatisticas/partidas'
     | '/estatisticas/trios'
     | '/conquistas'
@@ -255,12 +286,15 @@ export interface FileRouteTypes {
     | '/'
     | '/_authenticated'
     | '/auth'
+    | '/estatisticas'
     | '/_authenticated/admin'
+    | '/estatisticas/ano'
     | '/estatisticas/armas'
     | '/estatisticas/dia'
     | '/estatisticas/duplas'
     | '/estatisticas/jogadores'
     | '/estatisticas/mapas'
+    | '/estatisticas/mes'
     | '/estatisticas/partidas'
     | '/estatisticas/trios'
     | '/conquistas/'
@@ -279,15 +313,8 @@ export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   AuthenticatedRouteRoute: typeof AuthenticatedRouteRouteWithChildren
   AuthRoute: typeof AuthRoute
-  EstatisticasArmasRoute: typeof EstatisticasArmasRoute
-  EstatisticasDiaRoute: typeof EstatisticasDiaRoute
-  EstatisticasDuplasRoute: typeof EstatisticasDuplasRoute
-  EstatisticasJogadoresRoute: typeof EstatisticasJogadoresRoute
-  EstatisticasMapasRoute: typeof EstatisticasMapasRoute
-  EstatisticasPartidasRoute: typeof EstatisticasPartidasRoute
-  EstatisticasTriosRoute: typeof EstatisticasTriosRoute
+  EstatisticasRoute: typeof EstatisticasRouteWithChildren
   ConquistasIndexRoute: typeof ConquistasIndexRoute
-  EstatisticasIndexRoute: typeof EstatisticasIndexRoute
   HallDaHistoriaIndexRoute: typeof HallDaHistoriaIndexRoute
   HistoriaIndexRoute: typeof HistoriaIndexRoute
   MapasIndexRoute: typeof MapasIndexRoute
@@ -317,6 +344,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/estatisticas': {
+      id: '/estatisticas'
+      path: '/estatisticas'
+      fullPath: '/estatisticas'
+      preLoaderRoute: typeof EstatisticasRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/_authenticated/admin': {
       id: '/_authenticated/admin'
       path: '/admin'
@@ -333,59 +367,73 @@ declare module '@tanstack/react-router' {
     }
     '/estatisticas/': {
       id: '/estatisticas/'
-      path: '/estatisticas'
+      path: '/'
       fullPath: '/estatisticas/'
       preLoaderRoute: typeof EstatisticasIndexRouteImport
-      parentRoute: typeof rootRouteImport
+      parentRoute: typeof EstatisticasRoute
+    }
+    '/estatisticas/ano': {
+      id: '/estatisticas/ano'
+      path: '/ano'
+      fullPath: '/estatisticas/ano'
+      preLoaderRoute: typeof EstatisticasAnoRouteImport
+      parentRoute: typeof EstatisticasRoute
     }
     '/estatisticas/armas': {
       id: '/estatisticas/armas'
-      path: '/estatisticas/armas'
+      path: '/armas'
       fullPath: '/estatisticas/armas'
       preLoaderRoute: typeof EstatisticasArmasRouteImport
-      parentRoute: typeof rootRouteImport
+      parentRoute: typeof EstatisticasRoute
     }
     '/estatisticas/dia': {
       id: '/estatisticas/dia'
-      path: '/estatisticas/dia'
+      path: '/dia'
       fullPath: '/estatisticas/dia'
       preLoaderRoute: typeof EstatisticasDiaRouteImport
-      parentRoute: typeof rootRouteImport
+      parentRoute: typeof EstatisticasRoute
     }
     '/estatisticas/duplas': {
       id: '/estatisticas/duplas'
-      path: '/estatisticas/duplas'
+      path: '/duplas'
       fullPath: '/estatisticas/duplas'
       preLoaderRoute: typeof EstatisticasDuplasRouteImport
-      parentRoute: typeof rootRouteImport
+      parentRoute: typeof EstatisticasRoute
     }
     '/estatisticas/jogadores': {
       id: '/estatisticas/jogadores'
-      path: '/estatisticas/jogadores'
+      path: '/jogadores'
       fullPath: '/estatisticas/jogadores'
       preLoaderRoute: typeof EstatisticasJogadoresRouteImport
-      parentRoute: typeof rootRouteImport
+      parentRoute: typeof EstatisticasRoute
     }
     '/estatisticas/mapas': {
       id: '/estatisticas/mapas'
-      path: '/estatisticas/mapas'
+      path: '/mapas'
       fullPath: '/estatisticas/mapas'
       preLoaderRoute: typeof EstatisticasMapasRouteImport
-      parentRoute: typeof rootRouteImport
+      parentRoute: typeof EstatisticasRoute
+    }
+    '/estatisticas/mes': {
+      id: '/estatisticas/mes'
+      path: '/mes'
+      fullPath: '/estatisticas/mes'
+      preLoaderRoute: typeof EstatisticasMesRouteImport
+      parentRoute: typeof EstatisticasRoute
     }
     '/estatisticas/partidas': {
       id: '/estatisticas/partidas'
-      path: '/estatisticas/partidas'
+      path: '/partidas'
       fullPath: '/estatisticas/partidas'
       preLoaderRoute: typeof EstatisticasPartidasRouteImport
-      parentRoute: typeof rootRouteImport
+      parentRoute: typeof EstatisticasRoute
     }
     '/estatisticas/trios': {
       id: '/estatisticas/trios'
-      path: '/estatisticas/trios'
+      path: '/trios'
       fullPath: '/estatisticas/trios'
       preLoaderRoute: typeof EstatisticasTriosRouteImport
-      parentRoute: typeof rootRouteImport
+      parentRoute: typeof EstatisticasRoute
     }
     '/hall-da-historia/': {
       id: '/hall-da-historia/'
@@ -477,19 +525,42 @@ const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
 const AuthenticatedRouteRouteWithChildren =
   AuthenticatedRouteRoute._addFileChildren(AuthenticatedRouteRouteChildren)
 
-const rootRouteChildren: RootRouteChildren = {
-  IndexRoute: IndexRoute,
-  AuthenticatedRouteRoute: AuthenticatedRouteRouteWithChildren,
-  AuthRoute: AuthRoute,
+interface EstatisticasRouteChildren {
+  EstatisticasAnoRoute: typeof EstatisticasAnoRoute
+  EstatisticasArmasRoute: typeof EstatisticasArmasRoute
+  EstatisticasDiaRoute: typeof EstatisticasDiaRoute
+  EstatisticasDuplasRoute: typeof EstatisticasDuplasRoute
+  EstatisticasJogadoresRoute: typeof EstatisticasJogadoresRoute
+  EstatisticasMapasRoute: typeof EstatisticasMapasRoute
+  EstatisticasMesRoute: typeof EstatisticasMesRoute
+  EstatisticasPartidasRoute: typeof EstatisticasPartidasRoute
+  EstatisticasTriosRoute: typeof EstatisticasTriosRoute
+  EstatisticasIndexRoute: typeof EstatisticasIndexRoute
+}
+
+const EstatisticasRouteChildren: EstatisticasRouteChildren = {
+  EstatisticasAnoRoute: EstatisticasAnoRoute,
   EstatisticasArmasRoute: EstatisticasArmasRoute,
   EstatisticasDiaRoute: EstatisticasDiaRoute,
   EstatisticasDuplasRoute: EstatisticasDuplasRoute,
   EstatisticasJogadoresRoute: EstatisticasJogadoresRoute,
   EstatisticasMapasRoute: EstatisticasMapasRoute,
+  EstatisticasMesRoute: EstatisticasMesRoute,
   EstatisticasPartidasRoute: EstatisticasPartidasRoute,
   EstatisticasTriosRoute: EstatisticasTriosRoute,
-  ConquistasIndexRoute: ConquistasIndexRoute,
   EstatisticasIndexRoute: EstatisticasIndexRoute,
+}
+
+const EstatisticasRouteWithChildren = EstatisticasRoute._addFileChildren(
+  EstatisticasRouteChildren,
+)
+
+const rootRouteChildren: RootRouteChildren = {
+  IndexRoute: IndexRoute,
+  AuthenticatedRouteRoute: AuthenticatedRouteRouteWithChildren,
+  AuthRoute: AuthRoute,
+  EstatisticasRoute: EstatisticasRouteWithChildren,
+  ConquistasIndexRoute: ConquistasIndexRoute,
   HallDaHistoriaIndexRoute: HallDaHistoriaIndexRoute,
   HistoriaIndexRoute: HistoriaIndexRoute,
   MapasIndexRoute: MapasIndexRoute,

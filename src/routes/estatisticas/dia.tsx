@@ -17,9 +17,6 @@ import {
   User,
 } from "lucide-react";
 import { LineChart, Line, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, Legend } from "recharts";
-import { Navbar } from "@/components/layout/Navbar";
-import { Footer } from "@/components/layout/Footer";
-import { StatsSidebar } from "@/components/layout/StatsSidebar";
 import { fetchDayData, fetchDaySessions, type DayData, type DaySessionRef } from "@/lib/dea/day.queries";
 
 const searchSchema = z.object({
@@ -131,13 +128,7 @@ function ResultadosPorDia() {
   const go = (s?: DaySessionRef) => s && navigate({ search: { session: s.id } });
 
   return (
-    <div className="min-h-screen bg-coal flex flex-col">
-      <Navbar />
-
-      <main className="flex-grow pt-32 pb-24 px-4 overflow-x-hidden">
-        <div className="max-w-[92rem] mx-auto grid lg:grid-cols-[14rem_minmax(0,1fr)] gap-8 items-start">
-          <StatsSidebar active="Resultados por Dia" />
-          <div className="min-w-0">
+    <div className="min-w-0">
           <header className="flex flex-col lg:flex-row lg:items-end justify-between gap-8 mb-12">
             <div>
               <div className="flex items-center gap-2 mb-2">
@@ -202,11 +193,6 @@ function ResultadosPorDia() {
           )}
 
           {dayQuery.data && current?.has_snapshot && <DayReport data={dayQuery.data} />}
-          </div>
-        </div>
-      </main>
-
-      <Footer />
     </div>
   );
 }

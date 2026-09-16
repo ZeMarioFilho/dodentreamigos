@@ -1,14 +1,16 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { Navbar } from "@/components/layout/Navbar";
-import { Footer } from "@/components/layout/Footer";
 import { Sword, Target, Shield, Info } from "lucide-react";
 
 export const Route = createFileRoute("/estatisticas/armas")({
   component: Armas,
   head: () => ({
-    title: "Armas | DEA — DOD Entre Amigos",
     meta: [
+      { title: "Armas | DEA — DOD Entre Amigos" },
       { name: "description", content: "Estatísticas de armas do servidor DEA." },
+      { property: "og:title", content: "Armas | DEA — DOD Entre Amigos" },
+      { property: "og:description", content: "Estatísticas de armas do servidor DEA." },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary_large_image" },
     ],
   }),
 });
@@ -58,11 +60,7 @@ function Armas() {
   ];
 
   return (
-    <div className="min-h-screen bg-coal flex flex-col">
-      <Navbar />
-      
-      <main className="flex-grow pt-32 pb-24 px-4">
-        <div className="max-w-7xl mx-auto">
+    <div className="min-w-0">
           <div className="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-12">
             <div>
               <div className="flex items-center gap-2 mb-2">
@@ -94,10 +92,6 @@ function Armas() {
               </div>
             </div>
           </div>
-        </div>
-      </main>
-
-      <Footer />
     </div>
   );
 }

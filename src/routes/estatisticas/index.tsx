@@ -1,19 +1,21 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { Navbar } from "@/components/layout/Navbar";
-import { Footer } from "@/components/layout/Footer";
 import { Users, Map, Sword, Target, Flag, TrendingUp, Medal } from "lucide-react";
 
 export const Route = createFileRoute("/estatisticas/")({
   component: Estatisticas,
   head: () => ({
-    title: "Estatísticas | DEA — DOD Entre Amigos",
     meta: [
+      { title: "Estatísticas | DEA — DOD Entre Amigos" },
       { name: "description", content: "Visão geral das estatísticas do servidor DEA." },
+      { property: "og:title", content: "Estatísticas | DEA — DOD Entre Amigos" },
+      { property: "og:description", content: "Visão geral das estatísticas do servidor DEA." },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary_large_image" },
     ],
   }),
 });
 
-function StatCard({ label, value, icon: Icon, color = "olive" }: { label: string, value: string | number, icon: any, color?: "olive" | "red" | "sand" }) {
+function StatCard({ label, value, icon: Icon, color = "olive", reference }: { label: string, value: string | number, icon: any, color?: "olive" | "red" | "sand", reference: string }) {
   const colorClasses = {
     olive: "text-military-green border-military-green/30",
     red: "text-burnt-red border-burnt-red/30",
@@ -33,7 +35,7 @@ function StatCard({ label, value, icon: Icon, color = "olive" }: { label: string
       </div>
       {/* Decorative identification number */}
       <div className="absolute -bottom-1 -right-1 text-[8px] font-mono text-muted-foreground/10 select-none">
-        REF: {Math.random().toString(36).substring(7).toUpperCase()}
+        REF: {reference}
       </div>
     </div>
   );
@@ -41,11 +43,7 @@ function StatCard({ label, value, icon: Icon, color = "olive" }: { label: string
 
 function Estatisticas() {
   return (
-    <div className="min-h-screen bg-coal flex flex-col">
-      <Navbar />
-      
-      <main className="flex-grow pt-32 pb-24 px-4">
-        <div className="max-w-7xl mx-auto">
+    <div className="min-w-0">
           <div className="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-12">
             <div>
               <div className="flex items-center gap-2 mb-2">
@@ -68,11 +66,11 @@ function Estatisticas() {
           </div>
 
           <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-4 mb-8">
-            <StatCard label="Noites Jogadas" value="--" icon={Users} />
-            <StatCard label="Mapas Jogados" value="--" icon={Map} color="sand" />
-            <StatCard label="Rounds" value="--" icon={Sword} />
-            <StatCard label="Total Kills" value="--" icon={Target} color="red" />
-            <StatCard label="Bandeiras" value="--" icon={Flag} color="sand" />
+            <StatCard label="Noites Jogadas" value="--" icon={Users} reference="DEA-NGT" />
+            <StatCard label="Mapas Jogados" value="--" icon={Map} color="sand" reference="DEA-MAP" />
+            <StatCard label="Rounds" value="--" icon={Sword} reference="DEA-RND" />
+            <StatCard label="Total Kills" value="--" icon={Target} color="red" reference="DEA-KIL" />
+            <StatCard label="Bandeiras" value="--" icon={Flag} color="sand" reference="DEA-CAP" />
           </div>
 
           <div className="grid lg:grid-cols-3 gap-8">
@@ -173,10 +171,6 @@ function Estatisticas() {
               </div>
             </div>
           </div>
-        </div>
-      </main>
-
-      <Footer />
     </div>
   );
 }
