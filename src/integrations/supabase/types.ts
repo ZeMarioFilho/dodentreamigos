@@ -157,6 +157,50 @@ export type Database = {
           },
         ]
       }
+      game_session_recaps: {
+        Row: {
+          content: string
+          created_at: string
+          game_session_id: string
+          generated_at: string
+          generated_by: string | null
+          id: string
+          recap_version: number
+          stats_version: string
+          updated_at: string
+        }
+        Insert: {
+          content: string
+          created_at?: string
+          game_session_id: string
+          generated_at?: string
+          generated_by?: string | null
+          id?: string
+          recap_version?: number
+          stats_version: string
+          updated_at?: string
+        }
+        Update: {
+          content?: string
+          created_at?: string
+          game_session_id?: string
+          generated_at?: string
+          generated_by?: string | null
+          id?: string
+          recap_version?: number
+          stats_version?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "game_session_recaps_game_session_id_fkey"
+            columns: ["game_session_id"]
+            isOneToOne: true
+            referencedRelation: "game_sessions"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       game_session_team_stats: {
         Row: {
           calculated_at: string
@@ -1189,6 +1233,10 @@ export type Database = {
           _role: Database["public"]["Enums"]["app_role"]
           _user_id: string
         }
+        Returns: boolean
+      }
+      is_game_session_closed: {
+        Args: { _game_session_id: string }
         Returns: boolean
       }
     }
