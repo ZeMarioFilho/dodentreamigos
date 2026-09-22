@@ -281,6 +281,21 @@ export function parseLogLine(line: string, sourceLineNumber?: number): ParsedEve
     });
   }
 
+  // ---- Falha de conexão com a Steam (técnico, sem impacto estatístico) -----
+  const steamError = content.match(
+    /^Could not establish connection to Steam servers\.?(?: \(Result = (-?\d+)\))?/i,
+  );
+  if (steamError) {
+    return build(timestamp, ln, 'Steam_Connection_Error', line, {
+      metadata: {
+        reason: 'steam_connection_error',
+        result: steamError[1] !== undefined ? parseInt(steamError[1], 10) : null,
+        statistical_impact: false,
+        content,
+      },
+    });
+  }
+
   const technical = technicalReason(content);
   if (technical) {
     return build(timestamp, ln, 'Technical', line, { metadata: { reason: technical, content } });
