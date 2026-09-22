@@ -25,23 +25,36 @@ export const listRecentEvents = createServerFn({ method: "POST" })
     const { data: rows, error } = await supabaseAdmin
       .from("round_events")
       .select(
-        "id, event_type, event_time, team, player_name_raw, target_name_raw, raw_line, source_line_number, source_files(file_name)",
+        "id, event_type, event_time, team, player_name_raw, target_name_raw, raw_line, source_line_number, metadata, source_files(file_name)",
       )
       .order("id", { ascending: false })
       .limit(data.limit);
     if (error) throw new Error(`Falha ao ler eventos: ${error.message}`);
 
-    return (rows || []).map((r: any) => ({
-      id: String(r.id),
-      event_type: r.event_type,
-      event_time: r.event_time,
-      team: r.team ?? null,
-      player: r.player_name_raw ?? null,
-      target: r.target_name_raw ?? null,
-      raw_line: r.raw_line,
-      line: r.source_line_number ?? null,
-      file_name: r.source_files?.file_name ?? null,
-    }));
+    return (rows || []).map((r: any) => {
+      const meta = (r.metadata ?? {}) as any;
+      // Capture é um evento físico único com múltiplos jogadores em capture_players.
+      // Aqui apenas exibimos os participantes; o modelo físico não é alterado.
+      const capturePlayers: string[] = Array.isArray(meta.capture_players)
+        ? meta.capture_players
+            .map((p: any) => (typeof p === "string" ? p : p?.nickname))
+            .filter((n: any): n is string => typeof n === "string" && n.length > 0)
+        : [];
+
+      return {
+        id: String(r.id),
+        event_type: r.event_type,
+        event_time: r.event_time,
+        team: r.team ?? null,
+        player: r.player_name_raw ?? null,
+        target: r.target_name_raw ?? null,
+        weapon: typeof meta.weapon === "string" && meta.weapon ? meta.weapon : null,
+        capture_players: capturePlayers,
+        raw_line: r.raw_line,
+        line: r.source_line_number ?? null,
+        file_name: r.source_files?.file_name ?? null,
+      };
+    });
   });
 
 /** Eventos não reconhecidos pelo parser — auditoria, somente leitura. */
