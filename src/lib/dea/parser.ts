@@ -56,13 +56,19 @@ export function parseLogLine(line: string, sourceLineNumber?: number): ParsedEve
   }
 
   // ---- Team score events --------------------------------------------------
-  const tick = content.match(/Team "(Allies|Axis)" triggered "tick_score" \(score "(-?\d+)"\) \(totalscore "(-?\d+)"\)(?: \(numplayers "(\d+)"\))?/);
+  // tick_score: qualquer equipe, inclusive "Unassigned"; totalscore/numplayers opcionais.
+  const tick = content.match(
+    /Team "([^"]+)" triggered "tick_score"(?: \(score "(-?\d+)"\))?(?: \(totalscore "(-?\d+)"\))?(?: \(numplayers "(\d+)"\))?/,
+  );
   if (tick && tick[1]) {
     return build(timestamp, ln, 'Tick_Score', line, {
       team: normalizeTeam(tick[1]),
-      value: parseInt(tick[2] || '0', 10),
-      total_value: parseInt(tick[3] || '0', 10),
-      metadata: { numplayers: tick[4] ? parseInt(tick[4], 10) : null },
+      value: tick[2] !== undefined ? parseInt(tick[2], 10) : undefined,
+      total_value: tick[3] !== undefined ? parseInt(tick[3], 10) : undefined,
+      metadata: {
+        team_raw: tick[1],
+        numplayers: tick[4] !== undefined ? parseInt(tick[4], 10) : null,
+      },
     });
   }
 
