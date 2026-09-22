@@ -10,7 +10,7 @@ export function AdminPageHeader({
 }: {
   title: string;
   description: string;
-  complement?: string;
+  complement?: string | undefined;
   actions?: ReactNode;
 }) {
   return (
