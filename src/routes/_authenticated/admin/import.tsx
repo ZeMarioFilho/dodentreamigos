@@ -280,6 +280,7 @@ function AdminImportPage() {
                 <Th>Tipo</Th>
                 <Th>Jogador</Th>
                 <Th>Alvo</Th>
+                <Th>Arma</Th>
                 <Th>Time</Th>
                 <Th>Arquivo</Th>
               </tr>
@@ -289,8 +290,9 @@ function AdminImportPage() {
               <Tr key={e.id}>
                 <Td className="whitespace-nowrap">{formatDateTimeBR(e.event_time)}</Td>
                 <Td className="font-mono">{e.event_type}</Td>
-                <Td>{e.player ?? "—"}</Td>
+                <Td>{renderPlayers(e)}</Td>
                 <Td>{e.target ?? "—"}</Td>
+                <Td className="font-mono text-slate-300">{e.weapon ?? "—"}</Td>
                 <Td>{e.team ?? "—"}</Td>
                 <Td className="whitespace-nowrap text-slate-400">{e.file_name ?? "—"}</Td>
               </Tr>
