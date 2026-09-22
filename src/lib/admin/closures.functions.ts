@@ -247,6 +247,20 @@ export const closeGameSession = createServerFn({ method: "POST" })
     if ((count ?? 0) === 0)
       throw new Error("A noite ainda não possui estatísticas consolidadas.");
 
+    // A resenha oficial da noite precisa existir e corresponder à consolidação atual.
+    const { data: recap } = await supabaseAdmin
+      .from("game_session_recaps")
+      .select("id, stats_version")
+      .eq("game_session_id", data.gameSessionId)
+      .maybeSingle();
+    if (!recap)
+      throw new Error("Gere a Resenha da Noite antes de fechar esta noite.");
+    if (recap.stats_version !== STATS_VERSION)
+      throw new Error(
+        "A resenha foi gerada em outra versão das estatísticas. Gere a resenha novamente antes de fechar a noite.",
+      );
+
+
     const now = new Date().toISOString();
     const { data: row, error } = await supabaseAdmin
       .from("game_session_closures")

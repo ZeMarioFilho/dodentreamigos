@@ -2,7 +2,7 @@ import { createFileRoute, useNavigate, Link } from "@tanstack/react-router";
 import { zodValidator, fallback } from "@tanstack/zod-adapter";
 import { z } from "zod";
 import { useQuery } from "@tanstack/react-query";
-import { useMemo, useRef } from "react";
+import { useMemo, useRef, useState } from "react";
 import {
   Map as MapIcon,
   Swords,
@@ -18,6 +18,7 @@ import {
 } from "lucide-react";
 import { LineChart, Line, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, Legend } from "recharts";
 import { fetchDayData, fetchDaySessions, type DayData, type DaySessionRef } from "@/lib/dea/day.queries";
+import { fetchDayRecap } from "@/lib/dea/recap.queries";
 
 const searchSchema = z.object({
   session: fallback(z.string(), "").default(""),
@@ -446,9 +447,70 @@ function DayReport({ data }: { data: DayData }) {
           <p className="font-mono text-xs text-muted-foreground">Nenhum round vencido registrado nesta noite.</p>
         )}
       </section>
+
+      <RecapSection gameSessionId={data.session.id} />
     </div>
   );
 }
+
+/** Resenha da Noite — texto oficial aprovado no fechamento da noite. */
+function RecapSection({ gameSessionId }: { gameSessionId: string }) {
+  const [expanded, setExpanded] = useState(false);
+  const recap = useQuery({
+    queryKey: ["day-recap", gameSessionId],
+    queryFn: () => fetchDayRecap(gameSessionId),
+    staleTime: 5 * 60 * 1000,
+  });
+
+  if (!recap.data) return null;
+
+  const blocks = recap.data.content.split("\n").filter((l) => l.trim().length > 0);
+  const preview = blocks.find((l) => !l.startsWith("#")) ?? "";
+  const visible = expanded ? blocks : [];
+
+  return (
+    <section className="bg-card/60 border border-border rounded-sm p-6 min-w-0">
+      <div className="flex flex-wrap items-end justify-between gap-3 mb-4">
+        <div>
+          <h2 className="text-2xl">📰 Resenha da Noite</h2>
+          <p className="text-sm text-muted-foreground italic">A crônica oficial desta noite do DEA.</p>
+        </div>
+        <span className="font-mono text-[10px] uppercase tracking-widest text-muted-foreground">
+          Versão {recap.data.recap_version}
+        </span>
+      </div>
+
+      {!expanded && (
+        <p className="text-sm leading-relaxed text-off-white/90 line-clamp-4">{preview}</p>
+      )}
+
+      {expanded && (
+        <div className="space-y-3 max-w-3xl">
+          {visible.map((line, i) =>
+            line.startsWith("#") ? (
+              <h3 key={i} className="text-lg text-sand pt-3">
+                {line.replace(/^#+\s*/, "")}
+              </h3>
+            ) : (
+              <p key={i} className="text-sm leading-relaxed text-off-white/90">
+                {line.replace(/\*\*/g, "")}
+              </p>
+            ),
+          )}
+        </div>
+      )}
+
+      <button
+        type="button"
+        onClick={() => setExpanded((v) => !v)}
+        className="mt-4 font-mono text-[10px] uppercase tracking-widest text-sand border border-sand/40 rounded-sm px-3 py-2 hover:bg-sand/10 transition-colors"
+      >
+        {expanded ? "Recolher resenha" : "Ler a resenha completa"}
+      </button>
+    </section>
+  );
+}
+
 
 function MapsCarousel({ maps }: { maps: DayData["maps"] }) {
   const trackRef = useRef<HTMLDivElement>(null);

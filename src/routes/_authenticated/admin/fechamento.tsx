@@ -10,6 +10,7 @@ import {
   reopenGameSession,
   type ClosureStatus,
 } from "@/lib/admin/closures.functions";
+import { generateSessionRecap, getSessionRecap } from "@/lib/admin/recaps.functions";
 import { AdminPageHeader } from "@/components/admin/AdminPageHeader";
 import { AdminCard } from "@/components/admin/AdminCard";
 import { StatusBadge, type AdminTone } from "@/components/admin/StatusBadge";
@@ -34,10 +35,14 @@ function AdminClosurePage() {
   const closeFn = useServerFn(closeGameSession);
   const reopenFn = useServerFn(reopenGameSession);
 
+  const getRecapFn = useServerFn(getSessionRecap);
+  const generateRecapFn = useServerFn(generateSessionRecap);
+
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const [checked, setChecked] = useState(false);
   const [reopenOpen, setReopenOpen] = useState(false);
   const [running, setRunning] = useState(false);
+  const [generating, setGenerating] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
   const sessions = useQuery({
@@ -52,6 +57,27 @@ function AdminClosurePage() {
     enabled: Boolean(selectedId),
     retry: false,
   });
+
+  const recap = useQuery({
+    queryKey: ["admin-recap", selectedId],
+    queryFn: () => getRecapFn({ data: { gameSessionId: selectedId! } }),
+    enabled: Boolean(selectedId),
+    retry: false,
+  });
+
+  async function handleGenerateRecap() {
+    if (!selectedId) return;
+    setGenerating(true);
+    setError(null);
+    try {
+      await generateRecapFn({ data: { gameSessionId: selectedId } });
+      await queryClient.invalidateQueries({ queryKey: ["admin-recap", selectedId] });
+    } catch (err: any) {
+      setError(err?.message || "Falha ao gerar a resenha.");
+    } finally {
+      setGenerating(false);
+    }
+  }
 
   async function refresh() {
     await queryClient.invalidateQueries({ queryKey: ["admin-closures"] });
@@ -222,6 +248,38 @@ function AdminClosurePage() {
           </div>
 
           <div className="mt-5 border-t border-slate-800 pt-4">
+            <h3 className="mb-2 text-sm font-semibold text-slate-200">📰 Resenha da Noite</h3>
+            {recap.isPending ? (
+              <p className="text-xs text-slate-500">Carregando resenha...</p>
+            ) : recap.data?.recap ? (
+              <div className="space-y-2">
+                <p className="text-[11px] text-slate-500">
+                  Gerada em {formatDateTimeBR(recap.data.recap.generated_at)} · versão{" "}
+                  {recap.data.recap.recap_version} · estatísticas {recap.data.recap.stats_version}
+                  {!recap.data.valid && " — desatualizada, gere novamente"}
+                </p>
+                <div className="max-h-72 overflow-y-auto whitespace-pre-wrap rounded border border-slate-800 bg-slate-950/60 p-3 text-xs leading-relaxed text-slate-200">
+                  {recap.data.recap.content}
+                </div>
+                <Button variant="outline" onClick={handleGenerateRecap} disabled={generating}>
+                  {generating ? "Gerando..." : "Regenerar Resenha"}
+                </Button>
+              </div>
+            ) : (
+              <div className="space-y-2">
+                <p className="text-xs text-slate-400">
+                  Uma narrativa será criada com base nos dados consolidados desta noite, incluindo
+                  destaques, dominações, humilhações, desempenho dos jogadores e acontecimentos
+                  relevantes.
+                </p>
+                <Button onClick={handleGenerateRecap} disabled={generating}>
+                  {generating ? "Gerando..." : "Gerar Resenha"}
+                </Button>
+              </div>
+            )}
+          </div>
+
+          <div className="mt-5 border-t border-slate-800 pt-4">
             {s.status === "closed" ? (
               <div className="space-y-3">
                 <div className="flex items-center gap-2 text-sm font-semibold text-emerald-300">
@@ -269,9 +327,17 @@ function AdminClosurePage() {
                   />
                   Confirmo que revisei os dados desta noite.
                 </label>
-                <Button onClick={handleClose} disabled={!checked || running}>
-                  {running ? "Fechando..." : "Fechar noite"}
+                <Button
+                  onClick={handleClose}
+                  disabled={!checked || running || !recap.data?.valid}
+                >
+                  {running ? "Fechando..." : "Aprovar e Fechar Noite"}
                 </Button>
+                {!recap.data?.valid && (
+                  <p className="text-[11px] text-amber-300">
+                    Gere a Resenha da Noite para liberar o fechamento.
+                  </p>
+                )}
                 {s.closure?.reopened_at && (
                   <p className="text-[11px] text-slate-500">
                     Reaberta em {formatDateTimeBR(s.closure.reopened_at)} — o histórico operacional
