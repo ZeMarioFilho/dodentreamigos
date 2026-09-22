@@ -10,6 +10,7 @@ import {
   reopenGameSession,
   type ClosureStatus,
 } from "@/lib/admin/closures.functions";
+import { generateSessionRecap, getSessionRecap } from "@/lib/admin/recaps.functions";
 import { AdminPageHeader } from "@/components/admin/AdminPageHeader";
 import { AdminCard } from "@/components/admin/AdminCard";
 import { StatusBadge, type AdminTone } from "@/components/admin/StatusBadge";
