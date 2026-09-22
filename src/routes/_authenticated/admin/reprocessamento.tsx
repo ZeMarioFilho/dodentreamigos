@@ -95,8 +95,8 @@ function AdminReprocessPage() {
 
         {filtered.length > 0 && (
           <>
-            <AdminTable>
-              <thead>
+            <AdminTable
+              head={
                 <Tr>
                   <Th>Arquivo</Th>
                   <Th>Noite</Th>
@@ -105,33 +105,33 @@ function AdminReprocessPage() {
                   <Th>Status</Th>
                   <Th />
                 </Tr>
-              </thead>
-              <tbody>
-                {rows.map((f: any) => (
-                  <Tr key={f.id} className={f.id === selectedId ? "bg-slate-800/60" : undefined}>
-                    <Td className="font-mono text-[11px]">{f.fileName}</Td>
-                    <Td>{f.gameDate ? formatDateBR(f.gameDate) : "—"}</Td>
-                    <Td className="text-center">{f.eventCount}</Td>
-                    <Td className="text-center">{f.unknownCount}</Td>
-                    <Td className="text-[11px] uppercase text-slate-400">{f.importStatus}</Td>
-                    <Td className="text-right">
-                      <Button
-                        size="sm"
-                        variant={f.id === selectedId ? "default" : "outline"}
-                        disabled={!f.canReprocess}
-                        onClick={() => {
-                          setSelectedId(f.id);
-                          setResult(null);
-                          setError(null);
-                        }}
-                      >
-                        {f.canReprocess ? "Selecionar" : "Sem log original"}
-                      </Button>
-                    </Td>
-                  </Tr>
-                ))}
-              </tbody>
+              }
+            >
+              {rows.map((f: any) => (
+                <Tr key={f.id} className={f.id === selectedId ? "bg-slate-800/60" : ""}>
+                  <Td className="font-mono text-[11px]">{f.fileName}</Td>
+                  <Td>{f.gameDate ? formatDateBR(f.gameDate) : "—"}</Td>
+                  <Td className="text-center">{f.eventCount}</Td>
+                  <Td className="text-center">{f.unknownCount}</Td>
+                  <Td className="text-[11px] uppercase text-slate-400">{f.importStatus}</Td>
+                  <Td className="text-right">
+                    <Button
+                      size="sm"
+                      variant={f.id === selectedId ? "default" : "outline"}
+                      disabled={!f.canReprocess}
+                      onClick={() => {
+                        setSelectedId(f.id);
+                        setResult(null);
+                        setError(null);
+                      }}
+                    >
+                      {f.canReprocess ? "Selecionar" : "Sem log original"}
+                    </Button>
+                  </Td>
+                </Tr>
+              ))}
             </AdminTable>
+
 
             <div className="mt-3 flex items-center justify-between text-xs text-slate-400">
               <span>
