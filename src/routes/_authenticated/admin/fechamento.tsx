@@ -34,10 +34,14 @@ function AdminClosurePage() {
   const closeFn = useServerFn(closeGameSession);
   const reopenFn = useServerFn(reopenGameSession);
 
+  const getRecapFn = useServerFn(getSessionRecap);
+  const generateRecapFn = useServerFn(generateSessionRecap);
+
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const [checked, setChecked] = useState(false);
   const [reopenOpen, setReopenOpen] = useState(false);
   const [running, setRunning] = useState(false);
+  const [generating, setGenerating] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
   const sessions = useQuery({
@@ -52,6 +56,27 @@ function AdminClosurePage() {
     enabled: Boolean(selectedId),
     retry: false,
   });
+
+  const recap = useQuery({
+    queryKey: ["admin-recap", selectedId],
+    queryFn: () => getRecapFn({ data: { gameSessionId: selectedId! } }),
+    enabled: Boolean(selectedId),
+    retry: false,
+  });
+
+  async function handleGenerateRecap() {
+    if (!selectedId) return;
+    setGenerating(true);
+    setError(null);
+    try {
+      await generateRecapFn({ data: { gameSessionId: selectedId } });
+      await queryClient.invalidateQueries({ queryKey: ["admin-recap", selectedId] });
+    } catch (err: any) {
+      setError(err?.message || "Falha ao gerar a resenha.");
+    } finally {
+      setGenerating(false);
+    }
+  }
 
   async function refresh() {
     await queryClient.invalidateQueries({ queryKey: ["admin-closures"] });
