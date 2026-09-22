@@ -33,6 +33,7 @@ import { Route as AuthenticatedAdminIndexRouteImport } from './routes/_authentic
 import { Route as AuthenticatedAdminFechamentoRouteImport } from './routes/_authenticated/admin/fechamento'
 import { Route as AuthenticatedAdminImportRouteImport } from './routes/_authenticated/admin/import'
 import { Route as AuthenticatedAdminRebuildRouteImport } from './routes/_authenticated/admin/rebuild'
+import { Route as AuthenticatedAdminReprocessamentoRouteImport } from './routes/_authenticated/admin/reprocessamento'
 import { Route as AuthenticatedAdminSnapshotsRouteImport } from './routes/_authenticated/admin/snapshots'
 
 const IndexRoute = IndexRouteImport.update({
@@ -157,6 +158,12 @@ const AuthenticatedAdminRebuildRoute =
     path: '/rebuild',
     getParentRoute: () => AuthenticatedAdminRouteRoute,
   } as any)
+const AuthenticatedAdminReprocessamentoRoute =
+  AuthenticatedAdminReprocessamentoRouteImport.update({
+    id: '/reprocessamento',
+    path: '/reprocessamento',
+    getParentRoute: () => AuthenticatedAdminRouteRoute,
+  } as any)
 const AuthenticatedAdminSnapshotsRoute =
   AuthenticatedAdminSnapshotsRouteImport.update({
     id: '/snapshots',
@@ -187,6 +194,7 @@ export interface FileRoutesByFullPath {
   '/admin/fechamento': typeof AuthenticatedAdminFechamentoRoute
   '/admin/import': typeof AuthenticatedAdminImportRoute
   '/admin/rebuild': typeof AuthenticatedAdminRebuildRoute
+  '/admin/reprocessamento': typeof AuthenticatedAdminReprocessamentoRoute
   '/admin/snapshots': typeof AuthenticatedAdminSnapshotsRoute
   '/admin/': typeof AuthenticatedAdminIndexRoute
 }
@@ -211,6 +219,7 @@ export interface FileRoutesByTo {
   '/admin/fechamento': typeof AuthenticatedAdminFechamentoRoute
   '/admin/import': typeof AuthenticatedAdminImportRoute
   '/admin/rebuild': typeof AuthenticatedAdminRebuildRoute
+  '/admin/reprocessamento': typeof AuthenticatedAdminReprocessamentoRoute
   '/admin/snapshots': typeof AuthenticatedAdminSnapshotsRoute
   '/admin': typeof AuthenticatedAdminIndexRoute
 }
@@ -239,6 +248,7 @@ export interface FileRoutesById {
   '/_authenticated/admin/fechamento': typeof AuthenticatedAdminFechamentoRoute
   '/_authenticated/admin/import': typeof AuthenticatedAdminImportRoute
   '/_authenticated/admin/rebuild': typeof AuthenticatedAdminRebuildRoute
+  '/_authenticated/admin/reprocessamento': typeof AuthenticatedAdminReprocessamentoRoute
   '/_authenticated/admin/snapshots': typeof AuthenticatedAdminSnapshotsRoute
   '/_authenticated/admin/': typeof AuthenticatedAdminIndexRoute
 }
@@ -267,6 +277,7 @@ export interface FileRouteTypes {
     | '/admin/fechamento'
     | '/admin/import'
     | '/admin/rebuild'
+    | '/admin/reprocessamento'
     | '/admin/snapshots'
     | '/admin/'
   fileRoutesByTo: FileRoutesByTo
@@ -291,6 +302,7 @@ export interface FileRouteTypes {
     | '/admin/fechamento'
     | '/admin/import'
     | '/admin/rebuild'
+    | '/admin/reprocessamento'
     | '/admin/snapshots'
     | '/admin'
   id:
@@ -318,6 +330,7 @@ export interface FileRouteTypes {
     | '/_authenticated/admin/fechamento'
     | '/_authenticated/admin/import'
     | '/_authenticated/admin/rebuild'
+    | '/_authenticated/admin/reprocessamento'
     | '/_authenticated/admin/snapshots'
     | '/_authenticated/admin/'
   fileRoutesById: FileRoutesById
@@ -504,6 +517,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedAdminRebuildRouteImport
       parentRoute: typeof AuthenticatedAdminRouteRoute
     }
+    '/_authenticated/admin/reprocessamento': {
+      id: '/_authenticated/admin/reprocessamento'
+      path: '/reprocessamento'
+      fullPath: '/admin/reprocessamento'
+      preLoaderRoute: typeof AuthenticatedAdminReprocessamentoRouteImport
+      parentRoute: typeof AuthenticatedAdminRouteRoute
+    }
     '/_authenticated/admin/snapshots': {
       id: '/_authenticated/admin/snapshots'
       path: '/snapshots'
@@ -518,6 +538,7 @@ interface AuthenticatedAdminRouteRouteChildren {
   AuthenticatedAdminFechamentoRoute: typeof AuthenticatedAdminFechamentoRoute
   AuthenticatedAdminImportRoute: typeof AuthenticatedAdminImportRoute
   AuthenticatedAdminRebuildRoute: typeof AuthenticatedAdminRebuildRoute
+  AuthenticatedAdminReprocessamentoRoute: typeof AuthenticatedAdminReprocessamentoRoute
   AuthenticatedAdminSnapshotsRoute: typeof AuthenticatedAdminSnapshotsRoute
   AuthenticatedAdminIndexRoute: typeof AuthenticatedAdminIndexRoute
 }
@@ -527,6 +548,8 @@ const AuthenticatedAdminRouteRouteChildren: AuthenticatedAdminRouteRouteChildren
     AuthenticatedAdminFechamentoRoute: AuthenticatedAdminFechamentoRoute,
     AuthenticatedAdminImportRoute: AuthenticatedAdminImportRoute,
     AuthenticatedAdminRebuildRoute: AuthenticatedAdminRebuildRoute,
+    AuthenticatedAdminReprocessamentoRoute:
+      AuthenticatedAdminReprocessamentoRoute,
     AuthenticatedAdminSnapshotsRoute: AuthenticatedAdminSnapshotsRoute,
     AuthenticatedAdminIndexRoute: AuthenticatedAdminIndexRoute,
   }
