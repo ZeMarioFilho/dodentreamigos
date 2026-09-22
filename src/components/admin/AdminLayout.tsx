@@ -9,6 +9,8 @@ import {
   LogOut,
   Upload,
   RefreshCw,
+  FileSearch,
+
   BarChart3,
   Lock,
   Menu,
