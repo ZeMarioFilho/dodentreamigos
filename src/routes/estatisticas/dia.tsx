@@ -18,6 +18,7 @@ import {
 } from "lucide-react";
 import { LineChart, Line, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, Legend } from "recharts";
 import { fetchDayData, fetchDaySessions, type DayData, type DaySessionRef } from "@/lib/dea/day.queries";
+import { fetchDayRecap } from "@/lib/dea/recap.queries";
 
 const searchSchema = z.object({
   session: fallback(z.string(), "").default(""),
