@@ -30,6 +30,7 @@ import { Route as HistoriaIndexRouteImport } from './routes/historia/index'
 import { Route as MapasIndexRouteImport } from './routes/mapas/index'
 import { Route as RankingsIndexRouteImport } from './routes/rankings/index'
 import { Route as AuthenticatedAdminIndexRouteImport } from './routes/_authenticated/admin/index'
+import { Route as AuthenticatedAdminFechamentoRouteImport } from './routes/_authenticated/admin/fechamento'
 import { Route as AuthenticatedAdminImportRouteImport } from './routes/_authenticated/admin/import'
 import { Route as AuthenticatedAdminRebuildRouteImport } from './routes/_authenticated/admin/rebuild'
 import { Route as AuthenticatedAdminSnapshotsRouteImport } from './routes/_authenticated/admin/snapshots'
@@ -138,6 +139,12 @@ const AuthenticatedAdminIndexRoute = AuthenticatedAdminIndexRouteImport.update({
   path: '/',
   getParentRoute: () => AuthenticatedAdminRouteRoute,
 } as any)
+const AuthenticatedAdminFechamentoRoute =
+  AuthenticatedAdminFechamentoRouteImport.update({
+    id: '/fechamento',
+    path: '/fechamento',
+    getParentRoute: () => AuthenticatedAdminRouteRoute,
+  } as any)
 const AuthenticatedAdminImportRoute =
   AuthenticatedAdminImportRouteImport.update({
     id: '/import',
@@ -177,6 +184,7 @@ export interface FileRoutesByFullPath {
   '/historia/': typeof HistoriaIndexRoute
   '/mapas/': typeof MapasIndexRoute
   '/rankings/': typeof RankingsIndexRoute
+  '/admin/fechamento': typeof AuthenticatedAdminFechamentoRoute
   '/admin/import': typeof AuthenticatedAdminImportRoute
   '/admin/rebuild': typeof AuthenticatedAdminRebuildRoute
   '/admin/snapshots': typeof AuthenticatedAdminSnapshotsRoute
@@ -200,6 +208,7 @@ export interface FileRoutesByTo {
   '/historia': typeof HistoriaIndexRoute
   '/mapas': typeof MapasIndexRoute
   '/rankings': typeof RankingsIndexRoute
+  '/admin/fechamento': typeof AuthenticatedAdminFechamentoRoute
   '/admin/import': typeof AuthenticatedAdminImportRoute
   '/admin/rebuild': typeof AuthenticatedAdminRebuildRoute
   '/admin/snapshots': typeof AuthenticatedAdminSnapshotsRoute
@@ -227,6 +236,7 @@ export interface FileRoutesById {
   '/historia/': typeof HistoriaIndexRoute
   '/mapas/': typeof MapasIndexRoute
   '/rankings/': typeof RankingsIndexRoute
+  '/_authenticated/admin/fechamento': typeof AuthenticatedAdminFechamentoRoute
   '/_authenticated/admin/import': typeof AuthenticatedAdminImportRoute
   '/_authenticated/admin/rebuild': typeof AuthenticatedAdminRebuildRoute
   '/_authenticated/admin/snapshots': typeof AuthenticatedAdminSnapshotsRoute
@@ -254,6 +264,7 @@ export interface FileRouteTypes {
     | '/historia/'
     | '/mapas/'
     | '/rankings/'
+    | '/admin/fechamento'
     | '/admin/import'
     | '/admin/rebuild'
     | '/admin/snapshots'
@@ -277,6 +288,7 @@ export interface FileRouteTypes {
     | '/historia'
     | '/mapas'
     | '/rankings'
+    | '/admin/fechamento'
     | '/admin/import'
     | '/admin/rebuild'
     | '/admin/snapshots'
@@ -303,6 +315,7 @@ export interface FileRouteTypes {
     | '/historia/'
     | '/mapas/'
     | '/rankings/'
+    | '/_authenticated/admin/fechamento'
     | '/_authenticated/admin/import'
     | '/_authenticated/admin/rebuild'
     | '/_authenticated/admin/snapshots'
@@ -470,6 +483,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedAdminIndexRouteImport
       parentRoute: typeof AuthenticatedAdminRouteRoute
     }
+    '/_authenticated/admin/fechamento': {
+      id: '/_authenticated/admin/fechamento'
+      path: '/fechamento'
+      fullPath: '/admin/fechamento'
+      preLoaderRoute: typeof AuthenticatedAdminFechamentoRouteImport
+      parentRoute: typeof AuthenticatedAdminRouteRoute
+    }
     '/_authenticated/admin/import': {
       id: '/_authenticated/admin/import'
       path: '/import'
@@ -495,6 +515,7 @@ declare module '@tanstack/react-router' {
 }
 
 interface AuthenticatedAdminRouteRouteChildren {
+  AuthenticatedAdminFechamentoRoute: typeof AuthenticatedAdminFechamentoRoute
   AuthenticatedAdminImportRoute: typeof AuthenticatedAdminImportRoute
   AuthenticatedAdminRebuildRoute: typeof AuthenticatedAdminRebuildRoute
   AuthenticatedAdminSnapshotsRoute: typeof AuthenticatedAdminSnapshotsRoute
@@ -503,6 +524,7 @@ interface AuthenticatedAdminRouteRouteChildren {
 
 const AuthenticatedAdminRouteRouteChildren: AuthenticatedAdminRouteRouteChildren =
   {
+    AuthenticatedAdminFechamentoRoute: AuthenticatedAdminFechamentoRoute,
     AuthenticatedAdminImportRoute: AuthenticatedAdminImportRoute,
     AuthenticatedAdminRebuildRoute: AuthenticatedAdminRebuildRoute,
     AuthenticatedAdminSnapshotsRoute: AuthenticatedAdminSnapshotsRoute,

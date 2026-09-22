@@ -56,7 +56,7 @@ function AdminNav({ onNavigate }: { onNavigate?: () => void }) {
                 onClick={onNavigate}
                 className="flex items-center gap-2 rounded-md px-3 py-2 text-sm text-slate-300 hover:bg-slate-800 hover:text-slate-100"
                 activeProps={{ className: "bg-slate-800 text-slate-100" }}
-                activeOptions={item.exact ? { exact: true } : undefined}
+                activeOptions={{ exact: item.exact === true }}
               >
                 <item.icon className="size-4 shrink-0" />
                 {item.label}
