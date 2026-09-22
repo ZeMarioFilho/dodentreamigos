@@ -17,6 +17,26 @@ export const Route = createFileRoute("/_authenticated/admin/import")({
 
 const LIMITS = [50, 100, 200] as const;
 
+/**
+ * Apresentação dos jogadores de um evento. Capture é um evento físico único
+ * com vários participantes (capture_players) — mostramos todos, sem eleger um.
+ */
+function renderPlayers(e: {
+  player: string | null;
+  capture_players?: string[];
+}) {
+  const many = e.capture_players ?? [];
+  if (many.length === 1) return many[0];
+  if (many.length > 1) {
+    return (
+      <span title={many.join(", ")} className="cursor-help underline decoration-dotted">
+        {many.length} jogadores
+      </span>
+    );
+  }
+  return e.player ?? "—";
+}
+
 function AdminImportPage() {
   const [fileA, setFileA] = useState<File | null>(null);
   const [fileB, setFileB] = useState<File | null>(null);
