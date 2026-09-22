@@ -202,6 +202,7 @@ export function parseLogLine(line: string, sourceLineNumber?: number): ParsedEve
     { trigger: 'bomb_defuse', type: 'Bomb_Defuse' },
     { trigger: 'captured_loc', type: 'Captured_Loc' },
     { trigger: 'kill_planter', type: 'Kill_Planter' },
+    { trigger: 'kill_defuser', type: 'Kill_Defuser' },
   ];
   for (const bomb of BOMB_EVENTS) {
     const re = new RegExp(
