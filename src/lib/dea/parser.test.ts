@@ -72,6 +72,13 @@ describe("mapas de bomba", () => {
     expect(e?.target_name).toBe("Zé");
   });
 
+  it("reconhece kill_defuser sem gerar estatística", () => {
+    const e = L(`"${P}" triggered "kill_defuser" against "Zé<9><[U:1:999]><Axis>"`);
+    expect(e?.type).toBe("Kill_Defuser");
+    expect(e?.target_name).toBe("Zé");
+    expect((e?.metadata as any)?.statistical_impact).toBe(false);
+  });
+
   it("preserva Capblock, Kill_Planter e Kill como ocorrências distintas", () => {
     const linhas = [
       `"${P}" triggered "capblock" (flagindex "1") (flagname "Ponte")`,
