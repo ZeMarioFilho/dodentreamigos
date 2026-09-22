@@ -16,7 +16,9 @@ export const getAdminOverview = createServerFn({ method: "GET" })
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
 
     const headCount = async (table: string) => {
-      const { count } = await supabaseAdmin.from(table).select("id", { count: "exact", head: true });
+      const { count } = await (supabaseAdmin as any)
+        .from(table)
+        .select("id", { count: "exact", head: true });
       return count ?? 0;
     };
 
