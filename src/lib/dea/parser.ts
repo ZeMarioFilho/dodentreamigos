@@ -194,6 +194,40 @@ export function parseLogLine(line: string, sourceLineNumber?: number): ParsedEve
     });
   }
 
+  // ---- Mapas de bomba ------------------------------------------------------
+  // Reconhecidos e preservados em round_events, na ordem física do log.
+  // NÃO geram kills, capturas, bloqueios nem qualquer outra estatística.
+  const BOMB_EVENTS: { trigger: string; type: EventType }[] = [
+    { trigger: 'bomb_plant', type: 'Bomb_Plant' },
+    { trigger: 'bomb_defuse', type: 'Bomb_Defuse' },
+    { trigger: 'captured_loc', type: 'Captured_Loc' },
+    { trigger: 'kill_planter', type: 'Kill_Planter' },
+  ];
+  for (const bomb of BOMB_EVENTS) {
+    const re = new RegExp(
+      `^"(.+?<\\d+><[^>]*><[^>]*>)" triggered "${bomb.trigger}"` +
+        `(?: against "(.+?<\\d+><[^>]*><[^>]*>)")?` +
+        `(?: \\(flagindex "(\\d+)"\\))?(?: \\(flagname "([^"]*)"\\))?`,
+    );
+    const m = content.match(re);
+    if (!m) continue;
+    const player = normalizePlayerToken(m[1] || '');
+    const target = m[2] ? normalizePlayerToken(m[2]) : null;
+    return build(timestamp, ln, bomb.type, line, {
+      player: player || undefined,
+      player_name: player?.nickname,
+      team: player?.team,
+      target: target || undefined,
+      target_name: target?.nickname,
+      flag_name: m[4] || undefined,
+      metadata: {
+        trigger: bomb.trigger,
+        flag_index: m[3] !== undefined ? parseInt(m[3], 10) : null,
+        statistical_impact: false,
+      },
+    });
+  }
+
   // ---- Chat (geral / equipe) ----------------------------------------------
   const sayTeam = content.match(/^"(.+?<\d+><[^>]*><[^>]*>)" say_team "([^"]*)"/);
   if (sayTeam) {
