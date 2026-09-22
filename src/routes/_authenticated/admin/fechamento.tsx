@@ -222,6 +222,38 @@ function AdminClosurePage() {
           </div>
 
           <div className="mt-5 border-t border-slate-800 pt-4">
+            <h3 className="mb-2 text-sm font-semibold text-slate-200">📰 Resenha da Noite</h3>
+            {recap.isPending ? (
+              <p className="text-xs text-slate-500">Carregando resenha...</p>
+            ) : recap.data?.recap ? (
+              <div className="space-y-2">
+                <p className="text-[11px] text-slate-500">
+                  Gerada em {formatDateTimeBR(recap.data.recap.generated_at)} · versão{" "}
+                  {recap.data.recap.recap_version} · estatísticas {recap.data.recap.stats_version}
+                  {!recap.data.valid && " — desatualizada, gere novamente"}
+                </p>
+                <div className="max-h-72 overflow-y-auto whitespace-pre-wrap rounded border border-slate-800 bg-slate-950/60 p-3 text-xs leading-relaxed text-slate-200">
+                  {recap.data.recap.content}
+                </div>
+                <Button variant="outline" onClick={handleGenerateRecap} disabled={generating}>
+                  {generating ? "Gerando..." : "Regenerar Resenha"}
+                </Button>
+              </div>
+            ) : (
+              <div className="space-y-2">
+                <p className="text-xs text-slate-400">
+                  Uma narrativa será criada com base nos dados consolidados desta noite, incluindo
+                  destaques, dominações, humilhações, desempenho dos jogadores e acontecimentos
+                  relevantes.
+                </p>
+                <Button onClick={handleGenerateRecap} disabled={generating}>
+                  {generating ? "Gerando..." : "Gerar Resenha"}
+                </Button>
+              </div>
+            )}
+          </div>
+
+          <div className="mt-5 border-t border-slate-800 pt-4">
             {s.status === "closed" ? (
               <div className="space-y-3">
                 <div className="flex items-center gap-2 text-sm font-semibold text-emerald-300">
