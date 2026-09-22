@@ -327,9 +327,17 @@ function AdminClosurePage() {
                   />
                   Confirmo que revisei os dados desta noite.
                 </label>
-                <Button onClick={handleClose} disabled={!checked || running}>
-                  {running ? "Fechando..." : "Fechar noite"}
+                <Button
+                  onClick={handleClose}
+                  disabled={!checked || running || !recap.data?.valid}
+                >
+                  {running ? "Fechando..." : "Aprovar e Fechar Noite"}
                 </Button>
+                {!recap.data?.valid && (
+                  <p className="text-[11px] text-amber-300">
+                    Gere a Resenha da Noite para liberar o fechamento.
+                  </p>
+                )}
                 {s.closure?.reopened_at && (
                   <p className="text-[11px] text-slate-500">
                     Reaberta em {formatDateTimeBR(s.closure.reopened_at)} — o histórico operacional
