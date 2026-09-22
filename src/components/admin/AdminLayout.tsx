@@ -19,6 +19,7 @@ type AdminRoute =
   | "/admin"
   | "/admin/import"
   | "/admin/rebuild"
+  | "/admin/reprocessamento"
   | "/admin/snapshots"
   | "/admin/fechamento";
 
@@ -29,8 +30,10 @@ const GROUPS: { title: string; items: { to: AdminRoute; label: string; icon: typ
       { to: "/admin", label: "Painel", icon: LayoutDashboard, exact: true },
       { to: "/admin/import", label: "Importação", icon: Upload },
       { to: "/admin/rebuild", label: "Rebuild", icon: RefreshCw },
+      { to: "/admin/reprocessamento", label: "Reprocessamento", icon: FileSearch },
     ],
   },
+
   {
     title: "Estatísticas",
     items: [
