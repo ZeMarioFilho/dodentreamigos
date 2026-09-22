@@ -1,7 +1,13 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useState } from "react";
+import { useQuery } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
 import { importLogPair } from "@/lib/dea/importer.functions";
+import { listRecentEvents, listUnrecognizedEvents } from "@/lib/admin/events.functions";
+import { AdminPageHeader } from "@/components/admin/AdminPageHeader";
+import { AdminCard, AdminMetric } from "@/components/admin/AdminCard";
+import { StatusBadge } from "@/components/admin/StatusBadge";
+import { AdminTable, Td, Th, Tr, formatDateTimeBR } from "@/components/admin/AdminTable";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 
@@ -9,13 +15,32 @@ export const Route = createFileRoute("/_authenticated/admin/import")({
   component: AdminImportPage,
 });
 
+const LIMITS = [50, 100, 200] as const;
+
 function AdminImportPage() {
   const [fileA, setFileA] = useState<File | null>(null);
   const [fileB, setFileB] = useState<File | null>(null);
   const [isImporting, setIsImporting] = useState(false);
   const [result, setResult] = useState<any>(null);
   const [error, setError] = useState<string | null>(null);
+  const [limit, setLimit] = useState<(typeof LIMITS)[number]>(100);
+  const [showUnknown, setShowUnknown] = useState(false);
+
   const importFn = useServerFn(importLogPair);
+  const recentFn = useServerFn(listRecentEvents);
+  const unknownFn = useServerFn(listUnrecognizedEvents);
+
+  const recent = useQuery({
+    queryKey: ["admin-recent-events", limit],
+    queryFn: () => recentFn({ data: { limit } }),
+    retry: false,
+  });
+
+  const unknown = useQuery({
+    queryKey: ["admin-unknown-events"],
+    queryFn: () => unknownFn({ data: { limit: 200 } }),
+    retry: false,
+  });
 
   const calculateHash = async (file: File) => {
     const arrayBuffer = await file.arrayBuffer();
@@ -41,6 +66,8 @@ function AdminImportPage() {
       const [a, b] = await Promise.all([readFile(fileA), readFile(fileB)]);
       const res: any = await importFn({ data: { fileA: a, fileB: b } });
       setResult(res);
+      recent.refetch();
+      unknown.refetch();
     } catch (err: any) {
       setError(err?.message || "Erro desconhecido na importação.");
     } finally {
@@ -54,7 +81,7 @@ function AdminImportPage() {
     file: File | null,
     setFile: (f: File | null) => void,
   ) => (
-    <div className="space-y-2 rounded-lg border border-slate-800 p-4">
+    <div className="space-y-2 rounded-md border border-slate-800 bg-slate-900 p-4">
       <div className="flex items-center justify-between">
         <label className="text-sm font-bold">{label}</label>
         <span className="text-[11px] text-slate-400">{hint}</span>
@@ -66,8 +93,8 @@ function AdminImportPage() {
         onChange={(e) => setFile(e.target.files?.[0] ?? null)}
       />
       {file ? (
-        <div className="flex justify-between rounded bg-slate-900 p-2 font-mono text-xs">
-          <span>{file.name}</span>
+        <div className="flex justify-between rounded bg-slate-950 p-2 font-mono text-xs">
+          <span className="truncate">{file.name}</span>
           <span className="text-slate-400">{(file.size / 1024).toFixed(1)} KB</span>
         </div>
       ) : (
@@ -76,35 +103,65 @@ function AdminImportPage() {
     </div>
   );
 
-  return (
-    <>
-      <div className="max-w-2xl space-y-6">
-        <div>
-          <h1 className="text-xl font-bold">Importação de Logs (Par A + B)</h1>
-          <p className="mt-1 text-xs text-slate-400">
-            Arquivo A = mapa/sessão (file_number 1). Arquivo B = eventos (file_number 2).
-          </p>
-        </div>
+  const recognized =
+    (result?.fileA?.eventCount ?? 0) + (result?.fileB?.eventCount ?? 0);
+  const notRecognized =
+    (result?.fileA?.unknownEventCount ?? 0) + (result?.fileB?.unknownEventCount ?? 0);
+  const totalLines = recognized + notRecognized;
+  const rate = totalLines > 0 ? Math.round((recognized / totalLines) * 100) : null;
 
+  return (
+    <div className="max-w-4xl space-y-6">
+      <AdminPageHeader
+        title="Importação de Logs"
+        description="Envia o par de arquivos de uma partida (A = mapa/sessão, B = eventos) e registra os dados brutos da noite. Nada é recalculado aqui: a importação apenas guarda o que aconteceu no servidor."
+        complement="Arquivos já importados são reconhecidos automaticamente e não são duplicados."
+      />
+
+      <div className="grid gap-4 sm:grid-cols-2">
         {slot("Arquivo A", "mapa / sessão", fileA, setFileA)}
         {slot("Arquivo B", "eventos", fileB, setFileB)}
+      </div>
 
-        <Button onClick={handleImport} disabled={!fileA || !fileB || isImporting} className="w-full">
-          {isImporting ? "Processando par..." : "Importar Par (A + B)"}
-        </Button>
+      <Button onClick={handleImport} disabled={!fileA || !fileB || isImporting} className="w-full">
+        {isImporting ? "Processando par..." : "Importar par (A + B)"}
+      </Button>
 
-        {error && (
-          <div className="rounded border border-red-800 bg-red-950/50 p-3 text-sm text-red-300">
-            {error}
+      {error && (
+        <div className="rounded border border-red-800 bg-red-950/50 p-3 text-sm text-red-300">
+          {error}
+        </div>
+      )}
+
+      {result && (
+        <AdminCard
+          title="Resultado da importação"
+          actions={
+            <StatusBadge
+              tone={
+                result.status === "success"
+                  ? "success"
+                  : result.status === "skipped"
+                    ? "info"
+                    : "error"
+              }
+            >
+              {result.status}
+            </StatusBadge>
+          }
+        >
+          <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
+            <AdminMetric label="Linhas lidas" value={totalLines || "—"} />
+            <AdminMetric label="Reconhecidas" value={recognized || "—"} />
+            <AdminMetric
+              label="Não reconhecidas"
+              value={notRecognized}
+              hint={notRecognized > 0 ? "Verifique abaixo" : undefined}
+            />
+            <AdminMetric label="Taxa de reconhecimento" value={rate === null ? "—" : `${rate}%`} />
           </div>
-        )}
 
-        {result && (
-          <div className="space-y-2 rounded border border-slate-800 bg-slate-900 p-4 text-sm">
-            <p>
-              <span className="text-slate-400">Status do par: </span>
-              <strong>{result.status}</strong>
-            </p>
+          <div className="mt-3 space-y-1 text-sm">
             {result.mapCode && (
               <p>
                 <span className="text-slate-400">Mapa: </span>
@@ -112,21 +169,15 @@ function AdminImportPage() {
               </p>
             )}
             {result.error && <p className="text-red-400">{result.error}</p>}
-            {result.fileA && (
-              <p className="font-mono text-xs">
-                A: {result.fileA.fileName} — {result.fileA.status} — eventos:{" "}
-                {result.fileA.eventCount ?? 0} — não reconhecidos:{" "}
-                {result.fileA.unknownEventCount ?? 0}
-              </p>
+            {["fileA", "fileB"].map((k) =>
+              result[k] ? (
+                <p key={k} className="font-mono text-xs text-slate-300">
+                  {k === "fileA" ? "A" : "B"}: {result[k].fileName} — {result[k].status} — eventos:{" "}
+                  {result[k].eventCount ?? 0} — não reconhecidos: {result[k].unknownEventCount ?? 0}
+                </p>
+              ) : null,
             )}
-            {result.fileB && (
-              <p className="font-mono text-xs">
-                B: {result.fileB.fileName} — {result.fileB.status} — eventos:{" "}
-                {result.fileB.eventCount ?? 0} — não reconhecidos:{" "}
-                {result.fileB.unknownEventCount ?? 0}
-              </p>
-            )}
-            <div className="space-y-1 pt-2 text-[11px] font-mono text-slate-400">
+            <div className="space-y-1 pt-2 font-mono text-[11px] text-slate-400">
               {(result.steps ?? []).map((s: any, i: number) => (
                 <div key={i}>
                   {s.step}: {s.status}
@@ -135,8 +186,118 @@ function AdminImportPage() {
               ))}
             </div>
           </div>
+        </AdminCard>
+      )}
+
+      <AdminCard
+        title="Eventos não reconhecidos"
+        actions={
+          <button
+            type="button"
+            onClick={() => setShowUnknown((v) => !v)}
+            className="text-[11px] uppercase tracking-wider text-slate-400 hover:text-slate-200"
+          >
+            {showUnknown ? "Ocultar detalhes" : "Ver detalhes"}
+          </button>
+        }
+      >
+        {unknown.isPending && <p className="text-sm text-slate-400">Carregando...</p>}
+        {unknown.data && unknown.data.length === 0 && (
+          <p className="text-sm text-slate-400">Nenhum evento desconhecido registrado.</p>
         )}
-      </div>
-    </>
+        {unknown.data && unknown.data.length > 0 && (
+          <>
+            <p className="text-sm text-amber-300">
+              {unknown.data.length} evento(s) não reconhecido(s) nos registros mais recentes.
+            </p>
+            {showUnknown && (
+              <div className="mt-3">
+                <AdminTable
+                  maxHeight="20rem"
+                  head={
+                    <tr>
+                      <Th>Data/Hora</Th>
+                      <Th>Arquivo</Th>
+                      <Th>Linha</Th>
+                      <Th>Tipo</Th>
+                      <Th>Conteúdo original</Th>
+                      <Th>Motivo</Th>
+                    </tr>
+                  }
+                >
+                  {unknown.data.map((e) => (
+                    <Tr key={e.id}>
+                      <Td className="whitespace-nowrap">{formatDateTimeBR(e.event_time)}</Td>
+                      <Td className="whitespace-nowrap">{e.file_name ?? "—"}</Td>
+                      <Td>{e.line ?? "—"}</Td>
+                      <Td>
+                        <StatusBadge tone="warning">{e.type}</StatusBadge>
+                      </Td>
+                      <Td className="max-w-[420px] break-all font-mono text-[11px] text-slate-300">
+                        {e.raw_line}
+                      </Td>
+                      <Td className="text-slate-400">{e.reason ?? "—"}</Td>
+                    </Tr>
+                  ))}
+                </AdminTable>
+              </div>
+            )}
+          </>
+        )}
+      </AdminCard>
+
+      <AdminCard
+        title="Últimos eventos importados"
+        actions={
+          <div className="flex gap-1">
+            {LIMITS.map((n) => (
+              <button
+                key={n}
+                type="button"
+                onClick={() => setLimit(n)}
+                className={`rounded border px-2 py-0.5 text-[11px] ${
+                  limit === n
+                    ? "border-slate-500 bg-slate-800 text-slate-100"
+                    : "border-slate-800 text-slate-400 hover:text-slate-200"
+                }`}
+              >
+                {n}
+              </button>
+            ))}
+          </div>
+        }
+      >
+        {recent.isPending && <p className="text-sm text-slate-400">Carregando eventos...</p>}
+        {recent.data && recent.data.length === 0 && (
+          <p className="text-sm text-slate-400">Nenhum evento importado.</p>
+        )}
+        {recent.data && recent.data.length > 0 && (
+          <AdminTable
+            maxHeight="24rem"
+            head={
+              <tr>
+                <Th>Data/Hora</Th>
+                <Th>Tipo</Th>
+                <Th>Jogador</Th>
+                <Th>Alvo</Th>
+                <Th>Time</Th>
+                <Th>Arquivo</Th>
+              </tr>
+            }
+          >
+            {recent.data.map((e) => (
+              <Tr key={e.id}>
+                <Td className="whitespace-nowrap">{formatDateTimeBR(e.event_time)}</Td>
+                <Td className="font-mono">{e.event_type}</Td>
+                <Td>{e.player ?? "—"}</Td>
+                <Td>{e.target ?? "—"}</Td>
+                <Td>{e.team ?? "—"}</Td>
+                <Td className="whitespace-nowrap text-slate-400">{e.file_name ?? "—"}</Td>
+              </Tr>
+            ))}
+          </AdminTable>
+        )}
+      </AdminCard>
+    </div>
   );
 }
