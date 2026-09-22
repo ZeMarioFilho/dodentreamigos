@@ -56,13 +56,19 @@ export function parseLogLine(line: string, sourceLineNumber?: number): ParsedEve
   }
 
   // ---- Team score events --------------------------------------------------
-  const tick = content.match(/Team "(Allies|Axis)" triggered "tick_score" \(score "(-?\d+)"\) \(totalscore "(-?\d+)"\)(?: \(numplayers "(\d+)"\))?/);
+  // tick_score: qualquer equipe, inclusive "Unassigned"; totalscore/numplayers opcionais.
+  const tick = content.match(
+    /Team "([^"]+)" triggered "tick_score"(?: \(score "(-?\d+)"\))?(?: \(totalscore "(-?\d+)"\))?(?: \(numplayers "(\d+)"\))?/,
+  );
   if (tick && tick[1]) {
     return build(timestamp, ln, 'Tick_Score', line, {
       team: normalizeTeam(tick[1]),
-      value: parseInt(tick[2] || '0', 10),
-      total_value: parseInt(tick[3] || '0', 10),
-      metadata: { numplayers: tick[4] ? parseInt(tick[4], 10) : null },
+      value: tick[2] !== undefined ? parseInt(tick[2], 10) : undefined,
+      total_value: tick[3] !== undefined ? parseInt(tick[3], 10) : undefined,
+      metadata: {
+        team_raw: tick[1],
+        numplayers: tick[4] !== undefined ? parseInt(tick[4], 10) : null,
+      },
     });
   }
 
@@ -188,6 +194,40 @@ export function parseLogLine(line: string, sourceLineNumber?: number): ParsedEve
     });
   }
 
+  // ---- Mapas de bomba ------------------------------------------------------
+  // Reconhecidos e preservados em round_events, na ordem física do log.
+  // NÃO geram kills, capturas, bloqueios nem qualquer outra estatística.
+  const BOMB_EVENTS: { trigger: string; type: EventType }[] = [
+    { trigger: 'bomb_plant', type: 'Bomb_Plant' },
+    { trigger: 'bomb_defuse', type: 'Bomb_Defuse' },
+    { trigger: 'captured_loc', type: 'Captured_Loc' },
+    { trigger: 'kill_planter', type: 'Kill_Planter' },
+  ];
+  for (const bomb of BOMB_EVENTS) {
+    const re = new RegExp(
+      `^"(.+?<\\d+><[^>]*><[^>]*>)" triggered "${bomb.trigger}"` +
+        `(?: against "(.+?<\\d+><[^>]*><[^>]*>)")?` +
+        `(?: \\(flagindex "(\\d+)"\\))?(?: \\(flagname "([^"]*)"\\))?`,
+    );
+    const m = content.match(re);
+    if (!m) continue;
+    const player = normalizePlayerToken(m[1] || '');
+    const target = m[2] ? normalizePlayerToken(m[2]) : null;
+    return build(timestamp, ln, bomb.type, line, {
+      player: player || undefined,
+      player_name: player?.nickname,
+      team: player?.team,
+      target: target || undefined,
+      target_name: target?.nickname,
+      flag_name: m[4] || undefined,
+      metadata: {
+        trigger: bomb.trigger,
+        flag_index: m[3] !== undefined ? parseInt(m[3], 10) : null,
+        statistical_impact: false,
+      },
+    });
+  }
+
   // ---- Chat (geral / equipe) ----------------------------------------------
   const sayTeam = content.match(/^"(.+?<\d+><[^>]*><[^>]*>)" say_team "([^"]*)"/);
   if (sayTeam) {
@@ -238,6 +278,21 @@ export function parseLogLine(line: string, sourceLineNumber?: number): ParsedEve
       player: player || undefined,
       player_name: player?.nickname,
       team: player?.team,
+    });
+  }
+
+  // ---- Falha de conexão com a Steam (técnico, sem impacto estatístico) -----
+  const steamError = content.match(
+    /^Could not establish connection to Steam servers\.?(?: \(Result = (-?\d+)\))?/i,
+  );
+  if (steamError) {
+    return build(timestamp, ln, 'Steam_Connection_Error', line, {
+      metadata: {
+        reason: 'steam_connection_error',
+        result: steamError[1] !== undefined ? parseInt(steamError[1], 10) : null,
+        statistical_impact: false,
+        content,
+      },
     });
   }
 

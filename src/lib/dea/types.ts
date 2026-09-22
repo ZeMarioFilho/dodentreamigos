@@ -23,6 +23,13 @@ export type EventType =
   | 'Tick_Score'
   | 'Team_Scores'
   | 'Map_Load'
+  /** Mapas de bomba — reconhecidos e preservados, sem uso estatístico atual. */
+  | 'Bomb_Plant'
+  | 'Bomb_Defuse'
+  | 'Captured_Loc'
+  | 'Kill_Planter'
+  /** Falha de conexão com os servidores Steam — técnico, sem impacto estatístico. */
+  | 'Steam_Connection_Error'
   /** Linha técnica conhecida do servidor (cvars, Steam, plugins…) — não vai para round_events. */
   | 'Technical'
   | 'UNKNOWN_EVENT';
