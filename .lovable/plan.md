@@ -78,10 +78,17 @@ estatísticas, e oferece "Reabrir noite" com o texto de confirmação pedido.
 ### Nota técnica necessária
 
 O fechamento precisa ser guardado em algum lugar. Como as tabelas existentes não podem ser
-alteradas, será criada **uma tabela nova e isolada** (`game_session_closures`) com a data do
-fechamento, o administrador responsável e a versão das estatísticas, com leitura pública e
-escrita apenas pelo servidor, seguindo exatamente o mesmo padrão de segurança das tabelas
-atuais. Nenhuma tabela ou regra existente é tocada.
+alteradas, será criada **uma tabela nova e isolada** (`game_session_closures`), com um único
+registro por noite, guardando: situação (fechada ou reaberta), quando e por quem foi fechada,
+quando e por quem foi reaberta, e a versão das estatísticas do fechamento.
+
+Reabrir não apaga o registro: a noite passa para "reaberta" e fica gravado quem reabriu e
+quando. Ao fechar de novo, a situação volta para "fechada" com nova data, responsável e
+versão — o histórico operacional da noite é preservado.
+
+Essa tabela é administrativa: a leitura fica restrita a usuários autenticados com papel de
+administrador, e gravação acontece apenas pelo fluxo administrativo no servidor. Nenhuma das
+seis tabelas de snapshots, nem qualquer regra existente, é tocada.
 
 ## 8. Responsividade e validação
 
