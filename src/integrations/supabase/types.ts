@@ -14,6 +14,53 @@ export type Database = {
   }
   public: {
     Tables: {
+      game_session_closures: {
+        Row: {
+          closed_at: string | null
+          closed_by: string | null
+          created_at: string
+          game_session_id: string
+          id: string
+          reopened_at: string | null
+          reopened_by: string | null
+          stats_version: string | null
+          status: Database["public"]["Enums"]["session_closure_status"]
+          updated_at: string
+        }
+        Insert: {
+          closed_at?: string | null
+          closed_by?: string | null
+          created_at?: string
+          game_session_id: string
+          id?: string
+          reopened_at?: string | null
+          reopened_by?: string | null
+          stats_version?: string | null
+          status?: Database["public"]["Enums"]["session_closure_status"]
+          updated_at?: string
+        }
+        Update: {
+          closed_at?: string | null
+          closed_by?: string | null
+          created_at?: string
+          game_session_id?: string
+          id?: string
+          reopened_at?: string | null
+          reopened_by?: string | null
+          stats_version?: string | null
+          status?: Database["public"]["Enums"]["session_closure_status"]
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "game_session_closures_game_session_id_fkey"
+            columns: ["game_session_id"]
+            isOneToOne: true
+            referencedRelation: "game_sessions"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       game_session_player_stats: {
         Row: {
           calculated_at: string
@@ -1152,6 +1199,7 @@ export type Database = {
       player_team: "allies" | "axis" | "spectator" | "unknown"
       round_result: "win" | "loss" | "draw" | "not_applicable"
       round_status: "completed" | "time_limit" | "unknown"
+      session_closure_status: "closed" | "reopened"
       source_file_status:
         | "pending"
         | "importing"
@@ -1295,6 +1343,7 @@ export const Constants = {
       player_team: ["allies", "axis", "spectator", "unknown"],
       round_result: ["win", "loss", "draw", "not_applicable"],
       round_status: ["completed", "time_limit", "unknown"],
+      session_closure_status: ["closed", "reopened"],
       source_file_status: [
         "pending",
         "importing",

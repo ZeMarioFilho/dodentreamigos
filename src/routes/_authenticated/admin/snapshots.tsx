@@ -1,7 +1,12 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { useEffect, useState } from "react";
+import { useState } from "react";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
 import { listSnapshotSessions, rebuildSessionSnapshots } from "@/lib/dea/snapshots.functions";
+import { AdminPageHeader } from "@/components/admin/AdminPageHeader";
+import { AdminCard } from "@/components/admin/AdminCard";
+import { StatusBadge } from "@/components/admin/StatusBadge";
+import { AdminTable, Td, Th, Tr, formatDateBR, formatDateTimeBR } from "@/components/admin/AdminTable";
 import { Button } from "@/components/ui/button";
 
 export const Route = createFileRoute("/_authenticated/admin/snapshots")({
@@ -9,28 +14,23 @@ export const Route = createFileRoute("/_authenticated/admin/snapshots")({
 });
 
 function AdminSnapshotsPage() {
+  const queryClient = useQueryClient();
   const listFn = useServerFn(listSnapshotSessions);
   const rebuildFn = useServerFn(rebuildSessionSnapshots);
 
-  const [sessions, setSessions] = useState<any[] | null>(null);
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const [checked, setChecked] = useState(false);
   const [running, setRunning] = useState(false);
   const [result, setResult] = useState<any>(null);
   const [error, setError] = useState<string | null>(null);
 
-  function reload() {
-    listFn({})
-      .then((rows: any) => setSessions(rows))
-      .catch((err: any) => setError(err?.message || "Falha ao listar sessões."));
-  }
+  const sessions = useQuery({
+    queryKey: ["admin-snapshot-sessions"],
+    queryFn: () => listFn({}) as Promise<any[]>,
+    retry: false,
+  });
 
-  useEffect(() => {
-    reload();
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
-
-  const selected = sessions?.find((s) => s.id === selectedId) ?? null;
+  const selected = sessions.data?.find((s: any) => s.id === selectedId) ?? null;
 
   async function handleRebuild() {
     if (!selectedId || !checked) return;
@@ -41,7 +41,8 @@ function AdminSnapshotsPage() {
       const res: any = await rebuildFn({ data: { gameSessionId: selectedId } });
       setResult(res);
       setChecked(false);
-      reload();
+      await queryClient.invalidateQueries({ queryKey: ["admin-snapshot-sessions"] });
+      await queryClient.invalidateQueries({ queryKey: ["admin-overview"] });
     } catch (err: any) {
       setError(err?.message || "Erro desconhecido na consolidação.");
     } finally {
@@ -50,14 +51,12 @@ function AdminSnapshotsPage() {
   }
 
   return (
-    <div className="max-w-3xl space-y-6">
-      <div>
-        <h1 className="text-xl font-bold">Consolidação de Estatísticas</h1>
-        <p className="mt-1 text-xs text-slate-400">
-          Recalcula as estatísticas consolidadas (round, mapa e noite) de uma sessão. Operação
-          idempotente: os dados brutos não são alterados, apenas os números derivados.
-        </p>
-      </div>
+    <div className="max-w-4xl space-y-6">
+      <AdminPageHeader
+        title="Consolidação de Estatísticas"
+        description="Transforma os dados já reconstruídos de uma noite nos números oficiais por round, por mapa e da noite inteira. É a etapa que alimenta as telas públicas de estatísticas."
+        complement="A operação pode ser repetida quantas vezes for necessário: o resultado é sempre o mesmo para os mesmos dados, e nada do que foi importado é alterado."
+      />
 
       {error && (
         <div className="rounded border border-red-800 bg-red-950/50 p-3 text-sm text-red-300">
@@ -65,78 +64,90 @@ function AdminSnapshotsPage() {
         </div>
       )}
 
-      {!sessions && !error && <p className="text-sm text-slate-400">Carregando sessões...</p>}
-
-      {sessions && (
-        <div className="overflow-x-auto rounded border border-slate-800">
-          <table className="w-full text-left text-xs">
-            <thead className="bg-slate-900 text-slate-400">
-              <tr>
-                <th className="p-2"></th>
-                <th className="p-2">Data</th>
-                <th className="p-2">Mapas</th>
-                <th className="p-2">Linhas consolidadas</th>
-                <th className="p-2">Calculado em</th>
-                <th className="p-2">Versão</th>
-              </tr>
-            </thead>
-            <tbody>
-              {sessions.map((s) => (
-                <tr key={s.id} className="border-t border-slate-800">
-                  <td className="p-2">
-                    <input
-                      type="radio"
-                      name="snapshot-session"
-                      checked={selectedId === s.id}
-                      onChange={() => {
-                        setSelectedId(s.id);
-                        setChecked(false);
-                        setResult(null);
-                      }}
-                    />
-                  </td>
-                  <td className="p-2">{s.game_date}</td>
-                  <td className="p-2">{s.map_count ?? "—"}</td>
-                  <td className="p-2">{s.snapshot_players}</td>
-                  <td className="p-2 font-mono">
-                    {s.snapshot_calculated_at ? s.snapshot_calculated_at.slice(0, 19).replace("T", " ") : "—"}
-                  </td>
-                  <td className="p-2 font-mono">{s.stats_version ?? "—"}</td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
+      {sessions.isPending && <p className="text-sm text-slate-400">Carregando noites...</p>}
+      {sessions.isError && (
+        <div className="rounded border border-red-800 bg-red-950/50 p-3 text-sm text-red-300">
+          {(sessions.error as Error)?.message}
         </div>
+      )}
+
+      {sessions.data && (
+        <AdminTable
+          maxHeight="26rem"
+          head={
+            <tr>
+              <Th />
+              <Th>Data</Th>
+              <Th>Mapas</Th>
+              <Th>Linhas consolidadas</Th>
+              <Th>Calculado em</Th>
+              <Th>Versão</Th>
+              <Th>Situação</Th>
+            </tr>
+          }
+        >
+          {sessions.data.map((s: any) => (
+            <Tr key={s.id}>
+              <Td>
+                <input
+                  type="radio"
+                  name="snapshot-session"
+                  checked={selectedId === s.id}
+                  onChange={() => {
+                    setSelectedId(s.id);
+                    setChecked(false);
+                    setResult(null);
+                  }}
+                />
+              </Td>
+              <Td className="whitespace-nowrap font-mono">{formatDateBR(s.game_date)}</Td>
+              <Td>{s.map_count ?? "—"}</Td>
+              <Td>{s.snapshot_players}</Td>
+              <Td className="whitespace-nowrap">{formatDateTimeBR(s.snapshot_calculated_at)}</Td>
+              <Td className="font-mono">{s.stats_version ?? "—"}</Td>
+              <Td>
+                <StatusBadge tone={s.snapshot_players > 0 ? "success" : "warning"}>
+                  {s.snapshot_players > 0 ? "Consolidada" : "Pendente"}
+                </StatusBadge>
+              </Td>
+            </Tr>
+          ))}
+        </AdminTable>
       )}
 
       {selected && (
-        <div className="space-y-3 rounded border border-slate-800 bg-slate-900 p-4 text-sm">
-          <p className="font-bold">{selected.game_date}</p>
-          <label className="flex items-center gap-2 text-xs">
+        <AdminCard title={`Consolidar — ${formatDateBR(selected.game_date)}`}>
+          <p className="text-xs text-slate-400">
+            As estatísticas desta noite serão recalculadas a partir dos dados reconstruídos. Os
+            números anteriores desta noite serão substituídos.
+          </p>
+          <label className="mt-3 flex items-center gap-2 text-xs text-slate-300">
             <input type="checkbox" checked={checked} onChange={(e) => setChecked(e.target.checked)} />
-            Confirmo o recálculo das estatísticas desta sessão.
+            Confirmo o recálculo das estatísticas desta noite.
           </label>
-          <Button onClick={handleRebuild} disabled={!checked || running}>
+          <Button className="mt-3" onClick={handleRebuild} disabled={!checked || running}>
             {running ? "Calculando..." : "Recalcular estatísticas"}
           </Button>
-        </div>
+        </AdminCard>
       )}
 
       {result && (
-        <div className="space-y-1 rounded border border-slate-800 bg-slate-900 p-4 font-mono text-xs text-slate-300">
-          <div>versão: {result.stats_version}</div>
-          <div>rounds lidos: {result.source_counts.rounds}</div>
-          <div>eventos lidos: {result.source_counts.events}</div>
-          <div>linhas por round: {result.persisted.round_player_stats}</div>
-          <div>linhas por mapa: {result.persisted.map_session_player_stats}</div>
-          <div>linhas da noite: {result.persisted.game_session_player_stats}</div>
-          <div className="pt-2 text-slate-400">
-            kills {result.totals.kills} · mortes {result.totals.deaths} · team kills{" "}
-            {result.totals.team_kills} · capturas {result.totals.captures} · bloqueios{" "}
-            {result.totals.capblocks} · conquistas {result.totals.conquests} · vitórias{" "}
-            {result.totals.victory} · bônus {result.totals.victory_bonus}
+        <AdminCard title="Resultado da consolidação">
+          <div className="space-y-1 font-mono text-xs text-slate-300">
+            <div>versão: {result.stats_version}</div>
+            <div>rounds lidos: {result.source_counts.rounds}</div>
+            <div>eventos lidos: {result.source_counts.events}</div>
+            <div>linhas por round: {result.persisted.round_player_stats}</div>
+            <div>linhas por mapa: {result.persisted.map_session_player_stats}</div>
+            <div>linhas da noite: {result.persisted.game_session_player_stats}</div>
+            <div className="pt-2 text-slate-400">
+              kills {result.totals.kills} · mortes {result.totals.deaths} · team kills{" "}
+              {result.totals.team_kills} · bandeiras {result.totals.captures} · bloqueios{" "}
+              {result.totals.capblocks} · conquistas {result.totals.conquests} · vitórias{" "}
+              {result.totals.victory} · bônus {result.totals.victory_bonus}
+            </div>
           </div>
-        </div>
+        </AdminCard>
       )}
     </div>
   );
