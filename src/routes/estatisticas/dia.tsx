@@ -217,7 +217,7 @@ function DayReport({ data }: { data: DayData }) {
     <div className="space-y-16">
       <section className="grid grid-cols-2 md:grid-cols-4 2xl:grid-cols-8 gap-4">
         <SummaryCard label="Mapas" value={data.totals.maps} icon={MapIcon} />
-        <SummaryCard label="Rounds" value={data.totals.rounds} icon={Swords} />
+        <SummaryCard label="Partidas" value={data.totals.rounds} icon={Swords} />
         <SummaryCard label="Jogadores" value={data.players.length} icon={Users} />
         <SummaryCard label="Mortes Registradas" value={data.totals.kills} icon={Target} tone="red" />
         <SummaryCard label="Amigos Mortos" value={data.totals.team_kills} icon={ShieldAlert} tone="red" />
