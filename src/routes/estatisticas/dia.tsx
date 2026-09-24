@@ -71,19 +71,22 @@ function weekday(date: string) {
 
 function clockRange(session: DaySessionRef) {
   if (!session.started_at || !session.ended_at) return null;
-  const fmt = (iso: string) =>
-    new Date(iso).toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit" });
+  const fmt = (iso: string) => new Date(iso).toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit" });
   return `${fmt(session.started_at)} às ${fmt(session.ended_at)}`;
 }
 
-function SummaryCard({ label, value, icon: Icon, tone = "sand" }: {
+function SummaryCard({
+  label,
+  value,
+  icon: Icon,
+  tone = "sand",
+}: {
   label: string;
   value: number | string;
   icon: any;
   tone?: "sand" | "red" | "green";
 }) {
-  const toneClass =
-    tone === "red" ? "text-burnt-red" : tone === "green" ? "text-military-green" : "text-sand";
+  const toneClass = tone === "red" ? "text-burnt-red" : tone === "green" ? "text-military-green" : "text-sand";
   return (
     <div className="group relative bg-card/70 border border-border/70 rounded-sm px-4 py-5 overflow-hidden transition-colors hover:border-sand/40">
       <Icon className={`absolute -bottom-3 -right-2 w-14 h-14 opacity-[0.06] ${toneClass}`} />
@@ -113,9 +116,7 @@ function ResultadosPorDia() {
   const consolidated = useMemo(() => sessions.filter((s) => s.has_snapshot), [sessions]);
 
   const current =
-    consolidated.find((s) => s.id === sessionParam) ??
-    sessions.find((s) => s.id === sessionParam) ??
-    consolidated[0];
+    consolidated.find((s) => s.id === sessionParam) ?? sessions.find((s) => s.id === sessionParam) ?? consolidated[0];
 
   const dayQuery = useQuery({
     queryKey: ["dea", "day", current?.id],
@@ -130,70 +131,66 @@ function ResultadosPorDia() {
 
   return (
     <div className="min-w-0">
-          <header className="flex flex-col lg:flex-row lg:items-end justify-between gap-8 mb-12">
-            <div>
-              <div className="flex items-center gap-2 mb-2">
-                <div className="w-2 h-2 bg-burnt-red animate-pulse" />
-                <span className="text-xs font-mono text-burnt-red uppercase tracking-widest">Estatísticas</span>
-              </div>
-              <h1 className="text-5xl md:text-6xl">Resultados por Dia</h1>
-              <p className="mt-3 text-muted-foreground italic">Uma noite de jogo. Muitas histórias.</p>
+      <header className="flex flex-col lg:flex-row lg:items-end justify-between gap-8 mb-12">
+        <div>
+          <div className="flex items-center gap-2 mb-2">
+            <div className="w-2 h-2 bg-burnt-red animate-pulse" />
+            <span className="text-xs font-mono text-burnt-red uppercase tracking-widest">Estatísticas</span>
+          </div>
+          <h1 className="text-5xl md:text-6xl">Resultados por Dia</h1>
+          <p className="mt-3 text-muted-foreground italic">Uma noite de jogo. Muitas histórias.</p>
+        </div>
+
+        {current && (
+          <div className="bg-card/70 border border-border rounded-sm px-4 py-3 min-w-[13rem] sm:min-w-[16rem]">
+            <div className="flex items-center justify-between gap-4">
+              <button
+                type="button"
+                onClick={() => go(older)}
+                disabled={!older}
+                aria-label="Noite anterior"
+                className="p-1 border border-border rounded-sm text-muted-foreground hover:text-off-white hover:border-sand/50 disabled:opacity-30 transition-colors"
+              >
+                <ChevronLeft className="w-4 h-4" />
+              </button>
+              <span className="font-display text-2xl text-off-white tracking-wider">
+                {formatDateLabel(current.game_date)}
+              </span>
+              <button
+                type="button"
+                onClick={() => go(newer)}
+                disabled={!newer}
+                aria-label="Próxima noite"
+                className="p-1 border border-border rounded-sm text-muted-foreground hover:text-off-white hover:border-sand/50 disabled:opacity-30 transition-colors"
+              >
+                <ChevronRight className="w-4 h-4" />
+              </button>
             </div>
+            <div className="mt-2 text-center text-[10px] font-mono uppercase tracking-widest text-muted-foreground">
+              {weekday(current.game_date)}
+              {clockRange(current) ? ` • ${clockRange(current)}` : ""}
+            </div>
+          </div>
+        )}
+      </header>
 
-            {current && (
-              <div className="bg-card/70 border border-border rounded-sm px-4 py-3 min-w-[13rem] sm:min-w-[16rem]">
-                <div className="flex items-center justify-between gap-4">
-                  <button
-                    type="button"
-                    onClick={() => go(older)}
-                    disabled={!older}
-                    aria-label="Noite anterior"
-                    className="p-1 border border-border rounded-sm text-muted-foreground hover:text-off-white hover:border-sand/50 disabled:opacity-30 transition-colors"
-                  >
-                    <ChevronLeft className="w-4 h-4" />
-                  </button>
-                  <span className="font-display text-2xl text-off-white tracking-wider">
-                    {formatDateLabel(current.game_date)}
-                  </span>
-                  <button
-                    type="button"
-                    onClick={() => go(newer)}
-                    disabled={!newer}
-                    aria-label="Próxima noite"
-                    className="p-1 border border-border rounded-sm text-muted-foreground hover:text-off-white hover:border-sand/50 disabled:opacity-30 transition-colors"
-                  >
-                    <ChevronRight className="w-4 h-4" />
-                  </button>
-                </div>
-                <div className="mt-2 text-center text-[10px] font-mono uppercase tracking-widest text-muted-foreground">
-                  {weekday(current.game_date)}
-                  {clockRange(current) ? ` • ${clockRange(current)}` : ""}
-                </div>
-              </div>
-            )}
-          </header>
+      {sessionsQuery.isLoading && <p className="font-mono text-sm text-muted-foreground">Carregando noites...</p>}
 
-          {sessionsQuery.isLoading && (
-            <p className="font-mono text-sm text-muted-foreground">Carregando noites...</p>
-          )}
+      {!sessionsQuery.isLoading && consolidated.length === 0 && (
+        <EmptyState title="Não há noites de jogo disponíveis." />
+      )}
 
-          {!sessionsQuery.isLoading && consolidated.length === 0 && (
-            <EmptyState title="Não há noites de jogo disponíveis." />
-          )}
+      {current && dayQuery.isLoading && (
+        <p className="font-mono text-sm text-muted-foreground">Abrindo o arquivo desta noite...</p>
+      )}
 
-          {current && dayQuery.isLoading && (
-            <p className="font-mono text-sm text-muted-foreground">Abrindo o arquivo desta noite...</p>
-          )}
+      {current && dayQuery.isError && <EmptyState title="Não foi possível carregar esta noite." />}
 
-          {current && dayQuery.isError && (
-            <EmptyState title="Não foi possível carregar esta noite." />
-          )}
+      {current && !current.has_snapshot && !dayQuery.isLoading && (
+        <EmptyState title="Estatísticas desta noite ainda estão sendo reconstruídas." />
+      )}
 
-          {current && !current.has_snapshot && !dayQuery.isLoading && (
-            <EmptyState title="Estatísticas desta noite ainda estão sendo reconstruídas." />
-          )}
-
-          {dayQuery.data && current?.has_snapshot && <DayReport data={dayQuery.data} />}
+      {dayQuery.data && current?.has_snapshot && <DayReport data={dayQuery.data} />}
     </div>
   );
 }
@@ -222,8 +219,8 @@ function DayReport({ data }: { data: DayData }) {
         <SummaryCard label="Mapas" value={data.totals.maps} icon={MapIcon} />
         <SummaryCard label="Rounds" value={data.totals.rounds} icon={Swords} />
         <SummaryCard label="Jogadores" value={data.players.length} icon={Users} />
-        <SummaryCard label="Kills" value={data.totals.kills} icon={Target} tone="red" />
-        <SummaryCard label="Team Kills" value={data.totals.team_kills} icon={ShieldAlert} tone="red" />
+        <SummaryCard label="Mortes Registradas" value={data.totals.kills} icon={Target} tone="red" />
+        <SummaryCard label="Amigos Mortos" value={data.totals.team_kills} icon={ShieldAlert} tone="red" />
         <SummaryCard label="Bandeiras" value={data.totals.captures} icon={Flag} />
         <SummaryCard label="Bloqueios" value={data.totals.capblocks} icon={Ban} tone="green" />
         <SummaryCard label="Conquistas" value={data.totals.conquests} icon={Crown} />
@@ -265,7 +262,9 @@ function DayReport({ data }: { data: DayData }) {
                         first ? "bg-sand/[0.06]" : ""
                       }`}
                     >
-                      <td className={`py-2 pr-2 text-center font-mono ${first ? "text-sand" : "text-muted-foreground"}`}>
+                      <td
+                        className={`py-2 pr-2 text-center font-mono ${first ? "text-sand" : "text-muted-foreground"}`}
+                      >
                         {p.ranking_position ?? i + 1}
                       </td>
                       <td className="py-2 pr-2">
@@ -275,19 +274,35 @@ function DayReport({ data }: { data: DayData }) {
                         </span>
                       </td>
                       <td className="py-2 px-2 text-center font-mono text-sand">{p.ranking_points ?? "--"}</td>
-                      <td className="py-2 px-2 text-center font-mono" style={heat("victory")}>{p.victory}</td>
+                      <td className="py-2 px-2 text-center font-mono" style={heat("victory")}>
+                        {p.victory}
+                      </td>
                       <td className="py-2 px-2 text-center font-mono" style={heat("victory_bonus")}>
                         {p.victory_bonus}
                       </td>
-                      <td className="py-2 px-2 text-center font-mono" style={heat("captures")}>{p.captures}</td>
-                      <td className="py-2 px-2 text-center font-mono" style={heat("capblocks")}>{p.capblocks}</td>
-                      <td className="py-2 px-2 text-center font-mono" style={heat("kills")}>{p.kills}</td>
-                      <td className="py-2 px-2 text-center font-mono" style={heat("deaths", true)}>{p.deaths}</td>
-                      <td className="py-2 px-2 text-center font-mono" style={heat("team_kills", true)}>{p.team_kills}</td>
-                      <td className="py-2 px-2 text-center font-mono" style={heat("kd")}>{p.kd.toFixed(2)}</td>
-                      <td className="py-2 px-2 text-center font-mono" style={heat("maps_played")}>{p.maps_played}</td>
+                      <td className="py-2 px-2 text-center font-mono" style={heat("captures")}>
+                        {p.captures}
+                      </td>
+                      <td className="py-2 px-2 text-center font-mono" style={heat("capblocks")}>
+                        {p.capblocks}
+                      </td>
+                      <td className="py-2 px-2 text-center font-mono" style={heat("kills")}>
+                        {p.kills}
+                      </td>
+                      <td className="py-2 px-2 text-center font-mono" style={heat("deaths", true)}>
+                        {p.deaths}
+                      </td>
+                      <td className="py-2 px-2 text-center font-mono" style={heat("team_kills", true)}>
+                        {p.team_kills}
+                      </td>
+                      <td className="py-2 px-2 text-center font-mono" style={heat("kd")}>
+                        {p.kd.toFixed(2)}
+                      </td>
+                      <td className="py-2 px-2 text-center font-mono" style={heat("maps_played")}>
+                        {p.maps_played}
+                      </td>
                       <td className="py-2 pl-2 text-center font-mono">
-                        {(((p.victory + p.victory_bonus) * 1000) + p.captures + p.capblocks).toLocaleString("pt-BR")}
+                        {((p.victory + p.victory_bonus) * 1000 + p.captures + p.capblocks).toLocaleString("pt-BR")}
                       </td>
                     </tr>
                   );
@@ -305,7 +320,13 @@ function DayReport({ data }: { data: DayData }) {
           <div className="flex-grow flex items-end justify-center gap-6 pb-6 min-h-[16rem]">
             {[
               { label: "Alemão", sub: "Axis", wins: axisWins, color: "bg-burnt-red", text: "text-burnt-red" },
-              { label: "Americano", sub: "Allies", wins: alliesWins, color: "bg-military-green", text: "text-military-green" },
+              {
+                label: "Americano",
+                sub: "Allies",
+                wins: alliesWins,
+                color: "bg-military-green",
+                text: "text-military-green",
+              },
             ].map((t) => (
               <div key={t.sub} className="flex flex-col items-center gap-3 min-w-0 flex-1">
                 <span className={`font-display text-3xl ${t.text}`}>{t.wins}</span>
@@ -477,9 +498,7 @@ function RecapSection({ gameSessionId }: { gameSessionId: string }) {
         </span>
       </div>
 
-      {!expanded && (
-        <p className="text-sm leading-relaxed text-off-white/90 line-clamp-4">{preview}</p>
-      )}
+      {!expanded && <p className="text-sm leading-relaxed text-off-white/90 line-clamp-4">{preview}</p>}
 
       {expanded && (
         <div className="space-y-3 max-w-3xl">
@@ -507,7 +526,6 @@ function RecapSection({ gameSessionId }: { gameSessionId: string }) {
     </section>
   );
 }
-
 
 function MapsCarousel({ maps }: { maps: DayData["maps"] }) {
   const trackRef = useRef<HTMLDivElement>(null);
@@ -550,10 +568,7 @@ function MapsCarousel({ maps }: { maps: DayData["maps"] }) {
         </div>
       </div>
 
-      <div
-        ref={trackRef}
-        className="flex gap-4 overflow-x-auto no-scrollbar snap-x snap-mandatory pb-1"
-      >
+      <div ref={trackRef} className="flex gap-4 overflow-x-auto no-scrollbar snap-x snap-mandatory pb-1">
         {maps.map((m) => (
           <article
             key={m.map_session_id}
@@ -610,10 +625,16 @@ function MapsCarousel({ maps }: { maps: DayData["maps"] }) {
   );
 }
 
-type HeatKey = "victory" | "victory_bonus" | "captures" | "capblocks" | "kills" | "deaths" | "team_kills" | "kd" | "maps_played";
+type HeatKey =
+  "victory" | "victory_bonus" | "captures" | "capblocks" | "kills" | "deaths" | "team_kills" | "kd" | "maps_played";
 
 /** Mapa de calor por coluna: intensidade relativa ao mínimo/máximo da própria coluna. */
-function heatStyle<T extends Record<HeatKey, number>>(rows: T[], key: HeatKey, row: T, bad: boolean): React.CSSProperties {
+function heatStyle<T extends Record<HeatKey, number>>(
+  rows: T[],
+  key: HeatKey,
+  row: T,
+  bad: boolean,
+): React.CSSProperties {
   const values = rows.map((r) => Number(r[key]) || 0);
   const min = Math.min(...values);
   const max = Math.max(...values);
