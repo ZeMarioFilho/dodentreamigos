@@ -13,6 +13,9 @@ import {
 
   BarChart3,
   Lock,
+  Users,
+  Crosshair,
+  Map as MapIcon,
   Menu,
   X,
 } from "lucide-react";
@@ -23,7 +26,10 @@ type AdminRoute =
   | "/admin/rebuild"
   | "/admin/reprocessamento"
   | "/admin/snapshots"
-  | "/admin/fechamento";
+  | "/admin/fechamento"
+  | "/admin/jogadores"
+  | "/admin/armas"
+  | "/admin/mapas";
 
 const GROUPS: { title: string; items: { to: AdminRoute; label: string; icon: typeof Upload; exact?: boolean }[] }[] = [
   {
@@ -41,6 +47,14 @@ const GROUPS: { title: string; items: { to: AdminRoute; label: string; icon: typ
     items: [
       { to: "/admin/snapshots", label: "Consolidação", icon: BarChart3 },
       { to: "/admin/fechamento", label: "Fechamento das Noites", icon: Lock },
+    ],
+  },
+  {
+    title: "Cadastros",
+    items: [
+      { to: "/admin/jogadores", label: "Jogadores", icon: Users },
+      { to: "/admin/armas", label: "Armas", icon: Crosshair },
+      { to: "/admin/mapas", label: "Mapas", icon: MapIcon },
     ],
   },
 ];
