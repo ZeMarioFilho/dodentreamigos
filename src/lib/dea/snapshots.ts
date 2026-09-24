@@ -70,7 +70,12 @@ export interface SnapParticipationRow {
   team: string | null;
   /** Army no encerramento do round (fonte oficial de atribuição). */
   team_at_end: string | null;
+  /** Army no momento do round_win, definido pela reconstrução. */
+  team_at_win?: string | null;
   participated?: boolean | null;
+  /** Vitória / Vitória Bônus já determinadas pela reconstrução (quando disponíveis). */
+  victory?: boolean | null;
+  victory_bonus?: boolean | null;
 }
 
 export interface SnapshotInput {
@@ -220,6 +225,19 @@ function asTeam(value: string | null | undefined): Team | null {
   return value === "allies" || value === "axis" ? value : null;
 }
 
+/**
+ * Army efetivo no encerramento do round, segundo a reconstrução.
+ * Prioridade: team_at_win → team_at_end. Um valor explícito que não seja
+ * allies/axis ("spectator", "unknown"…) significa "sem equipe" e NUNCA
+ * volta para o time inicial. `team` só é usado quando a reconstrução não
+ * informou nenhum estado final (linhas legadas com ambos nulos).
+ */
+export function effectiveEndTeam(p: SnapParticipationRow): Team | null {
+  if (p.team_at_win != null) return asTeam(p.team_at_win);
+  if (p.team_at_end != null) return asTeam(p.team_at_end);
+  return asTeam(p.team);
+}
+
 interface CombatTotals {
   kills: number;
   deaths: number;
@@ -272,10 +290,11 @@ export function buildRoundSnapshot(args: {
   const active = args.participations.filter((p) => p.participated !== false);
   const teamAtEnd = new Map<string, Team | null>();
   const teamAtStart = new Map<string, Team | null>();
+  const reconstructed = new Map<string, SnapParticipationRow>();
   for (const p of active) {
-    const end = asTeam(p.team_at_end) ?? asTeam(p.team);
-    teamAtEnd.set(p.player_id, end);
-    teamAtStart.set(p.player_id, asTeam(p.team) ?? end);
+    teamAtEnd.set(p.player_id, effectiveEndTeam(p));
+    teamAtStart.set(p.player_id, asTeam(p.team));
+    reconstructed.set(p.player_id, p);
   }
 
   // --- resultado -----------------------------------------------------------
@@ -325,7 +344,7 @@ export function buildRoundSnapshot(args: {
         const victim = e.target_player_id;
         if (victim) get(victim).deaths += 1;
         if (killer) {
-          const killerTeam = teamAtEnd.get(killer) ?? asTeam(e.team);
+          const killerTeam = teamAtEnd.has(killer) ? teamAtEnd.get(killer) ?? null : asTeam(e.team);
           const victimTeam = victim ? teamAtEnd.get(victim) ?? null : null;
           const sameTeam = killerTeam !== null && victimTeam !== null && killerTeam === victimTeam;
           if (sameTeam) get(killer).team_kills += 1;
@@ -345,8 +364,14 @@ export function buildRoundSnapshot(args: {
   for (const playerId of playerIds) {
     const end = teamAtEnd.get(playerId) ?? null;
     const result = resultOf(end);
-    const victory = result === "win" ? 1 : 0;
-    const victoryBonus = victory === 1 && bonus ? 1 : 0;
+    // Vitória / Bônus: respeita a reconstrução quando ela informou os valores.
+    const rec = reconstructed.get(playerId);
+    const victory =
+      rec?.victory != null ? (rec.victory && end !== null ? 1 : 0) : result === "win" ? 1 : 0;
+    const victoryBonus =
+      rec?.victory_bonus != null
+        ? victory === 1 && rec.victory_bonus ? 1 : 0
+        : victory === 1 && bonus ? 1 : 0;
     const c = combat.get(playerId) ?? emptyCombat();
     const conquests = args.conquerorPlayerIds.has(playerId) ? 1 : 0;
     const tick =

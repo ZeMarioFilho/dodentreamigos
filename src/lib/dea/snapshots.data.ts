@@ -109,7 +109,7 @@ export async function loadSnapshotInput(
   const participations = await selectIn<SnapParticipationRow>(
     supabase,
     "round_player_participation",
-    "round_id, player_id, team, team_at_end, participated",
+    "round_id, player_id, team, team_at_end, team_at_win, participated, victory, victory_bonus",
     "round_id",
     roundIds,
   );
