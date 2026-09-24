@@ -240,7 +240,7 @@ function DayReport({ data }: { data: DayData }) {
                   <th className="text-left py-2 pr-2">Jogador</th>
                   <th className="text-center py-2 px-2">Pontos</th>
                   <th className="text-center py-2 px-2">Vitória</th>
-                  <th className="text-center py-2 px-2">Vitória Bônus</th>
+                  <th className="text-center py-2 px-2">V.Bônus</th>
                   <th className="text-center py-2 px-2">Bandeiras</th>
                   <th className="text-center py-2 px-2">Bloqueios</th>
                   <th className="text-center py-2 px-2">Matou</th>
