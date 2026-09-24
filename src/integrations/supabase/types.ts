@@ -350,6 +350,56 @@ export type Database = {
           },
         ]
       }
+      map_images: {
+        Row: {
+          created_at: string
+          description: string | null
+          id: string
+          image_type: string
+          image_url: string
+          is_active: boolean
+          is_primary: boolean
+          map_id: string
+          sort_order: number
+          title: string | null
+          updated_at: string
+        }
+        Insert: {
+          created_at?: string
+          description?: string | null
+          id?: string
+          image_type: string
+          image_url: string
+          is_active?: boolean
+          is_primary?: boolean
+          map_id: string
+          sort_order?: number
+          title?: string | null
+          updated_at?: string
+        }
+        Update: {
+          created_at?: string
+          description?: string | null
+          id?: string
+          image_type?: string
+          image_url?: string
+          is_active?: boolean
+          is_primary?: boolean
+          map_id?: string
+          sort_order?: number
+          title?: string | null
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "map_images_map_id_fkey"
+            columns: ["map_id"]
+            isOneToOne: false
+            referencedRelation: "maps"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       map_round_conquerors: {
         Row: {
           created_at: string | null
@@ -631,6 +681,7 @@ export type Database = {
           country: string | null
           created_at: string | null
           current_image_url: string | null
+          dea_name: string | null
           description: string | null
           dod_image_url: string | null
           historical_description: string | null
@@ -647,6 +698,7 @@ export type Database = {
           country?: string | null
           created_at?: string | null
           current_image_url?: string | null
+          dea_name?: string | null
           description?: string | null
           dod_image_url?: string | null
           historical_description?: string | null
@@ -663,6 +715,7 @@ export type Database = {
           country?: string | null
           created_at?: string | null
           current_image_url?: string | null
+          dea_name?: string | null
           description?: string | null
           dod_image_url?: string | null
           historical_description?: string | null
@@ -676,10 +729,46 @@ export type Database = {
         }
         Relationships: []
       }
+      player_avatars: {
+        Row: {
+          category: string
+          created_at: string
+          id: string
+          image_url: string
+          is_active: boolean
+          name: string
+          sort_order: number
+          updated_at: string
+        }
+        Insert: {
+          category?: string
+          created_at?: string
+          id?: string
+          image_url: string
+          is_active?: boolean
+          name: string
+          sort_order?: number
+          updated_at?: string
+        }
+        Update: {
+          category?: string
+          created_at?: string
+          id?: string
+          image_url?: string
+          is_active?: boolean
+          name?: string
+          sort_order?: number
+          updated_at?: string
+        }
+        Relationships: []
+      }
       players: {
         Row: {
+          avatar_id: string | null
           avatar_url: string | null
+          bio: string | null
           created_at: string | null
+          dea_name: string | null
           display_name: string
           id: string
           is_active: boolean | null
@@ -688,8 +777,11 @@ export type Database = {
           updated_at: string | null
         }
         Insert: {
+          avatar_id?: string | null
           avatar_url?: string | null
+          bio?: string | null
           created_at?: string | null
+          dea_name?: string | null
           display_name: string
           id?: string
           is_active?: boolean | null
@@ -698,8 +790,11 @@ export type Database = {
           updated_at?: string | null
         }
         Update: {
+          avatar_id?: string | null
           avatar_url?: string | null
+          bio?: string | null
           created_at?: string | null
+          dea_name?: string | null
           display_name?: string
           id?: string
           is_active?: boolean | null
@@ -707,7 +802,15 @@ export type Database = {
           steam_id?: string | null
           updated_at?: string | null
         }
-        Relationships: []
+        Relationships: [
+          {
+            foreignKeyName: "players_avatar_id_fkey"
+            columns: ["avatar_id"]
+            isOneToOne: false
+            referencedRelation: "player_avatars"
+            referencedColumns: ["id"]
+          },
+        ]
       }
       round_events: {
         Row: {
@@ -1220,6 +1323,42 @@ export type Database = {
           id?: string
           role?: Database["public"]["Enums"]["app_role"]
           user_id?: string
+        }
+        Relationships: []
+      }
+      weapons: {
+        Row: {
+          category: string
+          created_at: string
+          dea_name: string
+          dod_name: string
+          id: string
+          image_url: string | null
+          is_active: boolean
+          sort_order: number
+          updated_at: string
+        }
+        Insert: {
+          category?: string
+          created_at?: string
+          dea_name: string
+          dod_name: string
+          id?: string
+          image_url?: string | null
+          is_active?: boolean
+          sort_order?: number
+          updated_at?: string
+        }
+        Update: {
+          category?: string
+          created_at?: string
+          dea_name?: string
+          dod_name?: string
+          id?: string
+          image_url?: string | null
+          is_active?: boolean
+          sort_order?: number
+          updated_at?: string
         }
         Relationships: []
       }
