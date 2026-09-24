@@ -107,7 +107,7 @@ export async function loadStatsInput(
   const participations = await selectIn<StatsParticipationRow>(
     supabase,
     "round_player_participation",
-    "round_id, player_id, team, participated, victory, victory_bonus",
+    "round_id, player_id, team, team_at_end, team_at_win, participated, victory, victory_bonus",
     "round_id",
     roundIds,
   );

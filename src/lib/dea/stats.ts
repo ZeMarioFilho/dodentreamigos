@@ -53,6 +53,9 @@ export interface StatsParticipationRow {
   round_id: string;
   player_id: string;
   team: string | null;
+  /** Estado final reconstruído; quando informado, prevalece sobre `team`. */
+  team_at_end?: string | null;
+  team_at_win?: string | null;
   participated?: boolean | null;
   victory: boolean;
   victory_bonus: boolean;
@@ -227,13 +230,16 @@ export function aggregateParticipation(
   for (const p of participations) {
     if (!scope.roundIds.has(p.round_id)) continue;
 
-    if (p.team === "allies" || p.team === "axis") {
+    // Army efetivo no encerramento: spectator/unknown explícitos = sem equipe.
+    const effTeam =
+      p.team_at_win != null ? p.team_at_win : p.team_at_end != null ? p.team_at_end : p.team;
+    if (effTeam === "allies" || effTeam === "axis") {
       let teams = roundTeams.get(p.round_id);
       if (!teams) {
         teams = new Map();
         roundTeams.set(p.round_id, teams);
       }
-      teams.set(p.player_id, p.team);
+      teams.set(p.player_id, effTeam);
     }
 
     if (p.participated === false) continue;
