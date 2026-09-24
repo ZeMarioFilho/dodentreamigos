@@ -351,7 +351,7 @@ describe("snapshot engine — Spectator/Unknown", () => {
       pp("GhostMX", "axis", "spectator", "spectator", { victory: false, victory_bonus: false }),
     ].map((p) => ({ ...p, round_id: rid }));
     const input = spectatorInput(parts);
-    input.rounds[0].id = rid;
+    input.rounds[0]!.id = rid;
     const s = buildSnapshots(input);
     const gh = s.roundPlayer.find((r) => r.player_id === "GhostMX")!;
     expect(gh.team_at_start).toBe("axis");
