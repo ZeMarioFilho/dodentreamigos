@@ -30,8 +30,11 @@ import { Route as HistoriaIndexRouteImport } from './routes/historia/index'
 import { Route as MapasIndexRouteImport } from './routes/mapas/index'
 import { Route as RankingsIndexRouteImport } from './routes/rankings/index'
 import { Route as AuthenticatedAdminIndexRouteImport } from './routes/_authenticated/admin/index'
+import { Route as AuthenticatedAdminArmasRouteImport } from './routes/_authenticated/admin/armas'
 import { Route as AuthenticatedAdminFechamentoRouteImport } from './routes/_authenticated/admin/fechamento'
 import { Route as AuthenticatedAdminImportRouteImport } from './routes/_authenticated/admin/import'
+import { Route as AuthenticatedAdminJogadoresRouteImport } from './routes/_authenticated/admin/jogadores'
+import { Route as AuthenticatedAdminMapasRouteImport } from './routes/_authenticated/admin/mapas'
 import { Route as AuthenticatedAdminRebuildRouteImport } from './routes/_authenticated/admin/rebuild'
 import { Route as AuthenticatedAdminReprocessamentoRouteImport } from './routes/_authenticated/admin/reprocessamento'
 import { Route as AuthenticatedAdminSnapshotsRouteImport } from './routes/_authenticated/admin/snapshots'
@@ -140,6 +143,11 @@ const AuthenticatedAdminIndexRoute = AuthenticatedAdminIndexRouteImport.update({
   path: '/',
   getParentRoute: () => AuthenticatedAdminRouteRoute,
 } as any)
+const AuthenticatedAdminArmasRoute = AuthenticatedAdminArmasRouteImport.update({
+  id: '/armas',
+  path: '/armas',
+  getParentRoute: () => AuthenticatedAdminRouteRoute,
+} as any)
 const AuthenticatedAdminFechamentoRoute =
   AuthenticatedAdminFechamentoRouteImport.update({
     id: '/fechamento',
@@ -152,6 +160,17 @@ const AuthenticatedAdminImportRoute =
     path: '/import',
     getParentRoute: () => AuthenticatedAdminRouteRoute,
   } as any)
+const AuthenticatedAdminJogadoresRoute =
+  AuthenticatedAdminJogadoresRouteImport.update({
+    id: '/jogadores',
+    path: '/jogadores',
+    getParentRoute: () => AuthenticatedAdminRouteRoute,
+  } as any)
+const AuthenticatedAdminMapasRoute = AuthenticatedAdminMapasRouteImport.update({
+  id: '/mapas',
+  path: '/mapas',
+  getParentRoute: () => AuthenticatedAdminRouteRoute,
+} as any)
 const AuthenticatedAdminRebuildRoute =
   AuthenticatedAdminRebuildRouteImport.update({
     id: '/rebuild',
@@ -191,8 +210,11 @@ export interface FileRoutesByFullPath {
   '/historia/': typeof HistoriaIndexRoute
   '/mapas/': typeof MapasIndexRoute
   '/rankings/': typeof RankingsIndexRoute
+  '/admin/armas': typeof AuthenticatedAdminArmasRoute
   '/admin/fechamento': typeof AuthenticatedAdminFechamentoRoute
   '/admin/import': typeof AuthenticatedAdminImportRoute
+  '/admin/jogadores': typeof AuthenticatedAdminJogadoresRoute
+  '/admin/mapas': typeof AuthenticatedAdminMapasRoute
   '/admin/rebuild': typeof AuthenticatedAdminRebuildRoute
   '/admin/reprocessamento': typeof AuthenticatedAdminReprocessamentoRoute
   '/admin/snapshots': typeof AuthenticatedAdminSnapshotsRoute
@@ -216,8 +238,11 @@ export interface FileRoutesByTo {
   '/historia': typeof HistoriaIndexRoute
   '/mapas': typeof MapasIndexRoute
   '/rankings': typeof RankingsIndexRoute
+  '/admin/armas': typeof AuthenticatedAdminArmasRoute
   '/admin/fechamento': typeof AuthenticatedAdminFechamentoRoute
   '/admin/import': typeof AuthenticatedAdminImportRoute
+  '/admin/jogadores': typeof AuthenticatedAdminJogadoresRoute
+  '/admin/mapas': typeof AuthenticatedAdminMapasRoute
   '/admin/rebuild': typeof AuthenticatedAdminRebuildRoute
   '/admin/reprocessamento': typeof AuthenticatedAdminReprocessamentoRoute
   '/admin/snapshots': typeof AuthenticatedAdminSnapshotsRoute
@@ -245,8 +270,11 @@ export interface FileRoutesById {
   '/historia/': typeof HistoriaIndexRoute
   '/mapas/': typeof MapasIndexRoute
   '/rankings/': typeof RankingsIndexRoute
+  '/_authenticated/admin/armas': typeof AuthenticatedAdminArmasRoute
   '/_authenticated/admin/fechamento': typeof AuthenticatedAdminFechamentoRoute
   '/_authenticated/admin/import': typeof AuthenticatedAdminImportRoute
+  '/_authenticated/admin/jogadores': typeof AuthenticatedAdminJogadoresRoute
+  '/_authenticated/admin/mapas': typeof AuthenticatedAdminMapasRoute
   '/_authenticated/admin/rebuild': typeof AuthenticatedAdminRebuildRoute
   '/_authenticated/admin/reprocessamento': typeof AuthenticatedAdminReprocessamentoRoute
   '/_authenticated/admin/snapshots': typeof AuthenticatedAdminSnapshotsRoute
@@ -274,8 +302,11 @@ export interface FileRouteTypes {
     | '/historia/'
     | '/mapas/'
     | '/rankings/'
+    | '/admin/armas'
     | '/admin/fechamento'
     | '/admin/import'
+    | '/admin/jogadores'
+    | '/admin/mapas'
     | '/admin/rebuild'
     | '/admin/reprocessamento'
     | '/admin/snapshots'
@@ -299,8 +330,11 @@ export interface FileRouteTypes {
     | '/historia'
     | '/mapas'
     | '/rankings'
+    | '/admin/armas'
     | '/admin/fechamento'
     | '/admin/import'
+    | '/admin/jogadores'
+    | '/admin/mapas'
     | '/admin/rebuild'
     | '/admin/reprocessamento'
     | '/admin/snapshots'
@@ -327,8 +361,11 @@ export interface FileRouteTypes {
     | '/historia/'
     | '/mapas/'
     | '/rankings/'
+    | '/_authenticated/admin/armas'
     | '/_authenticated/admin/fechamento'
     | '/_authenticated/admin/import'
+    | '/_authenticated/admin/jogadores'
+    | '/_authenticated/admin/mapas'
     | '/_authenticated/admin/rebuild'
     | '/_authenticated/admin/reprocessamento'
     | '/_authenticated/admin/snapshots'
@@ -496,6 +533,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedAdminIndexRouteImport
       parentRoute: typeof AuthenticatedAdminRouteRoute
     }
+    '/_authenticated/admin/armas': {
+      id: '/_authenticated/admin/armas'
+      path: '/armas'
+      fullPath: '/admin/armas'
+      preLoaderRoute: typeof AuthenticatedAdminArmasRouteImport
+      parentRoute: typeof AuthenticatedAdminRouteRoute
+    }
     '/_authenticated/admin/fechamento': {
       id: '/_authenticated/admin/fechamento'
       path: '/fechamento'
@@ -508,6 +552,20 @@ declare module '@tanstack/react-router' {
       path: '/import'
       fullPath: '/admin/import'
       preLoaderRoute: typeof AuthenticatedAdminImportRouteImport
+      parentRoute: typeof AuthenticatedAdminRouteRoute
+    }
+    '/_authenticated/admin/jogadores': {
+      id: '/_authenticated/admin/jogadores'
+      path: '/jogadores'
+      fullPath: '/admin/jogadores'
+      preLoaderRoute: typeof AuthenticatedAdminJogadoresRouteImport
+      parentRoute: typeof AuthenticatedAdminRouteRoute
+    }
+    '/_authenticated/admin/mapas': {
+      id: '/_authenticated/admin/mapas'
+      path: '/mapas'
+      fullPath: '/admin/mapas'
+      preLoaderRoute: typeof AuthenticatedAdminMapasRouteImport
       parentRoute: typeof AuthenticatedAdminRouteRoute
     }
     '/_authenticated/admin/rebuild': {
@@ -535,8 +593,11 @@ declare module '@tanstack/react-router' {
 }
 
 interface AuthenticatedAdminRouteRouteChildren {
+  AuthenticatedAdminArmasRoute: typeof AuthenticatedAdminArmasRoute
   AuthenticatedAdminFechamentoRoute: typeof AuthenticatedAdminFechamentoRoute
   AuthenticatedAdminImportRoute: typeof AuthenticatedAdminImportRoute
+  AuthenticatedAdminJogadoresRoute: typeof AuthenticatedAdminJogadoresRoute
+  AuthenticatedAdminMapasRoute: typeof AuthenticatedAdminMapasRoute
   AuthenticatedAdminRebuildRoute: typeof AuthenticatedAdminRebuildRoute
   AuthenticatedAdminReprocessamentoRoute: typeof AuthenticatedAdminReprocessamentoRoute
   AuthenticatedAdminSnapshotsRoute: typeof AuthenticatedAdminSnapshotsRoute
@@ -545,8 +606,11 @@ interface AuthenticatedAdminRouteRouteChildren {
 
 const AuthenticatedAdminRouteRouteChildren: AuthenticatedAdminRouteRouteChildren =
   {
+    AuthenticatedAdminArmasRoute: AuthenticatedAdminArmasRoute,
     AuthenticatedAdminFechamentoRoute: AuthenticatedAdminFechamentoRoute,
     AuthenticatedAdminImportRoute: AuthenticatedAdminImportRoute,
+    AuthenticatedAdminJogadoresRoute: AuthenticatedAdminJogadoresRoute,
+    AuthenticatedAdminMapasRoute: AuthenticatedAdminMapasRoute,
     AuthenticatedAdminRebuildRoute: AuthenticatedAdminRebuildRoute,
     AuthenticatedAdminReprocessamentoRoute:
       AuthenticatedAdminReprocessamentoRoute,
