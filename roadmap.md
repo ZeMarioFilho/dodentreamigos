@@ -25,5 +25,5 @@
 - [ ] Fechamento das noites: tabela game_session_closures (registro único, status closed/reopened, auditoria), tela de resumo, fechar/reabrir
 - [ ] Segurança: leitura de closures apenas para admin; escrita apenas via servidor
 - [ ] Validação: testes, typecheck, build, navegador desktop/tablet/mobile
-- [ ] Cadastros DEA: Jogadores, Armas, Mapas (+avatares, imagens de mapas), admin-only writes
-- [ ] players/maps: leitura pública (anon + authenticated), sem escrita direta
+- [x] Cadastros DEA: Jogadores, Armas, Mapas (+avatares, imagens de mapas), admin-only writes
+- [x] players/maps: leitura pública (anon + authenticated), sem escrita direta
