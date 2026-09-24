@@ -256,6 +256,7 @@ function DayReport({ data }: { data: DayData }) {
               </thead>
               <tbody>
                 {data.players.map((p, i) => {
+                  const heat = (key: HeatKey, bad = false) => heatStyle(data.players, key, p, bad);
                   const first = (p.ranking_position ?? i + 1) === 1;
                   return (
                     <tr
@@ -274,21 +275,17 @@ function DayReport({ data }: { data: DayData }) {
                         </span>
                       </td>
                       <td className="py-2 px-2 text-center font-mono text-sand">{p.ranking_points ?? "--"}</td>
-                      <td className="py-2 px-2 text-center font-mono">{p.victory}</td>
-                      <td
-                        className={`py-2 px-2 text-center font-mono ${
-                          p.victory_bonus > 0 ? "text-sand font-medium" : "text-muted-foreground"
-                        }`}
-                      >
+                      <td className="py-2 px-2 text-center font-mono" style={heat("victory")}>{p.victory}</td>
+                      <td className="py-2 px-2 text-center font-mono" style={heat("victory_bonus")}>
                         {p.victory_bonus}
                       </td>
-                      <td className="py-2 px-2 text-center font-mono">{p.captures}</td>
-                      <td className="py-2 px-2 text-center font-mono">{p.capblocks}</td>
-                      <td className="py-2 px-2 text-center font-mono">{p.kills}</td>
-                      <td className="py-2 px-2 text-center font-mono text-muted-foreground">{p.deaths}</td>
-                      <td className="py-2 px-2 text-center font-mono text-burnt-red">{p.team_kills}</td>
-                      <td className="py-2 px-2 text-center font-mono">{p.kd.toFixed(2)}</td>
-                      <td className="py-2 px-2 text-center font-mono text-muted-foreground">{p.maps_played}</td>
+                      <td className="py-2 px-2 text-center font-mono" style={heat("captures")}>{p.captures}</td>
+                      <td className="py-2 px-2 text-center font-mono" style={heat("capblocks")}>{p.capblocks}</td>
+                      <td className="py-2 px-2 text-center font-mono" style={heat("kills")}>{p.kills}</td>
+                      <td className="py-2 px-2 text-center font-mono" style={heat("deaths", true)}>{p.deaths}</td>
+                      <td className="py-2 px-2 text-center font-mono" style={heat("team_kills", true)}>{p.team_kills}</td>
+                      <td className="py-2 px-2 text-center font-mono" style={heat("kd")}>{p.kd.toFixed(2)}</td>
+                      <td className="py-2 px-2 text-center font-mono" style={heat("maps_played")}>{p.maps_played}</td>
                       <td className="py-2 pl-2 text-center font-mono">
                         {(((p.victory + p.victory_bonus) * 1000) + p.captures + p.capblocks).toLocaleString("pt-BR")}
                       </td>
@@ -611,4 +608,22 @@ function MapsCarousel({ maps }: { maps: DayData["maps"] }) {
       </div>
     </section>
   );
+}
+
+type HeatKey = "victory" | "victory_bonus" | "captures" | "capblocks" | "kills" | "deaths" | "team_kills" | "kd" | "maps_played";
+
+/** Mapa de calor por coluna: intensidade relativa ao mínimo/máximo da própria coluna. */
+function heatStyle<T extends Record<HeatKey, number>>(rows: T[], key: HeatKey, row: T, bad: boolean): React.CSSProperties {
+  const values = rows.map((r) => Number(r[key]) || 0);
+  const min = Math.min(...values);
+  const max = Math.max(...values);
+  const v = Number(row[key]) || 0;
+  const t = max > min ? (v - min) / (max - min) : v > 0 ? 0.5 : 0;
+  if (t === 0) return { color: "var(--muted-foreground)" };
+  const base = bad ? "var(--color-burnt-red)" : "var(--color-military-green)";
+  return {
+    backgroundColor: `color-mix(in oklab, ${base} ${Math.round(15 + t * 70)}%, transparent)`,
+    color: "var(--color-off-white)",
+    fontWeight: t > 0.75 ? 600 : undefined,
+  };
 }
