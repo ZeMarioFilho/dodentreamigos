@@ -2,7 +2,7 @@ import { useMemo, useState } from "react";
 import { createFileRoute } from "@tanstack/react-router";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
-import { listWeapons, saveWeapon } from "@/lib/admin/cadastros.functions";
+import { listWeapons, saveWeapon, listWeaponUsage } from "@/lib/admin/cadastros.functions";
 import { WEAPON_CATEGORIES } from "@/lib/admin/cadastros";
 import { AdminPageHeader } from "@/components/admin/AdminPageHeader";
 import { AdminTable, Th, Td, Tr } from "@/components/admin/AdminTable";
@@ -72,6 +72,10 @@ function ArmasPage() {
           ))}
         </AdminTable>
       )}
+      <WeaponUsagePanel
+        registered={(q.data || []) as any[]}
+        onRegister={(dod) => setEditing({ dod_name: dod, dea_name: "", image_url: "", category: "Outros", is_active: true, sort_order: 0 })}
+      />
       {editing && <WeaponEditor weapon={editing} onClose={() => setEditing(null)} />}
     </div>
   );
@@ -142,5 +146,41 @@ function WeaponEditor({ weapon, onClose }: { weapon: any; onClose: () => void })
         <Button onClick={submit} disabled={busy}>{busy ? "Salvando..." : "Salvar"}</Button>
       </div>
     </AdminModal>
+  );
+}
+
+function WeaponUsagePanel({ registered, onRegister }: { registered: any[]; onRegister: (dod: string) => void }) {
+  const fetchUsage = useServerFn(listWeaponUsage);
+  const [open, setOpen] = useState(false);
+  const q = useQuery({ queryKey: ["admin-weapon-usage"], queryFn: () => fetchUsage({}), enabled: open, retry: false });
+  const byDod = new Map(registered.map((w) => [w.dod_name.trim().toLowerCase(), w]));
+  return (
+    <section className="rounded border border-slate-800 p-4 space-y-3">
+      <div className="flex items-center justify-between gap-3">
+        <div>
+          <h2 className="text-sm font-semibold text-slate-100">Armas encontradas nos logs</h2>
+          <p className="text-xs text-slate-400">Consulta somente leitura dos nomes técnicos exatamente como aparecem nos eventos. Nada é cadastrado automaticamente.</p>
+        </div>
+        {!open && <Button size="sm" variant="outline" onClick={() => setOpen(true)}>Consultar logs</Button>}
+      </div>
+      {open && q.isPending && <p className="text-sm text-slate-400">Lendo eventos...</p>}
+      {q.isError && <p className="text-sm text-red-300">{(q.error as Error).message}</p>}
+      {q.data && q.data.length === 0 && <p className="text-sm text-slate-400">Nenhuma arma encontrada nos eventos.</p>}
+      {q.data && q.data.length > 0 && (
+        <AdminTable head={<tr><Th>Nome no log</Th><Th>Ocorrências</Th><Th>Cadastro</Th><Th>Ações</Th></tr>}>
+          {q.data.map((r) => {
+            const w = byDod.get(r.nome_no_log.trim().toLowerCase());
+            return (
+              <Tr key={r.nome_no_log}>
+                <Td className="font-mono">{r.nome_no_log}</Td>
+                <Td className="font-mono">{r.ocorrencias.toLocaleString("pt-BR")}</Td>
+                <Td>{w ? (w.is_active ? <StatusBadge tone="success">{w.dea_name}</StatusBadge> : <StatusBadge>Inativa</StatusBadge>) : <span className="text-slate-500">Sem cadastro</span>}</Td>
+                <Td>{!w && <Button size="sm" variant="outline" onClick={() => onRegister(r.nome_no_log)}>Cadastrar</Button>}</Td>
+              </Tr>
+            );
+          })}
+        </AdminTable>
+      )}
+    </section>
   );
 }
