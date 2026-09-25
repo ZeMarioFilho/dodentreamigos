@@ -62,17 +62,18 @@ function Jogadores() {
               <h1 className="text-5xl md:text-6xl">Jogadores</h1>
             </div>
             <div className="text-muted-foreground text-sm font-mono uppercase">
-              Total: {members.length} / --
+              Total: {isLoading ? "…" : members.length}
             </div>
           </div>
 
+          {error && (
+            <p className="mb-6 text-sm text-burnt-red">Não foi possível carregar os jogadores.</p>
+          )}
+          {isLoading && <p className="mb-6 text-sm font-mono text-muted-foreground">Carregando jogadores…</p>}
+
           <div className="grid sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
-            {members.map((member, index) => (
-              <PlayerCard 
-                key={`${member.name}-${index}`}
-                name={member.name}
-                rank={member.rank}
-              />
+            {members.map((member) => (
+              <PlayerCard key={member.id} player={member} />
             ))}
             
             {/* Empty placeholder for future additions */}
