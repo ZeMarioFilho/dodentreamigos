@@ -56,6 +56,28 @@ function Mapas() {
               </div>
               <h1 className="text-5xl md:text-6xl">Mapas</h1>
             </div>
+          </div>
+
+          <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-6 mb-16">
+            {isLoading && <p className="col-span-full text-sm text-muted-foreground font-mono">Carregando mapas...</p>}
+            {error && <p className="col-span-full text-sm text-burnt-red font-mono">Não foi possível carregar os mapas.</p>}
+            {!isLoading && !error && maps.length === 0 && <p className="col-span-full text-sm text-muted-foreground font-mono">Nenhum mapa cadastrado.</p>}
+            {maps.map((m) => (
+              <MapCard key={m.id} m={m} />
+            ))}
+          </div>
+
+          <div className="bg-card border border-border p-8 rounded-sm relative">
+            <div className="flex items-start gap-4">
+              <div className="p-3 bg-burnt-red/10 border border-burnt-red/30 rounded-sm">
+                <Info className="w-6 h-6 text-burnt-red" />
+              </div>
+              <div>
+                <h3 className="text-2xl mb-4">Nossa história também está nos logs</h3>
+                <p className="text-muted-foreground text-sm leading-relaxed max-w-3xl">
+                  Rounds e vitórias por equipe vêm das estatísticas consolidadas de cada noite. Mapas ainda não jogados aparecem com "--".
+                </p>
+              </div>
             </div>
             <div className="absolute -bottom-2 -right-2 p-4">
               <Trophy className="w-20 h-20 text-off-white/[0.02]" />
