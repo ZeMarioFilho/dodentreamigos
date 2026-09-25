@@ -49,6 +49,7 @@ function ArmasPage() {
               <Th>Nome DOD</Th>
               <Th>Nome DEA</Th>
               <Th>Categoria</Th>
+              <Th>Exército</Th>
               <Th>Ordem</Th>
               <Th>Status</Th>
               <Th>Ações</Th>
@@ -61,6 +62,7 @@ function ArmasPage() {
               <Td className="font-mono">{w.dod_name}</Td>
               <Td>{w.dea_name}</Td>
               <Td>{w.category}</Td>
+              <Td>{w.army ?? "—"}</Td>
               <Td>{w.sort_order}</Td>
               <Td>{w.is_active ? <StatusBadge tone="success">Ativa</StatusBadge> : <StatusBadge>Inativa</StatusBadge>}</Td>
               <Td>
