@@ -1,5 +1,7 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { Map, TrendingUp, Trophy, Info } from "lucide-react";
+import { useQuery } from "@tanstack/react-query";
+import { Map, Trophy, Info } from "lucide-react";
+import { fetchPublicMaps, type PublicMap } from "@/lib/dea/maps.queries";
 
 export const Route = createFileRoute("/estatisticas/mapas")({
   component: Mapas,
@@ -15,26 +17,25 @@ export const Route = createFileRoute("/estatisticas/mapas")({
   }),
 });
 
-function MapCard({ name, type = "Oficial" }: { name: string, type?: string }) {
+function MapCard({ m }: { m: PublicMap }) {
+  const played = m.sessions > 0;
   return (
     <div className="bg-card border border-border rounded-sm overflow-hidden hover:border-sand transition-all group">
       <div className="h-32 bg-military-green/10 flex items-center justify-center relative overflow-hidden military-grid">
-        <Map className="w-12 h-12 text-military-green opacity-20 group-hover:scale-110 transition-transform duration-500" />
-        <div className="absolute top-2 right-2 px-2 py-0.5 bg-coal/80 border border-border rounded-sm text-[8px] font-mono text-muted-foreground uppercase">
-          {type}
-        </div>
+        {m.identity.imageUrl ? (
+          <img src={m.identity.imageUrl} alt={m.identity.name} loading="lazy" className="w-full h-full object-cover opacity-85 group-hover:opacity-100 transition-opacity" />
+        ) : (
+          <Map className="w-12 h-12 text-military-green opacity-20 group-hover:scale-110 transition-transform duration-500" />
+        )}
       </div>
       <div className="p-4">
-        <h3 className="text-lg text-off-white mb-4 font-mono group-hover:text-sand transition-colors">{name}</h3>
+        <h3 className="text-lg text-off-white truncate group-hover:text-sand transition-colors">{m.identity.name}</h3>
+        <p className="font-mono text-[10px] text-muted-foreground truncate mb-4">{m.identity.secondary ?? "\u00a0"}</p>
         <div className="grid grid-cols-2 gap-2 text-[10px] font-mono uppercase text-muted-foreground">
-          <div className="flex justify-between border-b border-border/50 pb-1">
-            <span>Rounds:</span>
-            <span className="text-sand">--</span>
-          </div>
-          <div className="flex justify-between border-b border-border/50 pb-1">
-            <span>Vitórias:</span>
-            <span className="text-sand">--</span>
-          </div>
+          <div className="flex justify-between border-b border-border/50 pb-1"><span>Rounds:</span><span className="text-sand">{played ? m.rounds : "--"}</span></div>
+          <div className="flex justify-between border-b border-border/50 pb-1"><span>Noites:</span><span className="text-sand">{played ? m.sessions : "--"}</span></div>
+          <div className="flex justify-between border-b border-border/50 pb-1"><span>Allies:</span><span className="text-military-green">{played ? m.allies_wins : "--"}</span></div>
+          <div className="flex justify-between border-b border-border/50 pb-1"><span>Axis:</span><span className="text-burnt-red">{played ? m.axis_wins : "--"}</span></div>
         </div>
       </div>
     </div>
@@ -42,14 +43,8 @@ function MapCard({ name, type = "Oficial" }: { name: string, type?: string }) {
 }
 
 function Mapas() {
-  const maps = [
-    { name: "dod_donner" },
-    { name: "dod_avalanche" },
-    { name: "dod_flash" },
-    { name: "dod_anzio" },
-    { name: "dod_charlie" },
-    { name: "dod_jagd" },
-  ];
+  const { data, isLoading, error } = useQuery({ queryKey: ["public-maps"], queryFn: fetchPublicMaps });
+  const maps = data ?? [];
 
   return (
     <div className="min-w-0">
@@ -61,15 +56,14 @@ function Mapas() {
               </div>
               <h1 className="text-5xl md:text-6xl">Mapas</h1>
             </div>
-            <div className="bg-sand/10 border border-sand/20 px-4 py-2 rounded-sm flex items-center gap-2">
-              <TrendingUp className="w-4 h-4 text-sand" />
-              <span className="text-xs font-mono text-sand uppercase">Sprint 1 // Visual Draft</span>
-            </div>
           </div>
 
           <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-6 mb-16">
+            {isLoading && <p className="col-span-full text-sm text-muted-foreground font-mono">Carregando mapas...</p>}
+            {error && <p className="col-span-full text-sm text-burnt-red font-mono">Não foi possível carregar os mapas.</p>}
+            {!isLoading && !error && maps.length === 0 && <p className="col-span-full text-sm text-muted-foreground font-mono">Nenhum mapa cadastrado.</p>}
             {maps.map((m) => (
-              <MapCard key={m.name} name={m.name} />
+              <MapCard key={m.id} m={m} />
             ))}
           </div>
 
@@ -80,11 +74,8 @@ function Mapas() {
               </div>
               <div>
                 <h3 className="text-2xl mb-4">Nossa história também está nos logs</h3>
-                <p className="text-muted-foreground text-sm leading-relaxed mb-4 max-w-3xl">
-                  Durante muito tempo jogamos apenas por diversão, sem registrar nossa história. Agora estamos transformando esses registros em um arquivo oficial.
-                </p>
                 <p className="text-muted-foreground text-sm leading-relaxed max-w-3xl">
-                  As estatísticas reais de mapas e vitórias estão sendo reconstruídas e serão incorporadas futuramente.
+                  Rounds e vitórias por equipe vêm das estatísticas consolidadas de cada noite. Mapas ainda não jogados aparecem com "--".
                 </p>
               </div>
             </div>

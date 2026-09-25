@@ -5,6 +5,8 @@
 
 export const AVATAR_CATEGORIES = ["Militar", "Gamer", "Personagem", "Diversos"] as const;
 export const WEAPON_CATEGORIES = ["Arma de fogo", "Faca", "Pá", "Soco", "Granada", "Outros"] as const;
+export const WEAPON_ARMIES = ["Allies", "Axis", "Ambos"] as const;
+export type WeaponArmy = (typeof WEAPON_ARMIES)[number];
 export const MAP_IMAGE_TYPES = ["dod", "ww2", "current"] as const;
 
 export type WeaponLite = { dod_name: string; dea_name: string; is_active: boolean };
@@ -98,6 +100,6 @@ export function resolveMapIdentity(m: MapIdentitySource | null | undefined): Map
     name: dea || technical,
     secondary: dea && dea !== technical ? technical : null,
     code: m?.code ?? "",
-    imageUrl: primary?.image_url ?? m?.dod_image_url ?? m?.current_image_url ?? m?.historical_image_url ?? null,
+    imageUrl: primary?.image_url ?? null,
   };
 }

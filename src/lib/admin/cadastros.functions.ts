@@ -2,7 +2,7 @@ import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 import { assertAdmin } from "@/lib/admin/auth.functions";
-import { AVATAR_CATEGORIES, WEAPON_CATEGORIES, MAP_IMAGE_TYPES, emptyToNull } from "./cadastros";
+import { AVATAR_CATEGORIES, WEAPON_CATEGORIES, WEAPON_ARMIES, MAP_IMAGE_TYPES, emptyToNull } from "./cadastros";
 
 /**
  * Cadastros DEA — somente campos editoriais. Toda operação verifica administrador
@@ -136,6 +136,7 @@ export const saveWeapon = createServerFn({ method: "POST" })
         dea_name: z.string().trim().min(1).max(80),
         image_url: url.nullable(),
         category: z.enum(WEAPON_CATEGORIES),
+        army: z.enum(WEAPON_ARMIES).nullable(),
         is_active: z.boolean(),
         sort_order: z.number().int(),
       })

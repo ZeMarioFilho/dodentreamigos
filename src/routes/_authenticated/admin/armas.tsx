@@ -3,7 +3,7 @@ import { createFileRoute } from "@tanstack/react-router";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
 import { listWeapons, saveWeapon, listWeaponUsage } from "@/lib/admin/cadastros.functions";
-import { WEAPON_CATEGORIES } from "@/lib/admin/cadastros";
+import { WEAPON_CATEGORIES, WEAPON_ARMIES } from "@/lib/admin/cadastros";
 import { AdminPageHeader } from "@/components/admin/AdminPageHeader";
 import { AdminTable, Th, Td, Tr } from "@/components/admin/AdminTable";
 import { StatusBadge } from "@/components/admin/StatusBadge";
@@ -32,7 +32,7 @@ function ArmasPage() {
         description="Relaciona o nome técnico da arma vindo dos logs do DOD (ex.: punch) a um nome amigável do DEA (ex.: Soquinho). Os eventos e dados históricos continuam com o nome original."
         complement="Sem cadastro, o site continua mostrando o nome original da arma."
         actions={
-          <Button size="sm" onClick={() => setEditing({ dod_name: "", dea_name: "", image_url: "", category: "Outros", is_active: true, sort_order: 0 })}>
+          <Button size="sm" onClick={() => setEditing({ dod_name: "", dea_name: "", image_url: "", category: "Outros", army: "Ambos", is_active: true, sort_order: 0 })}>
             Nova arma
           </Button>
         }
@@ -49,6 +49,7 @@ function ArmasPage() {
               <Th>Nome DOD</Th>
               <Th>Nome DEA</Th>
               <Th>Categoria</Th>
+              <Th>Exército</Th>
               <Th>Ordem</Th>
               <Th>Status</Th>
               <Th>Ações</Th>
@@ -61,6 +62,7 @@ function ArmasPage() {
               <Td className="font-mono">{w.dod_name}</Td>
               <Td>{w.dea_name}</Td>
               <Td>{w.category}</Td>
+              <Td>{w.army ?? "—"}</Td>
               <Td>{w.sort_order}</Td>
               <Td>{w.is_active ? <StatusBadge tone="success">Ativa</StatusBadge> : <StatusBadge>Inativa</StatusBadge>}</Td>
               <Td>
@@ -74,7 +76,7 @@ function ArmasPage() {
       )}
       <WeaponUsagePanel
         registered={(q.data || []) as any[]}
-        onRegister={(dod) => setEditing({ dod_name: dod, dea_name: "", image_url: "", category: "Outros", is_active: true, sort_order: 0 })}
+        onRegister={(dod) => setEditing({ dod_name: dod, dea_name: "", image_url: "", category: "Outros", army: "Ambos", is_active: true, sort_order: 0 })}
       />
       {editing && <WeaponEditor weapon={editing} onClose={() => setEditing(null)} />}
     </div>
@@ -99,6 +101,7 @@ function WeaponEditor({ weapon, onClose }: { weapon: any; onClose: () => void })
           dea_name: f.dea_name,
           image_url: f.image_url.trim() || null,
           category: f.category,
+          army: f.army || null,
           is_active: f.is_active,
           sort_order: Number(f.sort_order) || 0,
         },
@@ -129,6 +132,14 @@ function WeaponEditor({ weapon, onClose }: { weapon: any; onClose: () => void })
             <select className={inputCls} value={f.category} onChange={(e) => setF({ ...f, category: e.target.value })}>
               {WEAPON_CATEGORIES.map((c) => (
                 <option key={c}>{c}</option>
+              ))}
+            </select>
+          </Field>
+          <Field label="Exército">
+            <select className={inputCls} value={f.army ?? ""} onChange={(e) => setF({ ...f, army: e.target.value || null })}>
+              <option value="">—</option>
+              {WEAPON_ARMIES.map((a) => (
+                <option key={a}>{a}</option>
               ))}
             </select>
           </Field>
