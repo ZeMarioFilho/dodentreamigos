@@ -140,6 +140,7 @@ function PlayerEditor({ player, onClose }: { player: any; onClose: () => void })
   const avatars = useAvatars();
   const [deaName, setDeaName] = useState(player.dea_name ?? "");
   const [bio, setBio] = useState(player.bio ?? "");
+  const [startYear, setStartYear] = useState<string>(player.dea_start_year ? String(player.dea_start_year) : "");
   const [active, setActive] = useState(player.is_active !== false);
   const [avatarId, setAvatarId] = useState<string | null>(player.avatar_id ?? null);
   const [picking, setPicking] = useState(false);
@@ -150,8 +151,14 @@ function PlayerEditor({ player, onClose }: { player: any; onClose: () => void })
   async function submit() {
     setBusy(true);
     setErr(null);
+    const year = startYear.trim() ? Number(startYear) : null;
+    if (year !== null && (!Number.isInteger(year) || year < 1999 || year > 2100)) {
+      setErr("Ano de início inválido (use um ano entre 1999 e 2100).");
+      setBusy(false);
+      return;
+    }
     try {
-      await save({ data: { id: player.id, dea_name: deaName, bio, is_active: active, avatar_id: avatarId } });
+      await save({ data: { id: player.id, dea_name: deaName, bio, dea_start_year: year, is_active: active, avatar_id: avatarId } });
       await qc.invalidateQueries({ queryKey: ["admin-players"] });
       onClose();
     } catch (e: any) {
@@ -185,6 +192,9 @@ function PlayerEditor({ player, onClose }: { player: any; onClose: () => void })
           </div>
           <Field label="Nome DEA" hint="Se vazio, o site usa o nome dos logs.">
             <input className={inputCls} value={deaName} maxLength={80} onChange={(e) => setDeaName(e.target.value)} />
+          </Field>
+          <Field label="Ano de início no DEA" hint="Ex.: 2006. No site aparece como “Desde 2006”.">
+            <input className={inputCls} inputMode="numeric" placeholder="2006" value={startYear} maxLength={4} onChange={(e) => setStartYear(e.target.value.replace(/\D/g, ""))} />
           </Field>
           <Field label="Bio">
             <textarea className={inputCls} rows={3} value={bio} onChange={(e) => setBio(e.target.value)} />

@@ -97,17 +97,6 @@ function SummaryCard({
   );
 }
 
-function Avatar({ url, name }: { url: string | null; name: string }) {
-  if (url) {
-    return <img src={url} alt={name} className="w-7 h-7 rounded-sm object-cover border border-border" />;
-  }
-  return (
-    <span className="w-7 h-7 rounded-sm border border-border bg-military-green/20 flex items-center justify-center">
-      <User className="w-4 h-4 text-military-green/70" />
-    </span>
-  );
-}
-
 function ResultadosPorDia() {
   const navigate = useNavigate({ from: "/estatisticas/dia" });
   const { session: sessionParam } = Route.useSearch();

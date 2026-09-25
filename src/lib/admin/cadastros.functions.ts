@@ -32,7 +32,7 @@ export const listPlayers = createServerFn({ method: "GET" })
     const players = check(
       await db
         .from("players")
-        .select("id, steam_id, nickname, display_name, dea_name, bio, is_active, avatar_url, avatar_id, player_avatars(image_url, name)")
+        .select("id, steam_id, nickname, display_name, dea_name, dea_start_year, bio, is_active, avatar_url, avatar_id, player_avatars(image_url, name)")
         .order("nickname"),
       "Falha ao listar jogadores",
     ) as any[];
@@ -56,6 +56,7 @@ export const updatePlayerProfile = createServerFn({ method: "POST" })
         id: z.string().uuid(),
         dea_name: z.string().max(80).nullable(),
         bio: optText,
+        dea_start_year: z.number().int().min(1999).max(2100).nullable(),
         is_active: z.boolean(),
         avatar_id: z.string().uuid().nullable(),
       })
@@ -69,6 +70,7 @@ export const updatePlayerProfile = createServerFn({ method: "POST" })
         .update({
           dea_name: emptyToNull(data.dea_name),
           bio: emptyToNull(data.bio),
+          dea_start_year: data.dea_start_year,
           is_active: data.is_active,
           avatar_id: data.avatar_id,
         })
@@ -147,6 +149,36 @@ export const saveWeapon = createServerFn({ method: "POST" })
       "Falha ao salvar arma",
     );
     return { ok: true };
+  });
+
+/**
+ * Diagnóstico somente leitura: nomes técnicos de arma exatamente como aparecem
+ * nos logs (round_events.metadata->>weapon), com número de ocorrências.
+ * Equivalente a GROUP BY weapon ORDER BY COUNT(*) DESC, weapon. Não cadastra nada.
+ */
+export const listWeaponUsage = createServerFn({ method: "GET" })
+  .middleware([requireSupabaseAuth])
+  .handler(async ({ context }) => {
+    const db = await admin(context);
+    const counts = new Map<string, number>();
+    const PAGE = 1000;
+    for (let from = 0; ; from += PAGE) {
+      const { data, error } = await db
+        .from("round_events")
+        .select("id, weapon:metadata->>weapon")
+        .not("metadata->>weapon", "is", null)
+        .order("id")
+        .range(from, from + PAGE - 1);
+      if (error) throw new Error(`Falha ao ler armas dos logs: ${error.message}`);
+      for (const r of (data || []) as { weapon: string | null }[]) {
+        if (!r.weapon || !r.weapon.trim()) continue;
+        counts.set(r.weapon, (counts.get(r.weapon) ?? 0) + 1);
+      }
+      if (!data || data.length < PAGE) break;
+    }
+    return Array.from(counts, ([nome_no_log, ocorrencias]) => ({ nome_no_log, ocorrencias })).sort(
+      (a, b) => b.ocorrencias - a.ocorrencias || a.nome_no_log.localeCompare(b.nome_no_log),
+    );
   });
 
 // ---------- Mapas ----------
