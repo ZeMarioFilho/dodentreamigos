@@ -1331,6 +1331,7 @@ export type Database = {
       }
       weapons: {
         Row: {
+          army: string | null
           category: string
           created_at: string
           dea_name: string
@@ -1342,6 +1343,7 @@ export type Database = {
           updated_at: string
         }
         Insert: {
+          army?: string | null
           category?: string
           created_at?: string
           dea_name: string
@@ -1353,6 +1355,7 @@ export type Database = {
           updated_at?: string
         }
         Update: {
+          army?: string | null
           category?: string
           created_at?: string
           dea_name?: string
