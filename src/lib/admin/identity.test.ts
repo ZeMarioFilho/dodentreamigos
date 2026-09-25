@@ -5,7 +5,7 @@ describe("identidade pública DEA", () => {
   it("1. jogador com dea_name mostra dea_name", () => {
     const v = resolvePlayerIdentity({ nickname: "GhostMX", dea_name: "Fantasma" });
     expect(v.name).toBe("Fantasma");
-    expect(v.secondary).toBe("GhostMX");
+    expect(v.secondary).toBe("Nick: GhostMX");
   });
   it("2. jogador sem dea_name mostra nickname", () => {
     const v = resolvePlayerIdentity({ nickname: "GhostMX", dea_name: "  " });
