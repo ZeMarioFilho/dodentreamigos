@@ -129,10 +129,10 @@ function PeriodReport({ data }: { data: PeriodData }) {
       <section className="grid grid-cols-2 md:grid-cols-3 xl:grid-cols-5 gap-4">
         <Metric label="Noites" value={data.totals.nights} icon={CalendarDays} />
         <Metric label="Mapas" value={data.totals.maps} icon={MapIcon} />
-        <Metric label="Rounds" value={data.totals.rounds} icon={Swords} />
+        <Metric label="Partidas" value={data.totals.rounds} icon={Swords} />
         <Metric label="Jogadores" value={data.totals.players} icon={Users} />
-        <Metric label="Kills" value={data.totals.kills} icon={Target} tone="red" />
-        <Metric label="Team Kills" value={data.totals.team_kills} icon={ShieldAlert} tone="red" />
+        <Metric label="Mortes Registradas" value={data.totals.kills} icon={Target} tone="red" />
+        <Metric label="Amigos Mortos" value={data.totals.team_kills} icon={ShieldAlert} tone="red" />
         <Metric label="Bandeiras" value={data.totals.captures} icon={Flag} />
         <Metric label="Bloqueios" value={data.totals.capblocks} icon={Ban} tone="green" />
         <Metric label="Conquistas" value={data.totals.conquests} icon={Crown} />
