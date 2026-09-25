@@ -10,10 +10,7 @@ export const MAP_IMAGE_TYPES = ["dod", "ww2", "current"] as const;
 export type WeaponLite = { dod_name: string; dea_name: string; is_active: boolean };
 
 /** Nome amigável da arma; sem cadastro ativo, devolve o valor técnico original. */
-export function resolveWeaponName(
-  dodName: string | null | undefined,
-  weapons: WeaponLite[],
-): string {
+export function resolveWeaponName(dodName: string | null | undefined, weapons: WeaponLite[]): string {
   if (!dodName) return "";
   const key = dodName.trim().toLowerCase();
   const w = weapons.find((x) => x.is_active && x.dod_name.trim().toLowerCase() === key);
@@ -75,7 +72,7 @@ export function resolvePlayerIdentity(p: PlayerIdentitySource | null | undefined
   const name = dea || nickname;
   return {
     name,
-    secondary: dea && dea !== nickname ? nickname : null,
+    secondary: dea && dea !== nickname ? `Nickname: ${nickname}` : null,
     avatarUrl: p?.player_avatars?.image_url?.trim() || p?.avatar_url?.trim() || null,
     since: formatSinceYear(p?.dea_start_year),
   };
