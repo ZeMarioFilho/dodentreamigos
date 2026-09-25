@@ -1,5 +1,8 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { Users, User, ArrowRight, Shield, Target } from "lucide-react";
+import { useQuery } from "@tanstack/react-query";
+import { Users, ArrowRight, Shield, Target } from "lucide-react";
+import { PlayerIdentity } from "@/components/stats/PlayerIdentity";
+import { fetchPublicPlayers, type PublicPlayer } from "@/lib/dea/players.queries";
 
 export const Route = createFileRoute("/estatisticas/jogadores")({
   component: Jogadores,
@@ -15,18 +18,11 @@ export const Route = createFileRoute("/estatisticas/jogadores")({
   }),
 });
 
-function PlayerCard({ name, rank }: { name: string, rank: string }) {
+function PlayerCard({ player }: { player: PublicPlayer }) {
   return (
-    <div className="bg-card border border-border p-6 rounded-sm hover:border-sand transition-all group relative overflow-hidden">
-      <div className="flex items-center gap-4 mb-6">
-        <div className="w-16 h-16 bg-military-green/20 border border-military-green/30 rounded-sm flex items-center justify-center relative overflow-hidden">
-          <User className="w-10 h-10 text-military-green opacity-40" />
-          {/* Avatar placeholder */}
-        </div>
-        <div>
-          <h3 className="text-xl text-off-white group-hover:text-sand transition-colors">{name}</h3>
-          <span className="text-[10px] font-mono text-muted-foreground uppercase tracking-widest">{rank}</span>
-        </div>
+    <div data-player-id={player.id} className="bg-card border border-border p-6 rounded-sm hover:border-sand transition-all group relative overflow-hidden">
+      <div className="mb-6">
+        <PlayerIdentity identity={player.identity} size="lg" showSince />
       </div>
 
       <div className="grid grid-cols-2 gap-4 mb-6">
@@ -51,14 +47,9 @@ function PlayerCard({ name, rank }: { name: string, rank: string }) {
 }
 
 function Jogadores() {
-  const members = [
-    { name: "DELTA", rank: "2006" },
-    { name: "--", rank: "--" },
-    { name: "--", rank: "--" },
-    { name: "--", rank: "--" },
-    { name: "--", rank: "--" },
-    { name: "--", rank: "--" },
-  ];
+  const { data, isLoading, error } = useQuery({ queryKey: ["public-players"], queryFn: fetchPublicPlayers });
+  const members = data ?? [];
+
 
   return (
     <div className="min-w-0">
