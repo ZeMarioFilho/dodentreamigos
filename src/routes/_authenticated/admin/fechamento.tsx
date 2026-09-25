@@ -126,11 +126,7 @@ function AdminClosurePage() {
         complement="Se for necessário alterar uma noite já fechada, ela deve ser reaberta antes de ser reconstruída e consolidada novamente."
       />
 
-      {error && (
-        <div className="rounded border border-red-800 bg-red-950/50 p-3 text-sm text-red-300">
-          {error}
-        </div>
-      )}
+      {error && <div className="rounded border border-red-800 bg-red-950/50 p-3 text-sm text-red-300">{error}</div>}
 
       {sessions.isPending && <p className="text-sm text-slate-400">Carregando noites...</p>}
       {sessions.isError && (
@@ -177,14 +173,10 @@ function AdminClosurePage() {
               <Td>{row.players}</Td>
               <Td>{row.events}</Td>
               <Td>
-                <StatusBadge tone={row.snapshots ? "success" : "warning"}>
-                  {row.snapshots ? "Sim" : "Não"}
-                </StatusBadge>
+                <StatusBadge tone={row.snapshots ? "success" : "warning"}>{row.snapshots ? "Sim" : "Não"}</StatusBadge>
               </Td>
               <Td>
-                <StatusBadge tone={STATUS_LABEL[row.status].tone}>
-                  {STATUS_LABEL[row.status].label}
-                </StatusBadge>
+                <StatusBadge tone={STATUS_LABEL[row.status].tone}>{STATUS_LABEL[row.status].label}</StatusBadge>
               </Td>
               <Td className="whitespace-nowrap text-slate-400">
                 {row.status === "closed" ? formatDateTimeBR(row.closed_at) : "—"}
@@ -194,31 +186,25 @@ function AdminClosurePage() {
         </AdminTable>
       )}
 
-      {selectedId && summary.isPending && (
-        <p className="text-sm text-slate-400">Carregando resumo da noite...</p>
-      )}
+      {selectedId && summary.isPending && <p className="text-sm text-slate-400">Carregando resumo da noite...</p>}
 
       {s && (
         <AdminCard
           title={`Fechamento — ${formatDateBR(s.game_date)}`}
-          actions={
-            <StatusBadge tone={STATUS_LABEL[s.status].tone}>
-              {STATUS_LABEL[s.status].label}
-            </StatusBadge>
-          }
+          actions={<StatusBadge tone={STATUS_LABEL[s.status].tone}>{STATUS_LABEL[s.status].label}</StatusBadge>}
         >
           <div className="grid gap-4 sm:grid-cols-2">
             <dl className="space-y-1 text-sm">
               <Line label="Mapas" value={s.counts.maps} />
-              <Line label="Rounds" value={s.counts.rounds} />
+              <Line label="Partidas" value={s.counts.rounds} />
               <Line label="Jogadores" value={s.counts.players} />
               <Line label="Eventos" value={s.counts.events} />
               <Line label="Conquistas" value={s.counts.conquests} />
               <Line label="Bandeiras" value={s.counts.captures} />
               <Line label="Bloqueios" value={s.counts.capblocks} />
-              <Line label="Kills" value={s.counts.kills} />
+              <Line label="Mortes Registradas" value={s.counts.kills} />
               <Line label="Mortes" value={s.counts.deaths} />
-              <Line label="Team kills" value={s.counts.team_kills} />
+              <Line label="Amigos Mortos" value={s.counts.team_kills} />
             </dl>
             <dl className="space-y-1 text-sm">
               <Line label="Vitórias Americano" value={teamRow("allies")?.rounds_won ?? "—"} />
@@ -227,11 +213,7 @@ function AdminClosurePage() {
               <Line
                 label="Eventos desconhecidos"
                 value={
-                  s.counts.unknownEvents > 0 ? (
-                    <span className="text-amber-300">{s.counts.unknownEvents} ⚠</span>
-                  ) : (
-                    0
-                  )
+                  s.counts.unknownEvents > 0 ? <span className="text-amber-300">{s.counts.unknownEvents} ⚠</span> : 0
                 }
               />
               <Line label="Snapshots de round" value={s.snapshots.round} />
@@ -243,9 +225,7 @@ function AdminClosurePage() {
             </dl>
           </div>
 
-          <div className="mt-3 text-xs text-slate-400">
-            Mapas: {s.maps.length > 0 ? s.maps.join(" · ") : "—"}
-          </div>
+          <div className="mt-3 text-xs text-slate-400">Mapas: {s.maps.length > 0 ? s.maps.join(" · ") : "—"}</div>
 
           <div className="mt-5 border-t border-slate-800 pt-4">
             <h3 className="mb-2 text-sm font-semibold text-slate-200">📰 Resenha da Noite</h3>
@@ -254,8 +234,8 @@ function AdminClosurePage() {
             ) : recap.data?.recap ? (
               <div className="space-y-2">
                 <p className="text-[11px] text-slate-500">
-                  Gerada em {formatDateTimeBR(recap.data.recap.generated_at)} · versão{" "}
-                  {recap.data.recap.recap_version} · estatísticas {recap.data.recap.stats_version}
+                  Gerada em {formatDateTimeBR(recap.data.recap.generated_at)} · versão {recap.data.recap.recap_version}{" "}
+                  · estatísticas {recap.data.recap.stats_version}
                   {!recap.data.valid && " — desatualizada, gere novamente"}
                 </p>
                 <div className="max-h-72 overflow-y-auto whitespace-pre-wrap rounded border border-slate-800 bg-slate-950/60 p-3 text-xs leading-relaxed text-slate-200">
@@ -268,9 +248,8 @@ function AdminClosurePage() {
             ) : (
               <div className="space-y-2">
                 <p className="text-xs text-slate-400">
-                  Uma narrativa será criada com base nos dados consolidados desta noite, incluindo
-                  destaques, dominações, humilhações, desempenho dos jogadores e acontecimentos
-                  relevantes.
+                  Uma narrativa será criada com base nos dados consolidados desta noite, incluindo destaques,
+                  dominações, humilhações, desempenho dos jogadores e acontecimentos relevantes.
                 </p>
                 <Button onClick={handleGenerateRecap} disabled={generating}>
                   {generating ? "Gerando..." : "Gerar Resenha"}
@@ -290,10 +269,7 @@ function AdminClosurePage() {
                   <Line label="Administrador" value={s.closure?.closed_by ?? "—"} />
                   <Line label="Versão das estatísticas" value={s.closure?.stats_version ?? "—"} />
                   {s.closure?.reopened_at && (
-                    <Line
-                      label="Última reabertura"
-                      value={formatDateTimeBR(s.closure.reopened_at)}
-                    />
+                    <Line label="Última reabertura" value={formatDateTimeBR(s.closure.reopened_at)} />
                   )}
                 </dl>
                 {!reopenOpen ? (
@@ -303,8 +279,8 @@ function AdminClosurePage() {
                 ) : (
                   <div className="space-y-3 rounded border border-orange-800 bg-orange-950/30 p-3">
                     <p className="text-xs text-orange-200">
-                      Esta noite já foi fechada e seus resultados são considerados oficiais.
-                      Reabrir permitirá reconstruir e recalcular seus dados.
+                      Esta noite já foi fechada e seus resultados são considerados oficiais. Reabrir permitirá
+                      reconstruir e recalcular seus dados.
                     </p>
                     <div className="flex gap-2">
                       <Button onClick={handleReopen} disabled={running}>
@@ -320,28 +296,19 @@ function AdminClosurePage() {
             ) : (
               <div className="space-y-3">
                 <label className="flex items-center gap-2 text-xs text-slate-300">
-                  <input
-                    type="checkbox"
-                    checked={checked}
-                    onChange={(e) => setChecked(e.target.checked)}
-                  />
+                  <input type="checkbox" checked={checked} onChange={(e) => setChecked(e.target.checked)} />
                   Confirmo que revisei os dados desta noite.
                 </label>
-                <Button
-                  onClick={handleClose}
-                  disabled={!checked || running || !recap.data?.valid}
-                >
+                <Button onClick={handleClose} disabled={!checked || running || !recap.data?.valid}>
                   {running ? "Fechando..." : "Aprovar e Fechar Noite"}
                 </Button>
                 {!recap.data?.valid && (
-                  <p className="text-[11px] text-amber-300">
-                    Gere a Resenha da Noite para liberar o fechamento.
-                  </p>
+                  <p className="text-[11px] text-amber-300">Gere a Resenha da Noite para liberar o fechamento.</p>
                 )}
                 {s.closure?.reopened_at && (
                   <p className="text-[11px] text-slate-500">
-                    Reaberta em {formatDateTimeBR(s.closure.reopened_at)} — o histórico operacional
-                    desta noite é preservado.
+                    Reaberta em {formatDateTimeBR(s.closure.reopened_at)} — o histórico operacional desta noite é
+                    preservado.
                   </p>
                 )}
               </div>
