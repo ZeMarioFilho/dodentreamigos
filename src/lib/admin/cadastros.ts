@@ -44,3 +44,63 @@ export function emptyToNull(v: string | null | undefined): string | null {
   const t = (v ?? "").trim();
   return t.length ? t : null;
 }
+
+// ---------- Identidade pública (camada de apresentação) ----------
+
+export type PlayerIdentitySource = {
+  nickname?: string | null;
+  display_name?: string | null;
+  dea_name?: string | null;
+  dea_start_year?: number | null;
+  avatar_url?: string | null;
+  player_avatars?: { image_url?: string | null } | null;
+};
+
+export type PlayerIdentityView = {
+  name: string;
+  /** Nickname técnico, só quando difere do nome principal. */
+  secondary: string | null;
+  avatarUrl: string | null;
+  since: string | null;
+};
+
+/** "Desde 2006" quando o ano existe; caso contrário null. */
+export function formatSinceYear(year: number | null | undefined): string | null {
+  return typeof year === "number" && Number.isFinite(year) ? `Desde ${year}` : null;
+}
+
+export function resolvePlayerIdentity(p: PlayerIdentitySource | null | undefined): PlayerIdentityView {
+  const nickname = p?.nickname?.trim() || p?.display_name?.trim() || "Desconhecido";
+  const dea = p?.dea_name?.trim() || "";
+  const name = dea || nickname;
+  return {
+    name,
+    secondary: dea && dea !== nickname ? nickname : null,
+    avatarUrl: p?.player_avatars?.image_url?.trim() || p?.avatar_url?.trim() || null,
+    since: formatSinceYear(p?.dea_start_year),
+  };
+}
+
+export type MapImageLite = { image_url: string; is_primary: boolean; is_active: boolean };
+export type MapIdentitySource = {
+  code?: string | null;
+  name?: string | null;
+  dea_name?: string | null;
+  dod_image_url?: string | null;
+  current_image_url?: string | null;
+  historical_image_url?: string | null;
+  map_images?: MapImageLite[] | null;
+};
+export type MapIdentityView = { name: string; secondary: string | null; code: string; imageUrl: string | null };
+
+export function resolveMapIdentity(m: MapIdentitySource | null | undefined): MapIdentityView {
+  const technical = m?.name?.trim() || m?.code?.trim() || "Mapa";
+  const dea = m?.dea_name?.trim() || "";
+  const primary = (m?.map_images ?? []).find((i) => i.is_active && i.is_primary && i.image_url);
+  return {
+    name: dea || technical,
+    secondary: dea && dea !== technical ? technical : null,
+    code: m?.code ?? "",
+    imageUrl: primary?.image_url ?? m?.dod_image_url ?? m?.current_image_url ?? m?.historical_image_url ?? null,
+  };
+}

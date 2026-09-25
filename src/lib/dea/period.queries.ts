@@ -3,6 +3,7 @@
  * Pontos são somados das classificações já fechadas de cada noite.
  */
 import { supabase } from "@/integrations/supabase/client";
+import { resolveMapIdentity, resolvePlayerIdentity, type MapIdentitySource, type PlayerIdentitySource, type PlayerIdentityView } from "@/lib/admin/cadastros";
 
 export type PeriodKind = "month" | "year";
 
@@ -16,6 +17,7 @@ export interface PeriodPlayerRow {
   player_id: string;
   nickname: string;
   avatar_url: string | null;
+  identity: PlayerIdentityView;
   ranking_points: number;
   nights: number;
   maps_played: number;
@@ -49,6 +51,7 @@ export interface PeriodTeamRow {
 export interface PeriodMapRow {
   map_id: string;
   name: string;
+  technical_name: string | null;
   code: string;
   image_url: string | null;
   sessions: number;
@@ -147,10 +150,10 @@ type SessionRow = { id: string; game_date: string };
 type PlayerSnapshot = {
   game_session_id: string; player_id: string; team: "allies" | "axis" | "total"; ranking_points: number | null; maps_played: number; rounds_played: number;
   victory: number; victory_bonus: number; captures: number; capblocks: number; conquests: number; kills: number;
-  deaths: number; team_kills: number; score: number; players: { nickname: string | null; display_name: string | null; avatar_url: string | null } | null;
+  deaths: number; team_kills: number; score: number; players: PlayerIdentitySource | null;
 };
 type TeamSnapshot = Omit<PeriodTeamRow, "team"> & { game_session_id: string; team: "allies" | "axis" };
-type MapSession = { id: string; map_id: string; game_session_id: string; maps: { name: string | null; code: string | null; current_image_url: string | null; dod_image_url: string | null; historical_image_url: string | null } | null };
+type MapSession = { id: string; map_id: string; game_session_id: string; maps: MapIdentitySource | null };
 type MapTeamSnapshot = { map_session_id: string; team: "allies" | "axis"; rounds: number; rounds_won: number; rounds_draw: number };
 
 export async function fetchPeriodData(kind: PeriodKind, key: string): Promise<PeriodData | null> {
@@ -169,7 +172,7 @@ export async function fetchPeriodData(kind: PeriodKind, key: string): Promise<Pe
   const candidateIds = candidateSessions.map((session) => session.id);
   const playerRows = await selectIn<PlayerSnapshot>(
     "game_session_player_stats",
-    "game_session_id, player_id, team, ranking_points, maps_played, rounds_played, victory, victory_bonus, captures, capblocks, conquests, kills, deaths, team_kills, score, players(nickname, display_name, avatar_url)",
+    "game_session_id, player_id, team, ranking_points, maps_played, rounds_played, victory, victory_bonus, captures, capblocks, conquests, kills, deaths, team_kills, score, players(nickname, display_name, avatar_url, dea_name, dea_start_year, player_avatars(image_url))",
     "game_session_id",
     candidateIds,
   );
@@ -181,17 +184,19 @@ export async function fetchPeriodData(kind: PeriodKind, key: string): Promise<Pe
 
   const [teamRows, mapSessions] = await Promise.all([
     selectIn<TeamSnapshot>("game_session_team_stats", "game_session_id, team, rounds, rounds_won, rounds_lost, rounds_draw, kills, deaths, team_kills, captures, capblocks, conquests", "game_session_id", sessionIds),
-    selectIn<MapSession>("map_sessions", "id, map_id, game_session_id, maps(name, code, current_image_url, dod_image_url, historical_image_url)", "game_session_id", sessionIds),
+    selectIn<MapSession>("map_sessions", "id, map_id, game_session_id, maps(name, code, dea_name, current_image_url, dod_image_url, historical_image_url, map_images(image_url, is_primary, is_active))", "game_session_id", sessionIds),
   ]);
   const mapTeamRows = await selectIn<MapTeamSnapshot>("map_session_team_stats", "map_session_id, team, rounds, rounds_won, rounds_draw", "map_session_id", mapSessions.map((map) => map.id));
 
   const playerMap = new Map<string, PeriodPlayerRow>();
   for (const row of totalPlayerRows) {
     if (!sessionIds.includes(row.game_session_id)) continue;
+    const identity = resolvePlayerIdentity(row.players);
     const current = playerMap.get(row.player_id) ?? {
       player_id: row.player_id,
-      nickname: row.players?.nickname ?? row.players?.display_name ?? "Desconhecido",
-      avatar_url: row.players?.avatar_url ?? null,
+      nickname: identity.name,
+      avatar_url: identity.avatarUrl,
+      identity,
       ranking_points: 0, nights: 0, maps_played: 0, rounds_played: 0, victory: 0, victory_bonus: 0,
       captures: 0, capblocks: 0, conquests: 0, kills: 0, deaths: 0, team_kills: 0, kd: 0, score: 0,
     };
@@ -227,10 +232,10 @@ export async function fetchPeriodData(kind: PeriodKind, key: string): Promise<Pe
   for (const row of mapTeamRows) mapTeams.set(row.map_session_id, [...(mapTeams.get(row.map_session_id) ?? []), row]);
   const mapMap = new Map<string, PeriodMapRow>();
   for (const mapSession of mapSessions) {
-    const meta = mapSession.maps;
+    const mi = resolveMapIdentity(mapSession.maps);
     const current = mapMap.get(mapSession.map_id) ?? {
-      map_id: mapSession.map_id, name: meta?.name ?? meta?.code ?? "Mapa", code: meta?.code ?? "",
-      image_url: meta?.dod_image_url ?? meta?.current_image_url ?? meta?.historical_image_url ?? null,
+      map_id: mapSession.map_id, name: mi.name, technical_name: mi.secondary, code: mi.code,
+      image_url: mi.imageUrl,
       sessions: 0, rounds: 0, allies_wins: 0, axis_wins: 0, draws: 0,
     };
     const rows = mapTeams.get(mapSession.id) ?? [];

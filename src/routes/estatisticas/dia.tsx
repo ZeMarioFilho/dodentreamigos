@@ -17,6 +17,7 @@ import {
   User,
 } from "lucide-react";
 import { LineChart, Line, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, Legend } from "recharts";
+import { PlayerIdentity } from "@/components/stats/PlayerIdentity";
 import { fetchDayData, fetchDaySessions, type DayData, type DaySessionRef } from "@/lib/dea/day.queries";
 import { fetchDayRecap } from "@/lib/dea/recap.queries";
 
@@ -93,17 +94,6 @@ function SummaryCard({
       <div className={`text-4xl font-display leading-none ${toneClass}`}>{value}</div>
       <div className="mt-2 text-[10px] font-mono uppercase tracking-[0.2em] text-muted-foreground">{label}</div>
     </div>
-  );
-}
-
-function Avatar({ url, name }: { url: string | null; name: string }) {
-  if (url) {
-    return <img src={url} alt={name} className="w-7 h-7 rounded-sm object-cover border border-border" />;
-  }
-  return (
-    <span className="w-7 h-7 rounded-sm border border-border bg-military-green/20 flex items-center justify-center">
-      <User className="w-4 h-4 text-military-green/70" />
-    </span>
   );
 }
 
@@ -268,10 +258,7 @@ function DayReport({ data }: { data: DayData }) {
                         {p.ranking_position ?? i + 1}
                       </td>
                       <td className="py-2 pr-2">
-                        <span className="flex items-center gap-2">
-                          <Avatar url={p.avatar_url} name={p.nickname} />
-                          <span className={first ? "text-sand font-medium" : "text-off-white"}>{p.nickname}</span>
-                        </span>
+                        <PlayerIdentity identity={p.identity} highlight={first} showSince />
                       </td>
                       <td className="py-2 px-2 text-center font-mono text-sand">{p.ranking_points ?? "--"}</td>
                       <td className="py-2 px-2 text-center font-mono" style={heat("victory")}>
@@ -591,6 +578,9 @@ function MapsCarousel({ maps }: { maps: DayData["maps"] }) {
             </div>
             <div className="p-4">
               <h3 className="text-lg text-off-white truncate">{m.name}</h3>
+              {m.technical_name && (
+                <p className="font-mono text-[10px] text-muted-foreground truncate">{m.technical_name}</p>
+              )}
               <p className="font-mono text-[10px] uppercase tracking-widest text-muted-foreground mb-3">
                 {m.rounds} rounds
               </p>

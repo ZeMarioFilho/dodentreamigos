@@ -1,0 +1,2 @@
+ALTER TABLE public.players ADD COLUMN IF NOT EXISTS dea_start_year integer;
+ALTER TABLE public.players ADD CONSTRAINT players_dea_start_year_check CHECK (dea_start_year IS NULL OR (dea_start_year BETWEEN 1999 AND 2100));
