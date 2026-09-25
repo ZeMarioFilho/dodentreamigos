@@ -1,3 +1,4 @@
+import { useState } from "react";
 import { User, Map as MapIcon } from "lucide-react";
 import type { MapIdentityView, PlayerIdentityView } from "@/lib/admin/cadastros";
 
@@ -10,13 +11,34 @@ export function PlayerIdentity({
   identity: PlayerIdentityView;
   showSince?: boolean;
   highlight?: boolean;
-  size?: "sm" | "md";
+  size?: "sm" | "md" | "lg";
 }) {
-  const box = size === "md" ? "w-10 h-10" : "w-8 h-8";
+  const [broken, setBroken] = useState(false);
+  const box = size === "lg" ? "w-16 h-16" : size === "md" ? "w-10 h-10" : "w-8 h-8";
+  if (size === "lg") {
+    return (
+      <span className="flex items-center gap-4 min-w-0">
+        {identity.avatarUrl && !broken ? (
+          <img src={identity.avatarUrl} alt={identity.name} loading="lazy" onError={() => setBroken(true)} className={`${box} shrink-0 rounded-sm border border-military-green/30 bg-coal object-cover`} />
+        ) : (
+          <span className={`${box} shrink-0 rounded-sm border border-military-green/30 bg-military-green/20 grid place-items-center`}>
+            <User className="w-10 h-10 text-military-green opacity-40" />
+          </span>
+        )}
+        <span className="min-w-0 leading-tight">
+          <span className="block truncate text-xl text-off-white group-hover:text-sand transition-colors">{identity.name}</span>
+          {identity.secondary && <span className="block truncate text-xs font-mono text-muted-foreground">{identity.secondary}</span>}
+          {showSince && identity.since && (
+            <span className="block text-[10px] font-mono text-muted-foreground uppercase tracking-widest mt-1">{identity.since}</span>
+          )}
+        </span>
+      </span>
+    );
+  }
   return (
     <span className="flex items-center gap-2 min-w-0">
-      {identity.avatarUrl ? (
-        <img src={identity.avatarUrl} alt={identity.name} loading="lazy" className={`${box} shrink-0 rounded-sm border border-border bg-coal object-cover`} />
+      {identity.avatarUrl && !broken ? (
+        <img src={identity.avatarUrl} alt={identity.name} loading="lazy" onError={() => setBroken(true)} className={`${box} shrink-0 rounded-sm border border-border bg-coal object-cover`} />
       ) : (
         <span className={`${box} shrink-0 rounded-sm border border-border bg-military-green/20 grid place-items-center`}>
           <User className="w-4 h-4 text-military-green/70" />
