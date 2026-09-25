@@ -18,7 +18,7 @@ describe("mapas públicos", () => {
     { map_session_id: "s2", team: "allies", rounds: 2, rounds_won: 0, map_sessions: { map_id: "a" } },
     { map_session_id: "s2", team: "axis", rounds: 2, rounds_won: 2, map_sessions: { map_id: "a" } },
   ];
-  const r = Object.fromEntries(buildPublicMaps(maps, stats).map((m) => [m.id, m]));
+  const r = Object.fromEntries(buildPublicMaps(maps, stats).map((m) => [m.id, m])) as Record<"a" | "b" | "c" | "d", ReturnType<typeof buildPublicMaps>[number]>;
 
   it("DEA Name + imagem, técnico como secundário", () => {
     expect(r.a.identity).toMatchObject({ name: "Avalanche", secondary: "dod_avalanche", imageUrl: "https://x/a.jpg" });
