@@ -72,7 +72,7 @@ export function resolvePlayerIdentity(p: PlayerIdentitySource | null | undefined
   const name = dea || nickname;
   return {
     name,
-    secondary: dea && dea !== nickname ? `Nickname: ${nickname}` : null,
+    secondary: dea && dea !== nickname ? `Nick: ${nickname}` : null,
     avatarUrl: p?.player_avatars?.image_url?.trim() || p?.avatar_url?.trim() || null,
     since: formatSinceYear(p?.dea_start_year),
   };
