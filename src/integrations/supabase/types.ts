@@ -769,6 +769,7 @@ export type Database = {
           bio: string | null
           created_at: string | null
           dea_name: string | null
+          dea_start_year: number | null
           display_name: string
           id: string
           is_active: boolean | null
@@ -782,6 +783,7 @@ export type Database = {
           bio?: string | null
           created_at?: string | null
           dea_name?: string | null
+          dea_start_year?: number | null
           display_name: string
           id?: string
           is_active?: boolean | null
@@ -795,6 +797,7 @@ export type Database = {
           bio?: string | null
           created_at?: string | null
           dea_name?: string | null
+          dea_start_year?: number | null
           display_name?: string
           id?: string
           is_active?: boolean | null
