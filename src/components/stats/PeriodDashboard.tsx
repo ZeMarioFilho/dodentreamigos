@@ -1,7 +1,8 @@
 import { useMemo } from "react";
 import { useQuery } from "@tanstack/react-query";
-import { Ban, CalendarDays, ChevronLeft, ChevronRight, Crown, Flag, Map as MapIcon, ShieldAlert, Swords, Target, User, Users } from "lucide-react";
+import { Ban, CalendarDays, ChevronLeft, ChevronRight, Crown, Flag, Map as MapIcon, ShieldAlert, Swords, Target, Users } from "lucide-react";
 import { CartesianGrid, Line, LineChart, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
+import { MapIdentityLabel, PlayerIdentity } from "@/components/stats/PlayerIdentity";
 import { fetchPeriodData, fetchPeriodRefs, type PeriodData, type PeriodKind } from "@/lib/dea/period.queries";
 
 interface PeriodDashboardProps {
@@ -105,7 +106,7 @@ function PeriodReport({ data }: { data: PeriodData }) {
               <tbody>{data.players.map((player, index) => (
                 <tr key={player.player_id} className="border-b border-border/40 hover:bg-military-green/10">
                   <td className="py-2 text-center font-mono text-muted-foreground">{index + 1}</td>
-                  <td className="py-2"><span className="flex items-center gap-2"><span className="w-7 h-7 shrink-0 border border-border bg-military-green/20 grid place-items-center"><User className="w-4 h-4 text-military-green" /></span><span className="text-off-white">{player.nickname}</span></span></td>
+                  <td className="py-2"><PlayerIdentity identity={player.identity} showSince /></td>
                   <td className="py-2 text-center font-mono text-sand">{player.ranking_points}</td><td className="py-2 text-center font-mono">{player.nights}</td><td className="py-2 text-center font-mono">{player.victory}</td><td className="py-2 text-center font-mono">{player.victory_bonus}</td><td className="py-2 text-center font-mono">{player.captures}</td><td className="py-2 text-center font-mono">{player.capblocks}</td><td className="py-2 text-center font-mono">{player.kills}</td><td className="py-2 text-center font-mono text-muted-foreground">{player.deaths}</td><td className="py-2 text-center font-mono text-burnt-red">{player.team_kills}</td><td className="py-2 text-center font-mono">{player.kd.toFixed(2)}</td><td className="py-2 text-center font-mono">{integer(player.score)}</td>
                 </tr>
               ))}</tbody>
@@ -132,7 +133,7 @@ function PeriodReport({ data }: { data: PeriodData }) {
         <div className="bg-card/60 border border-border rounded-sm p-4 sm:p-6 min-w-0">
           <h2 className="text-2xl">Mapas do Período</h2>
           <p className="text-sm text-muted-foreground italic mb-6">Frequência e resultado dos campos de batalha.</p>
-          {data.maps.length ? <div className="max-h-72 overflow-auto no-scrollbar"><table className="w-full min-w-[28rem] text-sm"><thead><tr className="text-[10px] font-mono uppercase text-muted-foreground border-b border-border"><th className="py-2 text-left">Mapa</th><th className="py-2 text-center">Vezes</th><th className="py-2 text-center">Rounds</th><th className="py-2 text-center">Americano</th><th className="py-2 text-center">Alemão</th><th className="py-2 text-center">Empates</th></tr></thead><tbody>{data.maps.map((map) => <tr key={map.map_id} className="border-b border-border/40"><td className="py-2 text-off-white">{map.name}</td><td className="py-2 text-center font-mono">{map.sessions}</td><td className="py-2 text-center font-mono">{map.rounds}</td><td className="py-2 text-center font-mono text-military-green">{map.allies_wins}</td><td className="py-2 text-center font-mono text-burnt-red">{map.axis_wins}</td><td className="py-2 text-center font-mono text-sand">{map.draws}</td></tr>)}</tbody></table></div> : <p className="font-mono text-xs text-muted-foreground">Nenhum mapa consolidado neste período.</p>}
+          {data.maps.length ? <div className="max-h-72 overflow-auto no-scrollbar"><table className="w-full min-w-[28rem] text-sm"><thead><tr className="text-[10px] font-mono uppercase text-muted-foreground border-b border-border"><th className="py-2 text-left">Mapa</th><th className="py-2 text-center">Vezes</th><th className="py-2 text-center">Rounds</th><th className="py-2 text-center">Americano</th><th className="py-2 text-center">Alemão</th><th className="py-2 text-center">Empates</th></tr></thead><tbody>{data.maps.map((map) => <tr key={map.map_id} className="border-b border-border/40"><td className="py-2"><MapIdentityLabel identity={{ name: map.name, secondary: map.technical_name, code: map.code, imageUrl: map.image_url }} thumb /></td><td className="py-2 text-center font-mono">{map.sessions}</td><td className="py-2 text-center font-mono">{map.rounds}</td><td className="py-2 text-center font-mono text-military-green">{map.allies_wins}</td><td className="py-2 text-center font-mono text-burnt-red">{map.axis_wins}</td><td className="py-2 text-center font-mono text-sand">{map.draws}</td></tr>)}</tbody></table></div> : <p className="font-mono text-xs text-muted-foreground">Nenhum mapa consolidado neste período.</p>}
         </div>
       </section>
     </div>

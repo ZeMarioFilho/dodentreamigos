@@ -8,6 +8,7 @@
  */
 
 import { supabase } from "@/integrations/supabase/client";
+import { resolveMapIdentity, resolvePlayerIdentity, type PlayerIdentityView } from "@/lib/admin/cadastros";
 
 export const MELEE_WEAPONS = ["punch", "spade", "shovel", "amerknife", "knife", "gerknife"] as const;
 
@@ -21,8 +22,10 @@ export interface DaySessionRef {
 
 export interface DayPlayerRow {
   player_id: string;
+  /** Nome de apresentação (DEA ou nickname técnico). */
   nickname: string;
   avatar_url: string | null;
+  identity: PlayerIdentityView;
   ranking_position: number | null;
   ranking_points: number | null;
   score: number;
@@ -58,6 +61,7 @@ export interface DayMapRow {
   map_session_id: string;
   sequence_number: number;
   name: string;
+  technical_name: string | null;
   code: string;
   image_url: string | null;
   rounds: number;
@@ -133,13 +137,13 @@ export async function fetchDayData(session: DaySessionRef): Promise<DayData> {
   const [playersRes, teamsRes, mapSessionsRes, mapTeamsRes, roundPlayerRes] = await Promise.all([
     supabase
       .from("game_session_player_stats")
-      .select("*, players(nickname, display_name, avatar_url)")
+      .select("*, players(nickname, display_name, avatar_url, dea_name, dea_start_year, player_avatars(image_url))")
       .eq("game_session_id", id)
       .eq("team", "total"),
     supabase.from("game_session_team_stats").select("*").eq("game_session_id", id),
     supabase
       .from("map_sessions")
-      .select("id, sequence_number, map_id, maps(name, code, current_image_url, dod_image_url, historical_image_url)")
+      .select("id, sequence_number, map_id, maps(name, code, dea_name, current_image_url, dod_image_url, historical_image_url, map_images(image_url, is_primary, is_active))")
       .eq("game_session_id", id)
       .order("sequence_number", { ascending: true }),
     supabase.from("map_session_team_stats").select("*").eq("game_session_id", id),
@@ -154,10 +158,13 @@ export async function fetchDayData(session: DaySessionRef): Promise<DayData> {
   }
 
   const players: DayPlayerRow[] = ((playersRes.data ?? []) as any[])
-    .map((p) => ({
+    .map((p) => {
+      const identity = resolvePlayerIdentity(p.players);
+      return {
       player_id: p.player_id,
-      nickname: p.players?.nickname ?? p.players?.display_name ?? "Desconhecido",
-      avatar_url: p.players?.avatar_url ?? null,
+      nickname: identity.name,
+      avatar_url: identity.avatarUrl,
+      identity,
       ranking_position: p.ranking_position ?? null,
       ranking_points: p.ranking_points ?? null,
       score: p.score,
@@ -172,7 +179,8 @@ export async function fetchDayData(session: DaySessionRef): Promise<DayData> {
       kd: Number(p.kd),
       maps_played: p.maps_played,
       rounds_played: p.rounds_played,
-    }))
+    };
+    })
     .sort((a, b) => (a.ranking_position ?? 999) - (b.ranking_position ?? 999) || b.score - a.score);
 
   const teams: DayTeamRow[] = ((teamsRes.data ?? []) as any[]).map((t) => ({ ...t })) as DayTeamRow[];
@@ -190,13 +198,14 @@ export async function fetchDayData(session: DaySessionRef): Promise<DayData> {
     const allies = rows.find((r) => r.team === "allies");
     const axis = rows.find((r) => r.team === "axis");
     const rounds = Math.max(allies?.rounds ?? 0, axis?.rounds ?? 0);
-    const m = ms.maps ?? {};
+    const mi = resolveMapIdentity(ms.maps);
     return {
       map_session_id: ms.id,
       sequence_number: ms.sequence_number,
-      name: m.name ?? m.code ?? "Mapa",
-      code: m.code ?? "",
-      image_url: m.dod_image_url ?? m.current_image_url ?? m.historical_image_url ?? null,
+      name: mi.name,
+      technical_name: mi.secondary,
+      code: mi.code,
+      image_url: mi.imageUrl,
       rounds,
       allies_wins: allies?.rounds_won ?? 0,
       axis_wins: axis?.rounds_won ?? 0,
