@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { buildMapMatches, type RawRound, type RawRoundPlayer } from "./mapmatches";
+import { buildMapMatches, type MapMatch, type RawRound, type RawRoundPlayer } from "./mapmatches";
 import { outcomeLabel } from "@/components/stats/MapMatches";
 import { readFileSync } from "node:fs";
 
@@ -23,22 +23,22 @@ describe("Partidas do mapa", () => {
     expect(m.axis.map((p) => p.player_id)).toEqual(["ramb"]);
   });
   it("3. spectator no round_win não aparece (caso GhostMX)", () => {
-    const [m] = buildMapMatches([R("r", 1, "allies")], [P("r", "ghost", { team_at_win: "spectator", team_at_end: null })]);
+    const [m] = buildMapMatches([R("r", 1, "allies")], [P("r", "ghost", { team_at_win: "spectator", team_at_end: null })]) as [MapMatch, MapMatch];
     expect(m.allies).toHaveLength(0);
     expect(m.axis).toHaveLength(0);
   });
   it("4. troca após round_win não altera composição (team_at_win prevalece)", () => {
-    const [m] = buildMapMatches([R("r", 1, "axis")], [P("r", "x", { team_at_win: "axis", team_at_end: "allies" })]);
+    const [m] = buildMapMatches([R("r", 1, "axis")], [P("r", "x", { team_at_win: "axis", team_at_end: "allies" })]) as [MapMatch, MapMatch];
     expect(m.axis.map((p) => p.player_id)).toEqual(["x"]);
     expect(m.allies).toHaveLength(0);
   });
   it("5. no máximo um vencedor", () => {
-    const [m] = buildMapMatches([R("r", 1, "allies")], []);
+    const [m] = buildMapMatches([R("r", 1, "allies")], []) as [MapMatch, MapMatch];
     expect(m.outcome).toEqual({ kind: "win", team: "allies", bonus: false });
   });
   it("6. Vitória Bônus só com victory_bonus histórico", () => {
     const players = [P("r", "a", { team_at_win: "allies", victory_bonus: 1 }), P("s", "b", { team_at_win: "allies", victory_bonus: 0 })];
-    const [a, b] = buildMapMatches([R("r", 1, "allies"), R("s", 2, "allies")], players);
+    const [a, b] = buildMapMatches([R("r", 1, "allies"), R("s", 2, "allies")], players) as [MapMatch, MapMatch];
     expect(outcomeLabel(a)).toBe("🏆 Vitória Bônus — Aliados");
     expect(outcomeLabel(b)).toBe("★ Vitória — Aliados");
   });
@@ -47,11 +47,11 @@ describe("Partidas do mapa", () => {
     expect(src).not.toMatch(/kills|×|\d+\s*x\s*\d+/i);
   });
   it("8. tempo esgotado sem vencedor", () => {
-    const [m] = buildMapMatches([R("r", 1, null, "time_limit")], []);
+    const [m] = buildMapMatches([R("r", 1, null, "time_limit")], []) as [MapMatch, MapMatch];
     expect(outcomeLabel(m)).toBe("⏱ Tempo esgotado");
   });
   it("9. limitado à sessão de mapa selecionada (rounds de outra sessão não entram)", () => {
-    const [m] = buildMapMatches([R("r", 1, "axis")], [P("outro", "z", { team_at_win: "axis" })]);
+    const [m] = buildMapMatches([R("r", 1, "axis")], [P("outro", "z", { team_at_win: "axis" })]) as [MapMatch, MapMatch];
     expect(m.axis).toHaveLength(0);
   });
   it("10. tabela do mapa inalterada (mesma consulta de snapshots)", () => {
