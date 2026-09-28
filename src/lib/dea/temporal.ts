@@ -52,10 +52,12 @@ export function formatMonthKey(key: string) {
   return `${MONTH_NAMES_PT[(m ?? 1) - 1] ?? key}/${y}`;
 }
 
-/** Anos selecionáveis: do mais antigo com partidas até o ano atual (inclui anos sem partidas). */
+/** Anos selecionáveis: do mais antigo com partidas até o ano atual desde a fundação do DEA (2006). */
+export const DEA_FOUNDED_YEAR = 2006;
+
 export function yearOptions(keys: string[], currentYear = new Date().getFullYear()) {
   const years = keys.map((k) => Number(k.slice(0, 4))).filter(Number.isFinite);
-  const min = Math.min(currentYear, ...years);
+  const min = Math.min(DEA_FOUNDED_YEAR, currentYear, ...years);
   const max = Math.max(currentYear, ...years);
   const out: number[] = [];
   for (let y = max; y >= min; y--) out.push(y);

@@ -25,7 +25,8 @@ describe("navegação temporal", () => {
   });
   it("seleção direta de um ano (inclui anos sem partidas)", () => {
     expect(isValidKey("year", "2024")).toBe(true);
-    expect(yearOptions(["2026", "2024"], 2026)).toEqual([2026, 2025, 2024]);
+    expect(yearOptions(["2026", "2024"], 2026).slice(0, 3)).toEqual([2026, 2025, 2024]);
+    expect(yearOptions([], 2026).at(-1)).toBe(2006);
   });
   it("período sem partidas", () => {
     expect(findByDate(sessions, "2026-09-15")).toBeUndefined();
