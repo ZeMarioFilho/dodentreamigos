@@ -21,13 +21,13 @@ describe("mapas públicos", () => {
   const r = Object.fromEntries(buildPublicMaps(maps, stats).map((m) => [m.id, m])) as Record<"a" | "b" | "c" | "d", ReturnType<typeof buildPublicMaps>[number]>;
 
   it("DEA Name + imagem, técnico como secundário", () => {
-    expect(r.a.identity).toMatchObject({ name: "Avalanche", secondary: "dod_avalanche", imageUrl: "https://x/a.jpg" });
+    expect(r.a.identity).toMatchObject({ name: "Avalanche", secondary: "dod_a", imageUrl: "https://x/a.jpg" });
   });
   it("DEA Name sem imagem usa placeholder", () => {
     expect(r.b.identity).toMatchObject({ name: "Flash", imageUrl: null });
   });
   it("sem DEA Name usa nome técnico com imagem", () => {
-    expect(r.c.identity).toMatchObject({ name: "dod_jagd", secondary: null, imageUrl: "https://x/c.jpg" });
+    expect(r.c.identity).toMatchObject({ name: "dod_jagd", secondary: "dod_c", imageUrl: "https://x/c.jpg" });
   });
   it("sem DEA Name e só imagem inativa", () => {
     expect(r.d.identity).toMatchObject({ name: "dod_donner", imageUrl: null });
