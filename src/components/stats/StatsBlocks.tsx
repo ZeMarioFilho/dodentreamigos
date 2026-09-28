@@ -361,8 +361,8 @@ export function EvolutionChart({
       <ResponsiveContainer width="100%" height="100%">
         <LineChart data={data} margin={{ top: 4, right: 12, left: -12, bottom: 0 }}>
           <CartesianGrid stroke="var(--border)" strokeDasharray="3 3" />
-          <XAxis dataKey={xKey} tick={{ fontSize: 10, fill: "var(--muted-foreground)" }} tickFormatter={xFormat} interval="preserveStartEnd" />
-          <YAxis allowDecimals={false} tick={{ fontSize: 10, fill: "var(--muted-foreground)" }} tickFormatter={yFormat} />
+          <XAxis dataKey={xKey} tick={{ fontSize: 10, fill: "var(--muted-foreground)" }} tickFormatter={xFormat ?? ((v: any) => String(v))} interval="preserveStartEnd" />
+          <YAxis allowDecimals={false} tick={{ fontSize: 10, fill: "var(--muted-foreground)" }} tickFormatter={yFormat ?? ((v: number) => String(v))} />
           <Tooltip
             contentStyle={{ background: "var(--popover)", border: "1px solid var(--border)", fontSize: 12 }}
             labelFormatter={(v) => (labelPrefix ? `${labelPrefix} ${xFormat ? xFormat(v) : v}` : String(v))}
