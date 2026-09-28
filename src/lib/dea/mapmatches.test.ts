@@ -18,7 +18,7 @@ describe("Partidas do mapa", () => {
   it("2. composição pela equipe histórica", () => {
     const [m] = buildMapMatches([R("r", 1, "allies")], [
       P("r", "elton", { team_at_win: "allies" }), P("r", "ramb", { team_at_win: "axis" }),
-    ]);
+    ]) as [MapMatch];
     expect(m.allies.map((p) => p.player_id)).toEqual(["elton"]);
     expect(m.axis.map((p) => p.player_id)).toEqual(["ramb"]);
   });
