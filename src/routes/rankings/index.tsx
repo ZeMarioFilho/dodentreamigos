@@ -88,7 +88,7 @@ function Rankings() {
 
           <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-8">
             <RankingTable title="Ranking Geral" icon={Award} items={generalRank} />
-            <RankingTable title="Mestre das Kills" icon={Target} items={killRank} />
+            <RankingTable title="Quem Mais Matou" icon={Target} items={killRank} />
             <RankingTable title="Capturadores de Bandeira" icon={Star} items={flagRank} />
           </div>
 

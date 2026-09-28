@@ -30,7 +30,7 @@ function WeaponCard({ name, side, type }: { name: string, side: "Allies" | "Axis
       
       <div className="space-y-3">
         <div className="flex justify-between text-[10px] font-mono uppercase">
-          <span className="text-muted-foreground">Kills:</span>
+          <span className="text-muted-foreground">Matou:</span>
           <span className="text-off-white font-bold">--</span>
         </div>
         <div className="flex justify-between text-[10px] font-mono uppercase">
