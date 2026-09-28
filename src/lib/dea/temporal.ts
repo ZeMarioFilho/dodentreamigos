@@ -78,7 +78,9 @@ export const PUBLIC_LABELS = {
   roundsWon: "Partidas Vencidas",
   kills: "Matou",
   deaths: "Morreu",
-  teamKills: "Matou Amigo",
+  teamKills: "M. Amigo",
+  teamKillsTip: "M. Amigo = quantidade de jogadores do próprio time mortos pelo jogador.",
+  score: "Pontuação",
   mapCode: "Código",
 } as const;
 

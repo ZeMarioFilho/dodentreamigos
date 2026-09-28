@@ -44,6 +44,13 @@
   --color-off-white: oklch(0.91 0.02 85);
   --color-coal: oklch(0.18 0.01 100);
   --color-burnt-red: oklch(0.38 0.15 35);
+
+  /* Heatmap DEA — cor aplicada ao próprio número, fundo neutro */
+  --color-stats-bg: oklch(0.225 0.012 115);
+  --color-stats-panel: oklch(0.26 0.014 115);
+  --color-heat-good: oklch(0.8 0.11 128);
+  --color-heat-bad: oklch(0.68 0.14 38);
+  --color-heat-gold: oklch(0.83 0.1 85);
 }
 
 :root {

@@ -1,8 +1,8 @@
-import { createFileRoute, useNavigate, Link } from "@tanstack/react-router";
+import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { zodValidator, fallback } from "@tanstack/zod-adapter";
 import { z } from "zod";
 import { useQuery } from "@tanstack/react-query";
-import { useMemo, useRef, useState } from "react";
+import { useMemo, useState } from "react";
 import {
   Map as MapIcon,
   Swords,
@@ -11,14 +11,26 @@ import {
   Flag,
   Ban,
   Crown,
-  ChevronLeft,
-  ChevronRight,
   Users,
-  User,
+  Trophy,
+  Skull,
+  LineChart as LineIcon,
 } from "lucide-react";
-import { LineChart, Line, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, Legend } from "recharts";
-import { PlayerIdentity } from "@/components/stats/PlayerIdentity";
-import { fetchDayData, fetchDaySessions, type DayData, type DaySessionRef } from "@/lib/dea/day.queries";
+import { fetchDayData, fetchDaySessions, type DayData, type DayPlayerRow, type DaySessionRef } from "@/lib/dea/day.queries";
+import {
+  ConquestsTable,
+  EvolutionChart,
+  HumiliationTable,
+  MapCarousel,
+  Panel,
+  RankingTable,
+  StatCard,
+  TeamWins,
+  fmtDec,
+  type RankColumn,
+} from "@/components/stats/StatsBlocks";
+import { MapDetailPanel } from "@/components/stats/MapDetailPanel";
+import { dailyScore } from "@/lib/dea/period.rules";
 import { fetchDayRecap } from "@/lib/dea/recap.queries";
 import { DayPickerButton, TemporalNav } from "@/components/stats/TemporalNav";
 import { NO_MATCHES_MESSAGE, PUBLIC_LABELS as L, findByDate, isValidKey, neighbors } from "@/lib/dea/temporal";
@@ -52,16 +64,6 @@ export const Route = createFileRoute("/estatisticas/dia")({
 
 const WEEKDAYS = ["Domingo", "Segunda", "Terça", "Quarta", "Quinta", "Sexta", "Sábado"];
 const MONTHS = ["JAN", "FEV", "MAR", "ABR", "MAI", "JUN", "JUL", "AGO", "SET", "OUT", "NOV", "DEZ"];
-const SERIES_COLORS = [
-  "oklch(0.78 0.05 85)",
-  "oklch(0.55 0.13 145)",
-  "oklch(0.55 0.16 35)",
-  "oklch(0.75 0.14 85)",
-  "oklch(0.62 0.09 230)",
-  "oklch(0.68 0.12 300)",
-  "oklch(0.70 0.10 180)",
-  "oklch(0.60 0.12 20)",
-];
 
 function formatDateLabel(date: string) {
   const [y, m, d] = date.split("-").map(Number);
@@ -77,27 +79,6 @@ function clockRange(session: DaySessionRef) {
   if (!session.started_at || !session.ended_at) return null;
   const fmt = (iso: string) => new Date(iso).toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit" });
   return `${fmt(session.started_at)} às ${fmt(session.ended_at)}`;
-}
-
-function SummaryCard({
-  label,
-  value,
-  icon: Icon,
-  tone = "sand",
-}: {
-  label: string;
-  value: number | string;
-  icon: any;
-  tone?: "sand" | "red" | "green";
-}) {
-  const toneClass = tone === "red" ? "text-burnt-red" : tone === "green" ? "text-military-green" : "text-sand";
-  return (
-    <div className="group relative bg-card/70 border border-border/70 rounded-sm px-4 py-5 overflow-hidden transition-colors hover:border-sand/40">
-      <Icon className={`absolute -bottom-3 -right-2 w-14 h-14 opacity-[0.06] ${toneClass}`} />
-      <div className={`text-4xl font-display leading-none ${toneClass}`}>{value}</div>
-      <div className="mt-2 text-[10px] font-mono uppercase tracking-[0.2em] text-muted-foreground">{label}</div>
-    </div>
-  );
 }
 
 function ResultadosPorDia() {
@@ -201,264 +182,112 @@ function EmptyState({ title }: { title: string }) {
   );
 }
 
+const DAY_COLUMNS: RankColumn<DayPlayerRow>[] = [
+  { key: "points", label: "Pontos", value: (p) => p.ranking_points ?? 0, heat: "gold" },
+  { key: "victory", label: "Vitória", value: (p) => p.victory },
+  { key: "vb", label: "V. Bônus", value: (p) => p.victory_bonus },
+  { key: "cap", label: "Bandeiras", value: (p) => p.captures },
+  { key: "blk", label: "Bloqueios", value: (p) => p.capblocks },
+  { key: "kills", label: L.kills, value: (p) => p.kills },
+  { key: "deaths", label: L.deaths, value: (p) => p.deaths, heat: "bad" },
+  { key: "tk", label: L.teamKills, tip: L.teamKillsTip, value: (p) => p.team_kills, heat: "bad" },
+  { key: "kd", label: "K/D", value: (p) => p.kd, format: fmtDec },
+  { key: "maps", label: "Mapas", value: (p) => p.maps_played },
+  {
+    key: "score",
+    label: L.score,
+    tip: "Pontuação =\n((Vitórias + Vitória Bônus) × 1000)\n+ Bandeiras + Bloqueios",
+    value: (p) => dailyScore(p),
+    heat: "gold",
+    strong: true,
+  },
+];
+
 function DayReport({ data }: { data: DayData }) {
-  const allies = data.teams.find((t) => t.team === "allies");
-  const axis = data.teams.find((t) => t.team === "axis");
-  const alliesWins = allies?.rounds_won ?? 0;
-  const axisWins = axis?.rounds_won ?? 0;
-  const totalWins = alliesWins + axisWins;
-  const pct = (v: number) => (totalWins > 0 ? Math.round((v / totalWins) * 100) : 0);
-  const maxWins = Math.max(alliesWins, axisWins, 1);
+  const [selectedMap, setSelectedMap] = useState<string | null>(null);
+  const allies = data.teams.find((t) => t.team === "allies")?.rounds_won ?? 0;
+  const axis = data.teams.find((t) => t.team === "axis")?.rounds_won ?? 0;
+  const mapSel = data.maps.find((m) => m.map_session_id === selectedMap);
 
   return (
-    <div className="space-y-16">
-      <section className="grid grid-cols-2 md:grid-cols-4 2xl:grid-cols-8 gap-4">
-        <SummaryCard label="Mapas" value={data.totals.maps} icon={MapIcon} />
-        <SummaryCard label={L.rounds} value={data.totals.rounds} icon={Swords} />
-        <SummaryCard label="Jogadores" value={data.players.length} icon={Users} />
-        <SummaryCard label={L.kills} value={data.totals.kills} icon={Target} tone="red" />
-        <SummaryCard label={L.teamKills} value={data.totals.team_kills} icon={ShieldAlert} tone="red" />
-        <SummaryCard label="Bandeiras" value={data.totals.captures} icon={Flag} />
-        <SummaryCard label="Bloqueios" value={data.totals.capblocks} icon={Ban} tone="green" />
-        <SummaryCard label="Conquistas" value={data.totals.conquests} icon={Crown} />
+    <div className="space-y-6">
+      <section className="grid grid-cols-2 sm:grid-cols-4 2xl:grid-cols-8 gap-3">
+        <StatCard label="Mapas" value={data.totals.maps} icon={MapIcon} />
+        <StatCard label={L.rounds} value={data.totals.rounds} icon={Swords} />
+        <StatCard label="Jogadores" value={data.players.length} icon={Users} />
+        <StatCard label={L.kills} value={data.totals.kills} icon={Target} heat="good" />
+        <StatCard label={L.teamKills} value={data.totals.team_kills} icon={ShieldAlert} heat="bad" tip={L.teamKillsTip} />
+        <StatCard label="Bandeiras" value={data.totals.captures} icon={Flag} />
+        <StatCard label="Bloqueios" value={data.totals.capblocks} icon={Ban} />
+        <StatCard label="Conquistas" value={data.totals.conquests} icon={Crown} heat="gold" />
       </section>
 
-      <section className="grid lg:grid-cols-4 gap-6 items-stretch">
-        <div className="lg:col-span-3 min-w-0 bg-card/60 border border-border rounded-sm p-6 flex flex-col">
-          <div className="mb-6">
-            <h2 className="text-2xl">Ranking da Noite</h2>
-            <p className="text-sm text-muted-foreground italic">Pontuação, desempenho e consistência.</p>
-          </div>
-          <div className="overflow-x-auto flex-grow">
-            <table className="w-full text-sm min-w-[46rem]">
-              <thead>
-                <tr className="text-[10px] font-mono uppercase tracking-widest text-muted-foreground border-b border-border">
-                  <th className="text-center py-2 pr-2">#</th>
-                  <th className="text-left py-2 pr-2">Jogador</th>
-                  <th className="text-center py-2 px-2">Pontos</th>
-                  <th className="text-center py-2 px-2">Vitória</th>
-                  <th className="text-center py-2 px-2">V.Bônus</th>
-                  <th className="text-center py-2 px-2">Bandeiras</th>
-                  <th className="text-center py-2 px-2">Bloqueios</th>
-                  <th className="text-center py-2 px-2">{L.kills}</th>
-                  <th className="text-center py-2 px-2">{L.deaths}</th>
-                  <th className="text-center py-2 px-2 whitespace-nowrap">{L.teamKills}</th>
-                  <th className="text-center py-2 px-2">K/D</th>
-                  <th className="text-center py-2 px-2">Mapas</th>
-                  <th className="text-center py-2 pl-2">V+B+B</th>
-                </tr>
-              </thead>
-              <tbody>
-                {data.players.map((p, i) => {
-                  const heat = (key: HeatKey, bad = false) => heatStyle(data.players, key, p, bad);
-                  const first = (p.ranking_position ?? i + 1) === 1;
-                  return (
-                    <tr
-                      key={p.player_id}
-                      className={`border-b border-border/40 transition-colors hover:bg-military-green/10 ${
-                        first ? "bg-sand/[0.06]" : ""
-                      }`}
-                    >
-                      <td
-                        className={`py-2 pr-2 text-center font-mono ${first ? "text-sand" : "text-muted-foreground"}`}
-                      >
-                        {p.ranking_position ?? i + 1}
-                      </td>
-                      <td className="py-2 pr-2">
-                        <PlayerIdentity identity={p.identity} highlight={first} showSince />
-                      </td>
-                      <td className="py-2 px-2 text-center font-mono text-sand">{p.ranking_points ?? "--"}</td>
-                      <td className="py-2 px-2 text-center font-mono" style={heat("victory")}>
-                        {p.victory}
-                      </td>
-                      <td className="py-2 px-2 text-center font-mono" style={heat("victory_bonus")}>
-                        {p.victory_bonus}
-                      </td>
-                      <td className="py-2 px-2 text-center font-mono" style={heat("captures")}>
-                        {p.captures}
-                      </td>
-                      <td className="py-2 px-2 text-center font-mono" style={heat("capblocks")}>
-                        {p.capblocks}
-                      </td>
-                      <td className="py-2 px-2 text-center font-mono" style={heat("kills")}>
-                        {p.kills}
-                      </td>
-                      <td className="py-2 px-2 text-center font-mono" style={heat("deaths", true)}>
-                        {p.deaths}
-                      </td>
-                      <td className="py-2 px-2 text-center font-mono" style={heat("team_kills", true)}>
-                        {p.team_kills}
-                      </td>
-                      <td className="py-2 px-2 text-center font-mono" style={heat("kd")}>
-                        {p.kd.toFixed(2)}
-                      </td>
-                      <td className="py-2 px-2 text-center font-mono" style={heat("maps_played")}>
-                        {p.maps_played}
-                      </td>
-                      <td className="py-2 pl-2 text-center font-mono">
-                        {((p.victory + p.victory_bonus) * 1000 + p.captures + p.capblocks).toLocaleString("pt-BR")}
-                      </td>
-                    </tr>
-                  );
-                })}
-              </tbody>
-            </table>
-          </div>
-        </div>
+      <Panel icon={Trophy} title="Ranking da Noite" subtitle="Pontuação, desempenho e consistência.">
+        <RankingTable
+          rows={data.players}
+          rowKey={(p) => p.player_id}
+          identity={(p) => p.identity}
+          position={(p, i) => p.ranking_position ?? i + 1}
+          columns={DAY_COLUMNS}
+        />
+      </Panel>
 
-        <div className="lg:col-span-1 min-w-0 bg-card/60 border border-border rounded-sm p-6 flex flex-col">
-          <div className="mb-6">
-            <h2 className="text-2xl">Vitórias por Equipe</h2>
-            <p className="text-sm text-muted-foreground italic">Quem dominou a noite.</p>
-          </div>
-          <div className="flex-grow flex items-end justify-center gap-6 pb-6 min-h-[16rem]">
-            {[
-              { label: "Alemão", sub: "Axis", wins: axisWins, color: "bg-burnt-red", text: "text-burnt-red" },
-              {
-                label: "Americano",
-                sub: "Allies",
-                wins: alliesWins,
-                color: "bg-military-green",
-                text: "text-military-green",
-              },
-            ].map((t) => (
-              <div key={t.sub} className="flex flex-col items-center gap-3 min-w-0 flex-1">
-                <span className={`font-display text-3xl ${t.text}`}>{t.wins}</span>
-                <div className="w-10 h-40 bg-coal/60 border border-border/60 flex items-end">
-                  <div
-                    className={`w-full ${t.color} transition-[height] duration-700 ease-out`}
-                    style={{ height: `${Math.round((t.wins / maxWins) * 100)}%` }}
-                  />
-                </div>
-                <span className="text-[10px] font-mono uppercase tracking-widest text-off-white text-center">
-                  {t.label}
-                </span>
-                <span className="text-[10px] font-mono uppercase tracking-widest text-muted-foreground text-center">
-                  {t.sub} • {pct(t.wins)}%
-                </span>
-              </div>
-            ))}
-          </div>
-        </div>
-      </section>
-
-      <MapsCarousel maps={data.maps} />
-
-      <section className="grid lg:grid-cols-12 gap-6 items-stretch [&>div]:min-w-0">
-        <div className="lg:col-span-4 bg-card/60 border border-border rounded-sm p-6 flex flex-col">
-          <h2 className="text-xl">Conquistas</h2>
-          <p className="text-sm text-muted-foreground italic mb-6">Quem mais garantiu bandeiras para a vitória.</p>
-          {data.conquerors.length > 0 ? (
-            <table className="w-full text-sm">
-              <thead>
-                <tr className="text-[10px] font-mono uppercase tracking-widest text-muted-foreground border-b border-border">
-                  <th className="text-left py-2">#</th>
-                  <th className="text-left py-2">Jogador</th>
-                  <th className="text-right py-2">Qtd</th>
-                </tr>
-              </thead>
-              <tbody>
-                {data.conquerors.map((c, i) => (
-                  <tr key={c.nickname} className="border-b border-border/40">
-                    <td className="py-2 font-mono text-muted-foreground">{i + 1}</td>
-                    <td className="py-2 text-off-white">{c.nickname}</td>
-                    <td className="py-2 text-right font-mono text-sand">{c.qty}</td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          ) : (
-            <p className="font-mono text-xs text-muted-foreground">Nenhum conquistador nesta noite.</p>
-          )}
-        </div>
-
-        <div className="lg:col-span-8 bg-card/60 border border-border rounded-sm p-6 flex flex-col">
-          <h2 className="text-xl">Humilhações</h2>
-          <p className="text-sm text-muted-foreground italic mb-6">Pá, faca e soco também fazem história.</p>
-          {data.humiliations.total > 0 ? (
-            <div className="overflow-x-auto no-scrollbar">
-              <table className="w-full text-xs min-w-[18rem]">
-                <thead>
-                  <tr className="text-[10px] font-mono uppercase tracking-widest text-muted-foreground border-b border-border">
-                    <th className="text-left py-2 pr-2" />
-                    {data.humiliations.victims.map((v) => (
-                      <th key={v} className="text-right py-2 px-1 font-normal">
-                        {v}
-                      </th>
-                    ))}
-                    <th className="text-right py-2 pl-2">Total</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {data.humiliations.attackers.map((a) => (
-                    <tr key={a} className="border-b border-border/40">
-                      <td className="py-2 pr-2 text-off-white whitespace-nowrap">{a}</td>
-                      {data.humiliations.victims.map((v) => (
-                        <td key={v} className="py-2 px-1 text-right font-mono text-sand">
-                          {data.humiliations.matrix[a]?.[v] ?? ""}
-                        </td>
-                      ))}
-                      <td className="py-2 pl-2 text-right font-mono text-burnt-red">
-                        {data.humiliations.totalsByAttacker[a]}
-                      </td>
-                    </tr>
-                  ))}
-                  <tr>
-                    <td className="py-2 pr-2 font-mono text-[10px] uppercase text-muted-foreground">Total</td>
-                    {data.humiliations.victims.map((v) => (
-                      <td key={v} className="py-2 px-1 text-right font-mono text-muted-foreground">
-                        {data.humiliations.totalsByVictim[v]}
-                      </td>
-                    ))}
-                    <td className="py-2 pl-2 text-right font-mono text-sand">{data.humiliations.total}</td>
-                  </tr>
-                </tbody>
-              </table>
-            </div>
-          ) : (
-            <p className="font-mono text-xs text-muted-foreground">Nenhuma humilhação registrada nesta noite.</p>
-          )}
-        </div>
-      </section>
-
-      <section className="bg-card/60 border border-border rounded-sm p-6 min-w-0">
-        <h2 className="text-xl">{L.roundsWon}</h2>
-        <p className="text-sm text-muted-foreground italic mb-6">
-          Como as vitórias foram construídas ao longo da noite.
-        </p>
-        {data.winSeries.length > 0 && data.winPlayers.length > 0 ? (
-          <div className="h-[22rem]">
-            <ResponsiveContainer width="100%" height="100%">
-              <LineChart data={data.winSeries} margin={{ top: 4, right: 16, left: -16, bottom: 0 }}>
-                <CartesianGrid stroke="var(--border)" strokeDasharray="3 3" />
-                <XAxis
-                  dataKey="round"
-                  tick={{ fontSize: 10, fill: "var(--muted-foreground)" }}
-                  tickFormatter={(v) => `P${v}`}
-                />
-                <YAxis allowDecimals={false} tick={{ fontSize: 10, fill: "var(--muted-foreground)" }} />
-                <Tooltip
-                  contentStyle={{ background: "var(--card)", border: "1px solid var(--border)", fontSize: 12 }}
-                  labelFormatter={(v) => `${L.round} ${v}`}
-                />
-                <Legend wrapperStyle={{ fontSize: 10 }} />
-                {data.winPlayers.map((p, i) => (
-                  <Line
-                    key={p}
-                    type="monotone"
-                    dataKey={p}
-                    stroke={SERIES_COLORS[i % SERIES_COLORS.length]}
-                    strokeWidth={2}
-                    dot={false}
-                  />
-                ))}
-              </LineChart>
-            </ResponsiveContainer>
-          </div>
-        ) : (
-          <p className="font-mono text-xs text-muted-foreground">Nenhuma partida vencida registrada nesta noite.</p>
+      <Panel
+        icon={MapIcon}
+        title="Mapas da Noite"
+        subtitle="Clique em um mapa para ver as estatísticas dele nesta noite."
+        actions={
+          <span className="font-mono text-[10px] uppercase tracking-widest text-heat-gold">
+            {data.maps.length} {data.maps.length === 1 ? "mapa jogado" : "mapas jogados"}
+          </span>
+        }
+      >
+        <MapCarousel
+          selectedId={selectedMap}
+          onSelect={(id) => setSelectedMap((cur) => (cur === id ? null : id))}
+          items={data.maps.map((m) => ({
+            id: m.map_session_id,
+            badge: String(m.sequence_number),
+            name: m.name,
+            code: m.code,
+            imageUrl: m.image_url,
+            stats: [
+              { label: L.rounds, value: m.rounds },
+              { label: "Allies", value: m.allies_wins, heat: "good" },
+              { label: "Axis", value: m.axis_wins, heat: "bad" },
+            ],
+          }))}
+        />
+        {mapSel && (
+          <MapDetailPanel
+            title={`${mapSel.name} nesta noite`}
+            mapSessionIds={[mapSel.map_session_id]}
+            onClose={() => setSelectedMap(null)}
+          />
         )}
-      </section>
+      </Panel>
+
+      <div className="grid lg:grid-cols-12 gap-6 items-stretch">
+        <Panel icon={Swords} title="Vitórias por Equipe" subtitle="Quem dominou a noite." className="lg:col-span-5">
+          <TeamWins allies={allies} axis={axis} />
+        </Panel>
+        <Panel icon={LineIcon} title={L.roundsWon} subtitle="Como as vitórias foram construídas ao longo da noite." className="lg:col-span-7">
+          {data.winSeries.length > 0 && data.winPlayers.length > 0 ? (
+            <EvolutionChart data={data.winSeries} xKey="round" series={data.winPlayers} xFormat={(v) => `P${v}`} />
+          ) : (
+            <p className="font-mono text-xs text-muted-foreground">Nenhuma partida vencida registrada nesta noite.</p>
+          )}
+        </Panel>
+      </div>
+
+      <div className="grid lg:grid-cols-12 gap-6 items-stretch">
+        <Panel icon={Skull} title="Humilhações da Noite" subtitle="Pá, faca e soco também fazem história." className="lg:col-span-7">
+          <HumiliationTable m={data.humiliations} empty="Nenhuma humilhação registrada nesta noite." />
+        </Panel>
+        <Panel icon={Crown} title="Conquistas da Noite" subtitle="Quem mais garantiu bandeiras para a vitória." className="lg:col-span-5">
+          <ConquestsTable rows={data.conquerors} empty="Nenhum conquistador nesta noite." />
+        </Panel>
+      </div>
 
       <RecapSection gameSessionId={data.session.id} />
     </div>
@@ -481,7 +310,7 @@ function RecapSection({ gameSessionId }: { gameSessionId: string }) {
   const visible = expanded ? blocks : [];
 
   return (
-    <section className="bg-card/60 border border-border rounded-sm p-6 min-w-0">
+    <section className="bg-stats-panel border border-border/80 rounded-sm p-4 sm:p-6 min-w-0">
       <div className="flex flex-wrap items-end justify-between gap-3 mb-4">
         <div>
           <h2 className="text-2xl">📰 Resenha da Noite</h2>
@@ -519,129 +348,4 @@ function RecapSection({ gameSessionId }: { gameSessionId: string }) {
       </button>
     </section>
   );
-}
-
-function MapsCarousel({ maps }: { maps: DayData["maps"] }) {
-  const trackRef = useRef<HTMLDivElement>(null);
-  const scrollBy = (dir: 1 | -1) => {
-    const el = trackRef.current;
-    if (el) el.scrollBy({ left: dir * Math.max(el.clientWidth * 0.8, 320), behavior: "smooth" });
-  };
-
-  return (
-    <section className="min-w-0">
-      <div className="flex flex-wrap items-end justify-between gap-4 mb-6">
-        <div>
-          <h2 className="text-2xl">Mapas da Noite</h2>
-          <p className="text-sm text-muted-foreground italic">Os campos de batalha desta noite.</p>
-        </div>
-        <div className="flex items-center gap-3">
-          <span className="font-mono text-[10px] uppercase tracking-widest text-sand">
-            {maps.length} {maps.length === 1 ? "mapa jogado" : "mapas jogados"}
-          </span>
-          {maps.length > 1 && (
-            <span className="hidden sm:flex items-center gap-1">
-              <button
-                type="button"
-                onClick={() => scrollBy(-1)}
-                aria-label="Mapas anteriores"
-                className="p-1 border border-border rounded-sm text-muted-foreground hover:text-off-white hover:border-sand/50 transition-colors"
-              >
-                <ChevronLeft className="w-4 h-4" />
-              </button>
-              <button
-                type="button"
-                onClick={() => scrollBy(1)}
-                aria-label="Próximos mapas"
-                className="p-1 border border-border rounded-sm text-muted-foreground hover:text-off-white hover:border-sand/50 transition-colors"
-              >
-                <ChevronRight className="w-4 h-4" />
-              </button>
-            </span>
-          )}
-        </div>
-      </div>
-
-      <div ref={trackRef} className="flex gap-4 overflow-x-auto no-scrollbar snap-x snap-mandatory pb-1">
-        {maps.map((m) => (
-          <article
-            key={m.map_session_id}
-            className="group snap-start shrink-0 w-[16rem] bg-card/60 border border-border rounded-sm overflow-hidden transition-all hover:border-sand/40 hover:-translate-y-0.5"
-          >
-            <div className="h-28 bg-coal/80 military-grid relative overflow-hidden">
-              {m.image_url ? (
-                <img
-                  src={m.image_url}
-                  alt={m.name}
-                  loading="lazy"
-                  className="w-full h-full object-cover opacity-80 group-hover:opacity-100 transition-opacity"
-                />
-              ) : (
-                <MapIcon className="absolute inset-0 m-auto w-8 h-8 text-military-green/30" />
-              )}
-              <span className="absolute top-1 left-2 font-mono text-[9px] text-sand/80">
-                {String(m.sequence_number).padStart(2, "0")}
-              </span>
-            </div>
-            <div className="p-4">
-              <h3 className="text-lg text-off-white truncate">{m.name}</h3>
-              {m.technical_name && (
-                <p className="font-mono text-[10px] text-muted-foreground truncate">{L.mapCode}: {m.technical_name}</p>
-              )}
-              <p className="font-mono text-[10px] uppercase tracking-widest text-muted-foreground mb-3">
-                {m.rounds} {m.rounds === 1 ? "partida" : "partidas"}
-              </p>
-              <div className="grid grid-cols-3 gap-2 text-center">
-                <div>
-                  <div className="font-mono text-sm text-military-green">{m.allies_wins}</div>
-                  <div className="text-[9px] font-mono uppercase text-muted-foreground">Allies</div>
-                </div>
-                <div>
-                  <div className="font-mono text-sm text-burnt-red">{m.axis_wins}</div>
-                  <div className="text-[9px] font-mono uppercase text-muted-foreground">Axis</div>
-                </div>
-                <div>
-                  <div className="font-mono text-sm text-sand">{m.draws}</div>
-                  <div className="text-[9px] font-mono uppercase text-muted-foreground">Empates</div>
-                </div>
-              </div>
-            </div>
-          </article>
-        ))}
-      </div>
-
-      <div className="mt-2 text-right">
-        <Link
-          to="/mapas"
-          className="font-mono text-[10px] uppercase tracking-widest text-muted-foreground hover:text-sand transition-colors"
-        >
-          Ver mapas em Mapas →
-        </Link>
-      </div>
-    </section>
-  );
-}
-
-type HeatKey =
-  "victory" | "victory_bonus" | "captures" | "capblocks" | "kills" | "deaths" | "team_kills" | "kd" | "maps_played";
-
-/** Mapa de calor por coluna: intensidade relativa ao mínimo/máximo da própria coluna. */
-function heatStyle<T extends Record<HeatKey, number>>(
-  rows: T[],
-  key: HeatKey,
-  row: T,
-  bad: boolean,
-): React.CSSProperties {
-  const values = rows.map((r) => Number(r[key]) || 0);
-  const min = Math.min(...values);
-  const max = Math.max(...values);
-  const v = Number(row[key]) || 0;
-  const t = max > min ? (v - min) / (max - min) : v > 0 ? 0.5 : 0;
-  if (t === 0) return { color: "var(--muted-foreground)" };
-  const base = bad ? "var(--color-burnt-red)" : "var(--color-military-green)";
-  return {
-    backgroundColor: `color-mix(in oklab, ${base} ${Math.round(15 + t * 70)}%, transparent)`,
-    color: "var(--color-off-white)",
-    fontWeight: t > 0.75 ? 600 : undefined,
-  };
 }

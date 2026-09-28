@@ -1,4 +1,4 @@
-import { useMemo } from "react";
+import { useMemo, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import {
   Ban,
@@ -10,11 +10,26 @@ import {
   Swords,
   Target,
   Users,
+  Trophy,
+  Skull,
+  FileText,
+  LineChart as LineIcon,
 } from "lucide-react";
-import { CartesianGrid, Line, LineChart, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
-import { MapIdentityLabel, PlayerIdentity } from "@/components/stats/PlayerIdentity";
+import {
+  ConquestsTable,
+  EvolutionChart,
+  HumiliationTable,
+  MapCarousel,
+  Panel,
+  RankingTable,
+  StatCard,
+  TeamWins,
+  fmtDec,
+  type RankColumn,
+} from "@/components/stats/StatsBlocks";
+import { MapDetailPanel } from "@/components/stats/MapDetailPanel";
 import { MonthPickerButton, TemporalNav, YearPickerSelect } from "@/components/stats/TemporalNav";
-import { fetchPeriodData, fetchPeriodRefs, type PeriodData, type PeriodKind } from "@/lib/dea/period.queries";
+import { fetchPeriodData, fetchPeriodRefs, type PeriodData, type PeriodKind, type PeriodPlayerRow } from "@/lib/dea/period.queries";
 import { NO_MATCHES_MESSAGE, PUBLIC_LABELS as L, isValidKey, neighbors } from "@/lib/dea/temporal";
 
 interface PeriodDashboardProps {
@@ -23,7 +38,6 @@ interface PeriodDashboardProps {
   onPeriodChange: (value: string) => void;
 }
 
-const integer = (value: number) => value.toLocaleString("pt-BR");
 
 export function PeriodDashboard({ kind, requestedPeriod, onPeriodChange }: PeriodDashboardProps) {
   const refsQuery = useQuery({ queryKey: ["dea", "periods", kind], queryFn: () => fetchPeriodRefs(kind) });
@@ -92,187 +106,136 @@ function EmptyPeriod({ text }: { text: string }) {
   );
 }
 
-function Metric({
-  label,
-  value,
-  icon: Icon,
-  tone = "sand",
-}: {
-  label: string;
-  value: number;
-  icon: typeof Users;
-  tone?: "sand" | "red" | "green";
-}) {
-  const color = tone === "red" ? "text-burnt-red" : tone === "green" ? "text-military-green" : "text-sand";
-  return (
-    <div className="relative overflow-hidden bg-card/70 border border-border/70 rounded-sm px-4 py-5">
-      <Icon className={`absolute -bottom-3 -right-2 w-14 h-14 opacity-[0.06] ${color}`} />
-      <div className={`text-3xl font-display leading-none ${color}`}>{integer(value)}</div>
-      <div className="mt-2 text-[10px] font-mono uppercase tracking-[0.2em] text-muted-foreground">{label}</div>
-    </div>
-  );
+function periodColumns(kind: PeriodKind): RankColumn<PeriodPlayerRow>[] {
+  const scope = kind === "month" ? "mês" : "ano";
+  const cols: RankColumn<PeriodPlayerRow>[] = [
+    { key: "points", label: "Pontos", value: (p) => p.ranking_points, heat: "gold" },
+    { key: "nights", label: "Noites", value: (p) => p.nights },
+    { key: "victory", label: "Vitória", value: (p) => p.victory },
+    { key: "vb", label: "V. Bônus", value: (p) => p.victory_bonus },
+    { key: "cap", label: "Bandeiras", value: (p) => p.captures },
+    { key: "blk", label: "Bloqueios", value: (p) => p.capblocks },
+    { key: "kills", label: L.kills, value: (p) => p.kills },
+    { key: "deaths", label: L.deaths, value: (p) => p.deaths, heat: "bad" },
+    { key: "tk", label: L.teamKills, tip: L.teamKillsTip, value: (p) => p.team_kills, heat: "bad" },
+    { key: "kd", label: "K/D", value: (p) => p.kd, format: fmtDec },
+    { key: "maps", label: kind === "year" ? "Mapas Jogados" : "Mapas", value: (p) => p.maps_played },
+  ];
+  if (kind === "year") {
+    cols.push({
+      key: "avg",
+      label: "Média Pts/Noite",
+      tip: "Média de Pontos por Noite =\nPontos ÷ Noites\n\nPontos = total de pontos oficiais conquistados no ano.\nNoites = noites em que o jogador participou.",
+      value: (p) => p.points_avg,
+      format: fmtDec,
+      heat: "gold",
+    });
+  }
+  cols.push({
+    key: "score",
+    label: L.score,
+    tip: `Pontuação =\n(Pontos × 100000)\n+ ((Vitórias + Vitórias Bônus) × 1000)\n+ Bandeiras + Bloqueios${kind === "month" ? `\n\nPontos = soma dos pontos oficiais conquistados nas noites do ${scope}.` : ""}`,
+    value: (p) => p.period_score,
+    heat: "gold",
+    strong: true,
+  });
+  return cols;
 }
 
 function PeriodReport({ data }: { data: PeriodData }) {
-  const allies = data.teams.find((team) => team.team === "allies");
-  const axis = data.teams.find((team) => team.team === "axis");
+  const [selectedMap, setSelectedMap] = useState<string | null>(null);
+  const month = data.kind === "month";
+  const suffix = month ? "do Mês" : "do Ano";
+  const allies = data.teams.find((team) => team.team === "allies")?.rounds_won ?? 0;
+  const axis = data.teams.find((team) => team.team === "axis")?.rounds_won ?? 0;
+  const mapSel = data.maps.find((m) => m.map_id === selectedMap);
+  const columns = useMemo(() => periodColumns(data.kind), [data.kind]);
+
   return (
-    <div className="space-y-12">
-      <section className="grid grid-cols-2 md:grid-cols-3 xl:grid-cols-5 gap-4">
-        <Metric label="Noites" value={data.totals.nights} icon={CalendarDays} />
-        <Metric label="Mapas" value={data.totals.maps} icon={MapIcon} />
-        <Metric label={L.rounds} value={data.totals.rounds} icon={Swords} />
-        <Metric label="Jogadores" value={data.totals.players} icon={Users} />
-        <Metric label={L.kills} value={data.totals.kills} icon={Target} tone="red" />
-        <Metric label={L.teamKills} value={data.totals.team_kills} icon={ShieldAlert} tone="red" />
-        <Metric label="Bandeiras" value={data.totals.captures} icon={Flag} />
-        <Metric label="Bloqueios" value={data.totals.capblocks} icon={Ban} tone="green" />
-        <Metric label="Conquistas" value={data.totals.conquests} icon={Crown} />
+    <div className="space-y-6">
+      <section className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 2xl:grid-cols-9 gap-3">
+        <StatCard label="Noites" value={data.totals.nights} icon={CalendarDays} />
+        <StatCard label="Mapas" value={data.totals.maps} icon={MapIcon} tip={`Total de mapas jogados no ${month ? "mês" : "ano"}, incluindo repetições.`} />
+        <StatCard label={L.rounds} value={data.totals.rounds} icon={Swords} />
+        <StatCard label="Jogadores" value={data.totals.players} icon={Users} />
+        <StatCard label={L.kills} value={data.totals.kills} icon={Target} heat="good" />
+        <StatCard label={L.teamKills} value={data.totals.team_kills} icon={ShieldAlert} heat="bad" tip={L.teamKillsTip} />
+        <StatCard label="Bandeiras" value={data.totals.captures} icon={Flag} />
+        <StatCard label="Bloqueios" value={data.totals.capblocks} icon={Ban} />
+        <StatCard label="Conquistas" value={data.totals.conquests} icon={Crown} heat="gold" />
       </section>
 
-      <section className="grid xl:grid-cols-[minmax(0,3fr)_minmax(15rem,1fr)] gap-6 items-stretch">
-        <div className="min-w-0 bg-card/60 border border-border rounded-sm p-4 sm:p-6">
-          <h2 className="text-2xl">Ranking do Período</h2>
-          <p className="text-sm text-muted-foreground italic mb-6">
-            Soma dos pontos oficiais conquistados em cada noite.
-          </p>
-          <div className="overflow-x-auto no-scrollbar">
-            <table className="w-full min-w-[58rem] text-sm">
-              <thead>
-                <tr className="text-[10px] font-mono uppercase tracking-widest text-muted-foreground border-b border-border">
-                  <th className="py-2 text-center">#</th>
-                  <th className="py-2 text-left">Jogador</th>
-                  <th className="py-2 text-center">Pontos</th>
-                  <th className="py-2 text-center">Noites</th>
-                  <th className="py-2 text-center">Vitória</th>
-                  <th className="py-2 text-center">V.Bônus</th>
-                  <th className="py-2 text-center">Bandeiras</th>
-                  <th className="py-2 text-center">Bloqueios</th>
-                  <th className="py-2 text-center">{L.kills}</th>
-                  <th className="py-2 text-center">{L.deaths}</th>
-                  <th className="py-2 text-center whitespace-nowrap">{L.teamKills}</th>
-                  <th className="py-2 text-center">K/D</th>
-                  <th className="py-2 text-center">V+B+B</th>
-                </tr>
-              </thead>
-              <tbody>
-                {data.players.map((player, index) => (
-                  <tr key={player.player_id} className="border-b border-border/40 hover:bg-military-green/10">
-                    <td className="py-2 text-center font-mono text-muted-foreground">{index + 1}</td>
-                    <td className="py-2">
-                      <PlayerIdentity identity={player.identity} showSince />
-                    </td>
-                    <td className="py-2 text-center font-mono text-sand">{player.ranking_points}</td>
-                    <td className="py-2 text-center font-mono">{player.nights}</td>
-                    <td className="py-2 text-center font-mono">{player.victory}</td>
-                    <td className="py-2 text-center font-mono">{player.victory_bonus}</td>
-                    <td className="py-2 text-center font-mono">{player.captures}</td>
-                    <td className="py-2 text-center font-mono">{player.capblocks}</td>
-                    <td className="py-2 text-center font-mono">{player.kills}</td>
-                    <td className="py-2 text-center font-mono text-muted-foreground">{player.deaths}</td>
-                    <td className="py-2 text-center font-mono text-burnt-red">{player.team_kills}</td>
-                    <td className="py-2 text-center font-mono">{player.kd.toFixed(2)}</td>
-                    <td className="py-2 text-center font-mono">{integer(player.score)}</td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
-        </div>
-        <div className="bg-card/60 border border-border rounded-sm p-6">
-          <h2 className="text-2xl">Vitórias por Equipe</h2>
-          <p className="text-sm text-muted-foreground italic mb-8">Partidas vencidas no período.</p>
-          <div className="space-y-8">
-            {[
-              { label: "Americano", value: allies?.rounds_won ?? 0, color: "bg-military-green" },
-              { label: "Alemão", value: axis?.rounds_won ?? 0, color: "bg-burnt-red" },
-            ].map((team) => {
-              const total = (allies?.rounds_won ?? 0) + (axis?.rounds_won ?? 0);
-              const percent = total ? Math.round((team.value / total) * 100) : 0;
-              return (
-                <div key={team.label}>
-                  <div className="flex justify-between font-mono text-xs uppercase">
-                    <span>{team.label}</span>
-                    <span className="text-sand">
-                      {team.value} · {percent}%
-                    </span>
-                  </div>
-                  <div className="mt-2 h-2 bg-coal border border-border overflow-hidden">
-                    <div className={`h-full ${team.color}`} style={{ width: `${percent}%` }} />
-                  </div>
-                </div>
-              );
-            })}
-          </div>
-        </div>
-      </section>
+      <Panel icon={Trophy} title={`Ranking ${suffix}`} subtitle="Pontuação, desempenho e consistência ao longo das noites.">
+        <RankingTable rows={data.players} rowKey={(p) => p.player_id} identity={(p) => p.identity} position={(_, i) => i + 1} columns={columns} />
+      </Panel>
 
-      <section className="grid xl:grid-cols-2 gap-6">
-        <div className="bg-card/60 border border-border rounded-sm p-4 sm:p-6 min-w-0">
-          <h2 className="text-2xl">Evolução do Período</h2>
-          <p className="text-sm text-muted-foreground italic mb-6">
-            Matou e bandeiras consolidadas {data.kind === "month" ? "por noite" : "por mês"}.
-          </p>
-          <div className="h-72">
-            <ResponsiveContainer width="100%" height="100%">
-              <LineChart data={data.trend} margin={{ top: 5, right: 12, left: -18, bottom: 0 }}>
-                <CartesianGrid stroke="var(--border)" strokeDasharray="3 3" />
-                <XAxis dataKey="label" tick={{ fontSize: 10, fill: "var(--muted-foreground)" }} />
-                <YAxis tick={{ fontSize: 10, fill: "var(--muted-foreground)" }} />
-                <Tooltip
-                  contentStyle={{ background: "var(--card)", border: "1px solid var(--border)", fontSize: 12 }}
-                />
-                <Line type="monotone" dataKey="kills" name={L.kills} stroke="var(--color-burnt-red)" strokeWidth={2} />
-                <Line type="monotone" dataKey="captures" name="Bandeiras" stroke="var(--color-sand)" strokeWidth={2} />
-              </LineChart>
-            </ResponsiveContainer>
-          </div>
-        </div>
-        <div className="bg-card/60 border border-border rounded-sm p-4 sm:p-6 min-w-0">
-          <h2 className="text-2xl">Mapas do Período</h2>
-          <p className="text-sm text-muted-foreground italic mb-6">Frequência e resultado dos campos de batalha.</p>
-          {data.maps.length ? (
-            <div className="max-h-72 overflow-auto no-scrollbar">
-              <table className="w-full min-w-[28rem] text-sm">
-                <thead>
-                  <tr className="text-[10px] font-mono uppercase text-muted-foreground border-b border-border">
-                    <th className="py-2 text-left">Mapa</th>
-                    <th className="py-2 text-center">Vezes</th>
-                    <th className="py-2 text-center">{L.rounds}</th>
-                    <th className="py-2 text-center">Americano</th>
-                    <th className="py-2 text-center">Alemão</th>
-                    <th className="py-2 text-center">Empates</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {data.maps.map((map) => (
-                    <tr key={map.map_id} className="border-b border-border/40">
-                      <td className="py-2">
-                        <MapIdentityLabel
-                          identity={{
-                            name: map.name,
-                            secondary: map.technical_name,
-                            code: map.code,
-                            imageUrl: map.image_url,
-                          }}
-                          thumb
-                        />
-                      </td>
-                      <td className="py-2 text-center font-mono">{map.sessions}</td>
-                      <td className="py-2 text-center font-mono">{map.rounds}</td>
-                      <td className="py-2 text-center font-mono text-military-green">{map.allies_wins}</td>
-                      <td className="py-2 text-center font-mono text-burnt-red">{map.axis_wins}</td>
-                      <td className="py-2 text-center font-mono text-sand">{map.draws}</td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
+      <Panel
+        icon={MapIcon}
+        title={`Mapas ${suffix}`}
+        subtitle={`Do mais jogado ao menos jogado. Clique para ver as estatísticas do mapa neste ${month ? "mês" : "ano"}.`}
+      >
+        {data.maps.length ? (
+          <MapCarousel
+            selectedId={selectedMap}
+            onSelect={(id) => setSelectedMap((cur) => (cur === id ? null : id))}
+            items={data.maps.map((m, i) => ({
+              id: m.map_id,
+              badge: String(i + 1),
+              name: m.name,
+              code: m.code,
+              imageUrl: m.image_url,
+              stats: [
+                { label: "Jogado", value: m.sessions, heat: "gold" },
+                { label: L.rounds, value: m.rounds },
+                { label: "Allies", value: m.allies_wins, heat: "good" },
+                { label: "Axis", value: m.axis_wins, heat: "bad" },
+              ],
+            }))}
+          />
+        ) : (
+          <p className="font-mono text-xs text-muted-foreground">Nenhum mapa consolidado neste período.</p>
+        )}
+        {mapSel && (
+          <MapDetailPanel
+            title={`${mapSel.name} em ${data.period.label}`}
+            mapSessionIds={mapSel.map_session_ids}
+            onClose={() => setSelectedMap(null)}
+          />
+        )}
+      </Panel>
+
+      <div className="grid lg:grid-cols-12 gap-6 items-stretch">
+        <Panel icon={Swords} title="Vitórias por Equipe" subtitle={`Partidas vencidas no acumulado ${suffix.toLowerCase()}.`} className="lg:col-span-5">
+          <TeamWins allies={allies} axis={axis} />
+        </Panel>
+        <Panel
+          icon={LineIcon}
+          title="Evolução de Pontos"
+          subtitle={month ? "Pontos oficiais acumulados noite a noite." : "Pontos oficiais acumulados mês a mês."}
+          className="lg:col-span-7"
+        >
+          {data.seriesPlayers.length > 0 ? (
+            <EvolutionChart data={data.pointsSeries} xKey="label" series={data.seriesPlayers} />
           ) : (
-            <p className="font-mono text-xs text-muted-foreground">Nenhum mapa consolidado neste período.</p>
+            <p className="font-mono text-xs text-muted-foreground">Sem pontos oficiais neste período.</p>
           )}
-        </div>
-      </section>
+        </Panel>
+      </div>
+
+      <div className="grid lg:grid-cols-12 gap-6 items-stretch">
+        <Panel icon={Skull} title={`Humilhações ${suffix}`} subtitle="Pá, faca e soco também fazem história." className="lg:col-span-7">
+          <HumiliationTable m={data.humiliations} empty="Nenhuma humilhação registrada neste período." />
+        </Panel>
+        <Panel icon={Crown} title={`Conquistas ${suffix}`} subtitle="Quem mais garantiu bandeiras para a vitória." className="lg:col-span-5">
+          <ConquestsTable rows={data.conquerors} empty="Nenhum conquistador neste período." />
+        </Panel>
+      </div>
+
+      {month && (
+        <Panel icon={FileText} title="Resenha do Mês" subtitle="Momentos marcantes, histórias e curiosidades deste mês.">
+          <p className="font-mono text-xs text-muted-foreground">A resenha do mês será publicada depois do fechamento mensal.</p>
+        </Panel>
+      )}
     </div>
   );
 }

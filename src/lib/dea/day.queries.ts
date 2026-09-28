@@ -10,7 +10,9 @@
 import { supabase } from "@/integrations/supabase/client";
 import { resolveMapIdentity, resolvePlayerIdentity, type PlayerIdentityView } from "@/lib/admin/cadastros";
 
-export const MELEE_WEAPONS = ["punch", "spade", "shovel", "amerknife", "knife", "gerknife"] as const;
+import { fetchHumiliations } from "./humiliations.queries";
+import type { HumiliationMatrix } from "./period.rules";
+export { MELEE_WEAPONS } from "./humiliations.queries";
 
 export interface DaySessionRef {
   id: string;
@@ -96,14 +98,7 @@ export interface DayData {
   winSeries: ConquestPoint[];
   winPlayers: string[];
   conquerors: { nickname: string; qty: number }[];
-  humiliations: {
-    attackers: string[];
-    victims: string[];
-    matrix: Record<string, Record<string, number>>;
-    totalsByAttacker: Record<string, number>;
-    totalsByVictim: Record<string, number>;
-    total: number;
-  };
+  humiliations: HumiliationMatrix;
 }
 
 function chunk<T>(v: T[], size = 100): T[][] {
@@ -292,32 +287,7 @@ export async function fetchDayData(session: DaySessionRef): Promise<DayData> {
     .sort((a, b) => b.qty - a.qty);
 
   // Humilhações: leitura direta dos eventos Kill corpo a corpo desta noite.
-  const meleeRows: { player_id: string | null; target_player_id: string | null }[] = [];
-  for (const part of chunk(roundIds)) {
-    const { data, error } = await supabase
-      .from("round_events")
-      .select("player_id, target_player_id")
-      .eq("event_type", "Kill")
-      .in("round_id", part)
-      .in("metadata->>weapon", MELEE_WEAPONS as unknown as string[]);
-    if (error) throw new Error(error.message);
-    meleeRows.push(...((data ?? []) as any[]));
-  }
-
-  const matrix: Record<string, Record<string, number>> = {};
-  const totalsByAttacker: Record<string, number> = {};
-  const totalsByVictim: Record<string, number> = {};
-  let total = 0;
-  for (const row of meleeRows) {
-    const a = row.player_id ? nickById.get(row.player_id) : undefined;
-    const v = row.target_player_id ? nickById.get(row.target_player_id) : undefined;
-    if (!a || !v || a === v) continue;
-    matrix[a] ??= {};
-    matrix[a][v] = (matrix[a][v] ?? 0) + 1;
-    totalsByAttacker[a] = (totalsByAttacker[a] ?? 0) + 1;
-    totalsByVictim[v] = (totalsByVictim[v] ?? 0) + 1;
-    total += 1;
-  }
+  const humiliations = await fetchHumiliations(roundIds, nickById);
 
   const totals = {
     maps: maps.length,
@@ -341,13 +311,6 @@ export async function fetchDayData(session: DaySessionRef): Promise<DayData> {
     winSeries,
     winPlayers,
     conquerors,
-    humiliations: {
-      attackers: Object.keys(totalsByAttacker).sort((a, b) => totalsByAttacker[b]! - totalsByAttacker[a]!),
-      victims: Object.keys(totalsByVictim).sort((a, b) => totalsByVictim[b]! - totalsByVictim[a]!),
-      matrix,
-      totalsByAttacker,
-      totalsByVictim,
-      total,
-    },
+    humiliations,
   };
 }
