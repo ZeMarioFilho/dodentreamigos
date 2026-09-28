@@ -99,6 +99,7 @@ export interface DayData {
   winPlayers: string[];
   conquerors: { nickname: string; qty: number }[];
   humiliations: HumiliationMatrix;
+}
 
 function chunk<T>(v: T[], size = 100): T[][] {
   const out: T[][] = [];

@@ -3,6 +3,8 @@
  * Pontos são somados das classificações já fechadas de cada noite.
  */
 import { supabase } from "@/integrations/supabase/client";
+import { cumulativePoints, periodKd, periodScore, pointsPerNight, yearAxis, type HumiliationMatrix } from "./period.rules";
+import { fetchHumiliations } from "./humiliations.queries";
 import { resolveMapIdentity, resolvePlayerIdentity, type MapIdentitySource, type PlayerIdentitySource, type PlayerIdentityView } from "@/lib/admin/cadastros";
 
 export type PeriodKind = "month" | "year";
@@ -32,6 +34,10 @@ export interface PeriodPlayerRow {
   team_kills: number;
   kd: number;
   score: number;
+  /** Pontuação Mês/Ano = (Pontos × 100000) + ((V + VB) × 1000) + Bandeiras + Bloqueios. */
+  period_score: number;
+  /** Média de Pontos por Noite = Pontos ÷ Noites. */
+  points_avg: number;
 }
 
 export interface PeriodTeamRow {
@@ -54,6 +60,7 @@ export interface PeriodMapRow {
   technical_name: string | null;
   code: string;
   image_url: string | null;
+  map_session_ids: string[];
   sessions: number;
   rounds: number;
   allies_wins: number;
@@ -77,6 +84,11 @@ export interface PeriodData {
   teams: PeriodTeamRow[];
   maps: PeriodMapRow[];
   trend: PeriodTrendPoint[];
+  /** Evolução acumulada dos PONTOS oficiais (não Pontuação). */
+  pointsSeries: Array<{ label: string } & Record<string, number | string>>;
+  seriesPlayers: string[];
+  humiliations: HumiliationMatrix;
+  conquerors: { nickname: string; qty: number }[];
   totals: {
     nights: number;
     maps: number;
@@ -198,7 +210,7 @@ export async function fetchPeriodData(kind: PeriodKind, key: string): Promise<Pe
       avatar_url: identity.avatarUrl,
       identity,
       ranking_points: 0, nights: 0, maps_played: 0, rounds_played: 0, victory: 0, victory_bonus: 0,
-      captures: 0, capblocks: 0, conquests: 0, kills: 0, deaths: 0, team_kills: 0, kd: 0, score: 0,
+      captures: 0, capblocks: 0, conquests: 0, kills: 0, deaths: 0, team_kills: 0, kd: 0, score: 0, period_score: 0, points_avg: 0,
     };
     current.ranking_points += row.ranking_points ?? 0;
     current.nights += 1;
@@ -217,8 +229,10 @@ export async function fetchPeriodData(kind: PeriodKind, key: string): Promise<Pe
   }
   const players = Array.from(playerMap.values()).map((player) => ({
     ...player,
-    kd: player.deaths === 0 ? player.kills : player.kills / player.deaths,
-  })).sort((a, b) => b.ranking_points - a.ranking_points || b.score - a.score || b.captures - a.captures || b.kd - a.kd || a.nickname.localeCompare(b.nickname));
+    kd: periodKd(player.kills, player.deaths),
+    period_score: periodScore(player),
+    points_avg: pointsPerNight(player.ranking_points, player.nights),
+  })).sort((a, b) => b.period_score - a.period_score || b.ranking_points - a.ranking_points || b.score - a.score || b.captures - a.captures || b.kd - a.kd || a.nickname.localeCompare(b.nickname));
 
   const emptyTeam = (team: "allies" | "axis"): PeriodTeamRow => ({ team, rounds: 0, rounds_won: 0, rounds_lost: 0, rounds_draw: 0, kills: 0, deaths: 0, team_kills: 0, captures: 0, capblocks: 0, conquests: 0 });
   const teamMap = new Map<"allies" | "axis", PeriodTeamRow>([["allies", emptyTeam("allies")], ["axis", emptyTeam("axis")]]);
@@ -235,13 +249,14 @@ export async function fetchPeriodData(kind: PeriodKind, key: string): Promise<Pe
     const mi = resolveMapIdentity(mapSession.maps);
     const current = mapMap.get(mapSession.map_id) ?? {
       map_id: mapSession.map_id, name: mi.name, technical_name: mi.secondary, code: mi.code,
-      image_url: mi.imageUrl,
+      image_url: mi.imageUrl, map_session_ids: [],
       sessions: 0, rounds: 0, allies_wins: 0, axis_wins: 0, draws: 0,
     };
     const rows = mapTeams.get(mapSession.id) ?? [];
     const allies = rows.find((row) => row.team === "allies");
     const axis = rows.find((row) => row.team === "axis");
     current.sessions += 1;
+    current.map_session_ids.push(mapSession.id);
     current.rounds += Math.max(allies?.rounds ?? 0, axis?.rounds ?? 0);
     current.allies_wins += allies?.rounds_won ?? 0;
     current.axis_wins += axis?.rounds_won ?? 0;
@@ -275,8 +290,36 @@ export async function fetchPeriodData(kind: PeriodKind, key: string): Promise<Pe
     if (point) point.rounds += row.rounds;
   }
 
+  // Evolução acumulada de PONTOS oficiais: mês → noites do mês; ano → JAN..DEZ.
+  const nameById = new Map(players.map((p) => [p.player_id, p.nickname]));
+  const axis = kind === "month"
+    ? sessions.map((s) => ({ key: s.game_date, label: `${s.game_date.slice(8, 10)}/${s.game_date.slice(5, 7)}` }))
+    : yearAxis(key);
+  const seriesPlayers = players.map((p) => p.nickname);
+  const pointsSeries = cumulativePoints(
+    Array.from(new Map(axis.map((a) => [a.key, a])).values()),
+    totalPlayerRows
+      .filter((row) => sessionById.has(row.game_session_id))
+      .map((row) => {
+        const date = sessionById.get(row.game_session_id)!.game_date;
+        return { key: kind === "month" ? date : date.slice(0, 7), player: nameById.get(row.player_id) ?? "", points: row.ranking_points ?? 0 };
+      }),
+    seriesPlayers,
+  );
+
+  const roundRows = await selectIn<{ id: string }>("rounds", "id", "map_session_id", mapSessions.map((m) => m.id));
+  const humiliations = await fetchHumiliations(roundRows.map((r) => r.id), nameById);
+  const conquerors = players
+    .filter((p) => p.conquests > 0)
+    .map((p) => ({ nickname: p.nickname, qty: p.conquests }))
+    .sort((a, b) => b.qty - a.qty || a.nickname.localeCompare(b.nickname));
+
   const teams = Array.from(teamMap.values());
   return {
+    pointsSeries,
+    seriesPlayers,
+    humiliations,
+    conquerors,
     kind,
     period: { key, label: periodLabel(key, kind), sessions: sessions.length },
     players,
