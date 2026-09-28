@@ -262,6 +262,7 @@ function DayReport({ data }: { data: DayData }) {
           <MapDetailPanel
             title={`${mapSel.name} nesta noite`}
             mapSessionIds={[mapSel.map_session_id]}
+            matchesFor={{ mapName: mapSel.name, mapSessionId: mapSel.map_session_id }}
             onClose={() => setSelectedMap(null)}
           />
         )}

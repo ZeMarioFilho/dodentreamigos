@@ -2,6 +2,7 @@ import { useQuery } from "@tanstack/react-query";
 import { X } from "lucide-react";
 import { fetchMapDetail, type MapDetailRow } from "@/lib/dea/mapdetail.queries";
 import { PUBLIC_LABELS as L } from "@/lib/dea/temporal";
+import { MapMatches } from "./MapMatches";
 import { RankingTable, fmtDec, type RankColumn } from "./StatsBlocks";
 
 const COLUMNS: RankColumn<MapDetailRow>[] = [
@@ -17,7 +18,7 @@ const COLUMNS: RankColumn<MapDetailRow>[] = [
 ];
 
 /** Estatísticas de um mapa ESPECIFICAMENTE no recorte (noite, mês ou ano) selecionado. */
-export function MapDetailPanel({ title, mapSessionIds, onClose }: { title: string; mapSessionIds: string[]; onClose: () => void }) {
+export function MapDetailPanel({ title, mapSessionIds, onClose, matchesFor }: { title: string; mapSessionIds: string[]; onClose: () => void; matchesFor?: { mapName: string; mapSessionId: string } }) {
   const q = useQuery({
     queryKey: ["dea", "map-detail", mapSessionIds.join(",")],
     queryFn: () => fetchMapDetail(mapSessionIds),
@@ -37,6 +38,7 @@ export function MapDetailPanel({ title, mapSessionIds, onClose }: { title: strin
       {q.data && q.data.length > 0 && (
         <RankingTable rows={q.data} rowKey={(r) => r.player_id} identity={(r) => r.identity} position={(_, i) => i + 1} columns={COLUMNS} />
       )}
+      {matchesFor && <MapMatches mapName={matchesFor.mapName} mapSessionId={matchesFor.mapSessionId} />}
     </div>
   );
 }
