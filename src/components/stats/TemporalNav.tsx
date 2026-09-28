@@ -20,11 +20,11 @@ export function TemporalNav({
   sublabel,
 }: {
   picker: ReactNode;
-  onPrev?: () => void;
-  onNext?: () => void;
+  onPrev?: (() => void) | undefined;
+  onNext?: (() => void) | undefined;
   prevLabel: string;
   nextLabel: string;
-  sublabel?: ReactNode;
+  sublabel?: ReactNode | undefined;
 }) {
   return (
     <div className="w-full sm:w-auto bg-card/70 border border-border rounded-sm px-3 py-3 sm:min-w-[16rem]">
