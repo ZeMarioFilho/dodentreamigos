@@ -7,13 +7,19 @@ export const Route = createFileRoute("/rankings/")({
   component: Rankings,
   head: () => ({
     title: "Rankings | DEA — DOD Entre Amigos",
-    meta: [
-      { name: "description", content: "Rankings oficiais da comunidade DEA." },
-    ],
+    meta: [{ name: "description", content: "Rankings oficiais da comunidade DEA." }],
   }),
 });
 
-function RankingTable({ title, icon: Icon, items }: { title: string, icon: any, items: { name: string, score: string, trend?: 'up' | 'down' | 'stable' }[] }) {
+function RankingTable({
+  title,
+  icon: Icon,
+  items,
+}: {
+  title: string;
+  icon: any;
+  items: { name: string; score: string; trend?: "up" | "down" | "stable" }[];
+}) {
   return (
     <div className="bg-card border border-border rounded-sm overflow-hidden">
       <div className="p-4 bg-military-green/10 border-b border-border flex items-center gap-3">
@@ -25,14 +31,18 @@ function RankingTable({ title, icon: Icon, items }: { title: string, icon: any, 
           <tr className="border-b border-border bg-coal/50">
             <th className="p-4 text-[10px] font-mono text-muted-foreground uppercase tracking-widest w-16">Pos</th>
             <th className="p-4 text-[10px] font-mono text-muted-foreground uppercase tracking-widest">Jogador</th>
-            <th className="p-4 text-[10px] font-mono text-muted-foreground uppercase tracking-widest text-right">Score</th>
+            <th className="p-4 text-[10px] font-mono text-muted-foreground uppercase tracking-widest text-right">
+              Score
+            </th>
           </tr>
         </thead>
         <tbody>
           {items.map((item, index) => (
             <tr key={item.name} className="border-b border-border/50 hover:bg-military-green/5 transition-colors group">
               <td className="p-4 font-mono text-sm">
-                <div className={`w-6 h-6 flex items-center justify-center rounded-sm ${index === 0 ? 'bg-sand text-coal' : index === 1 ? 'bg-off-white/20 text-off-white' : index === 2 ? 'bg-burnt-red/20 text-burnt-red' : 'text-muted-foreground'}`}>
+                <div
+                  className={`w-6 h-6 flex items-center justify-center rounded-sm ${index === 0 ? "bg-sand text-coal" : index === 1 ? "bg-off-white/20 text-off-white" : index === 2 ? "bg-burnt-red/20 text-burnt-red" : "text-muted-foreground"}`}
+                >
                   {index + 1}
                 </div>
               </td>
@@ -52,7 +62,7 @@ function Rankings() {
     { name: "--", score: "--" },
     { name: "--", score: "--" },
     { name: "--", score: "--" },
-    { name: "--", score: "--" }
+    { name: "--", score: "--" },
   ];
 
   const killRank = [
@@ -60,7 +70,7 @@ function Rankings() {
     { name: "--", score: "--" },
     { name: "--", score: "--" },
     { name: "--", score: "--" },
-    { name: "--", score: "--" }
+    { name: "--", score: "--" },
   ];
 
   const flagRank = [
@@ -68,19 +78,19 @@ function Rankings() {
     { name: "--", score: "--" },
     { name: "--", score: "--" },
     { name: "--", score: "--" },
-    { name: "--", score: "--" }
+    { name: "--", score: "--" },
   ];
 
   return (
     <div className="min-h-screen bg-coal flex flex-col">
       <Navbar />
-      
+
       <main className="flex-grow pt-32 pb-24 px-4">
         <div className="max-w-7xl mx-auto">
           <div className="text-center mb-16">
             <h1 className="text-5xl md:text-6xl mb-4 flex items-center justify-center gap-4">
               <Trophy className="w-12 h-12 text-sand" />
-              Rankings
+              Rankings [Página em Construção]
             </h1>
             <p className="text-xl text-sand italic">"A excelência no campo de batalha."</p>
             <div className="w-24 h-1 bg-burnt-red mx-auto mt-6"></div>
@@ -96,7 +106,8 @@ function Rankings() {
             <ShieldCheck className="w-12 h-12 text-military-green mx-auto mb-4 opacity-50" />
             <h3 className="text-2xl mb-2 italic">Aguardando a Grande Batalha</h3>
             <p className="text-muted-foreground max-w-2xl mx-auto text-sm">
-              Os rankings acima utilizam nomes e dados fictícios para esta sprint. As posições oficiais serão determinadas após a análise detalhada dos logs do servidor privado.
+              Os rankings acima utilizam nomes e dados fictícios para esta sprint. As posições oficiais serão
+              determinadas após a análise detalhada dos logs do servidor privado.
             </p>
             <div className="absolute top-0 right-0 p-4 font-mono text-[10px] text-muted-foreground/20 uppercase">
               REGISTRO INTERNO // DEA
