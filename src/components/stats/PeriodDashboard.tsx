@@ -3,8 +3,6 @@ import { useQuery } from "@tanstack/react-query";
 import {
   Ban,
   CalendarDays,
-  ChevronLeft,
-  ChevronRight,
   Crown,
   Flag,
   Map as MapIcon,
@@ -15,7 +13,9 @@ import {
 } from "lucide-react";
 import { CartesianGrid, Line, LineChart, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
 import { MapIdentityLabel, PlayerIdentity } from "@/components/stats/PlayerIdentity";
+import { MonthPickerButton, TemporalNav, YearPickerSelect } from "@/components/stats/TemporalNav";
 import { fetchPeriodData, fetchPeriodRefs, type PeriodData, type PeriodKind } from "@/lib/dea/period.queries";
+import { NO_MATCHES_MESSAGE, PUBLIC_LABELS as L, isValidKey, neighbors } from "@/lib/dea/temporal";
 
 interface PeriodDashboardProps {
   kind: PeriodKind;
@@ -28,16 +28,17 @@ const integer = (value: number) => value.toLocaleString("pt-BR");
 export function PeriodDashboard({ kind, requestedPeriod, onPeriodChange }: PeriodDashboardProps) {
   const refsQuery = useQuery({ queryKey: ["dea", "periods", kind], queryFn: () => fetchPeriodRefs(kind) });
   const refs = refsQuery.data ?? [];
-  const current = useMemo(() => refs.find((item) => item.key === requestedPeriod) ?? refs[0], [refs, requestedPeriod]);
+  const keys = useMemo(() => refs.map((r) => r.key), [refs]);
+  const selectedKey = isValidKey(kind, requestedPeriod) ? requestedPeriod : refs[0]?.key;
+  const current = useMemo(() => refs.find((item) => item.key === selectedKey), [refs, selectedKey]);
   const dataQuery = useQuery({
     queryKey: ["dea", "period", kind, current?.key],
     queryFn: () => fetchPeriodData(kind, current?.key ?? ""),
     enabled: Boolean(current),
   });
-  const index = current ? refs.findIndex((item) => item.key === current.key) : -1;
-  const newer = index > 0 ? refs[index - 1] : undefined;
-  const older = index >= 0 && index < refs.length - 1 ? refs[index + 1] : undefined;
+  const { newer, older } = selectedKey ? neighbors(keys, selectedKey) : { newer: undefined, older: undefined };
   const title = kind === "month" ? "Resultados por Mês" : "Resultados por Ano";
+  const scope = kind === "month" ? "mensal" : "anual";
 
   return (
     <div className="min-w-0">
@@ -50,44 +51,35 @@ export function PeriodDashboard({ kind, requestedPeriod, onPeriodChange }: Perio
           <h1 className="text-4xl sm:text-5xl md:text-6xl">{title}</h1>
           <p className="mt-3 text-muted-foreground italic">Cada noite conta uma parte da história.</p>
         </div>
-        {current && (
-          <div className="w-full sm:w-auto bg-card/70 border border-border rounded-sm px-3 py-3 sm:min-w-[15rem]">
-            <div className="grid grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-2">
-              <button
-                type="button"
-                onClick={() => older && onPeriodChange(older.key)}
-                disabled={!older}
-                aria-label={`Período ${kind === "month" ? "mensal" : "anual"} anterior`}
-                className="p-1 border border-border rounded-sm text-muted-foreground hover:text-off-white disabled:opacity-30"
-              >
-                <ChevronLeft className="w-4 h-4" />
-              </button>
-              <span className="truncate text-center font-display text-lg sm:text-2xl text-off-white">
-                {current.label}
-              </span>
-              <button
-                type="button"
-                onClick={() => newer && onPeriodChange(newer.key)}
-                disabled={!newer}
-                aria-label={`Próximo período ${kind === "month" ? "mensal" : "anual"}`}
-                className="p-1 border border-border rounded-sm text-muted-foreground hover:text-off-white disabled:opacity-30"
-              >
-                <ChevronRight className="w-4 h-4" />
-              </button>
-            </div>
-            <div className="mt-2 text-center text-[10px] font-mono uppercase tracking-widest text-muted-foreground">
-              {current.sessions} {current.sessions === 1 ? "noite consolidada" : "noites consolidadas"}
-            </div>
-          </div>
+        {selectedKey && (
+          <TemporalNav
+            prevLabel={`Período ${scope} anterior`}
+            nextLabel={`Próximo período ${scope}`}
+            onPrev={older ? () => onPeriodChange(older) : undefined}
+            onNext={newer ? () => onPeriodChange(newer) : undefined}
+            picker={
+              kind === "month" ? (
+                <MonthPickerButton value={selectedKey} availableKeys={keys} onSelect={onPeriodChange} />
+              ) : (
+                <YearPickerSelect value={selectedKey} availableKeys={keys} onSelect={onPeriodChange} />
+              )
+            }
+            sublabel={
+              current
+                ? `${current.sessions} ${current.sessions === 1 ? "noite consolidada" : "noites consolidadas"}`
+                : "Sem partidas"
+            }
+          />
         )}
       </header>
       {refsQuery.isLoading && <p className="font-mono text-sm text-muted-foreground">Carregando períodos...</p>}
       {!refsQuery.isLoading && refs.length === 0 && <EmptyPeriod text="Nenhum período consolidado disponível." />}
+      {!refsQuery.isLoading && refs.length > 0 && selectedKey && !current && <EmptyPeriod text={NO_MATCHES_MESSAGE} />}
       {current && dataQuery.isLoading && (
         <p className="font-mono text-sm text-muted-foreground">Montando o arquivo do período...</p>
       )}
       {dataQuery.isError && <EmptyPeriod text="Não foi possível carregar este período." />}
-      {dataQuery.data && <PeriodReport data={dataQuery.data} />}
+      {current && dataQuery.data && <PeriodReport data={dataQuery.data} />}
     </div>
   );
 }
@@ -129,10 +121,10 @@ function PeriodReport({ data }: { data: PeriodData }) {
       <section className="grid grid-cols-2 md:grid-cols-3 xl:grid-cols-5 gap-4">
         <Metric label="Noites" value={data.totals.nights} icon={CalendarDays} />
         <Metric label="Mapas" value={data.totals.maps} icon={MapIcon} />
-        <Metric label="Partidas" value={data.totals.rounds} icon={Swords} />
+        <Metric label={L.rounds} value={data.totals.rounds} icon={Swords} />
         <Metric label="Jogadores" value={data.totals.players} icon={Users} />
-        <Metric label="Mortes Registradas" value={data.totals.kills} icon={Target} tone="red" />
-        <Metric label="Amigos Mortos" value={data.totals.team_kills} icon={ShieldAlert} tone="red" />
+        <Metric label={L.kills} value={data.totals.kills} icon={Target} tone="red" />
+        <Metric label={L.teamKills} value={data.totals.team_kills} icon={ShieldAlert} tone="red" />
         <Metric label="Bandeiras" value={data.totals.captures} icon={Flag} />
         <Metric label="Bloqueios" value={data.totals.capblocks} icon={Ban} tone="green" />
         <Metric label="Conquistas" value={data.totals.conquests} icon={Crown} />
@@ -156,9 +148,9 @@ function PeriodReport({ data }: { data: PeriodData }) {
                   <th className="py-2 text-center">V.Bônus</th>
                   <th className="py-2 text-center">Bandeiras</th>
                   <th className="py-2 text-center">Bloqueios</th>
-                  <th className="py-2 text-center">Kills</th>
-                  <th className="py-2 text-center">Mortes</th>
-                  <th className="py-2 text-center">TK</th>
+                  <th className="py-2 text-center">{L.kills}</th>
+                  <th className="py-2 text-center">{L.deaths}</th>
+                  <th className="py-2 text-center whitespace-nowrap">{L.teamKills}</th>
                   <th className="py-2 text-center">K/D</th>
                   <th className="py-2 text-center">V+B+B</th>
                 </tr>
@@ -189,7 +181,7 @@ function PeriodReport({ data }: { data: PeriodData }) {
         </div>
         <div className="bg-card/60 border border-border rounded-sm p-6">
           <h2 className="text-2xl">Vitórias por Equipe</h2>
-          <p className="text-sm text-muted-foreground italic mb-8">Rounds vencidos no período.</p>
+          <p className="text-sm text-muted-foreground italic mb-8">Partidas vencidas no período.</p>
           <div className="space-y-8">
             {[
               { label: "Americano", value: allies?.rounds_won ?? 0, color: "bg-military-green" },
@@ -219,7 +211,7 @@ function PeriodReport({ data }: { data: PeriodData }) {
         <div className="bg-card/60 border border-border rounded-sm p-4 sm:p-6 min-w-0">
           <h2 className="text-2xl">Evolução do Período</h2>
           <p className="text-sm text-muted-foreground italic mb-6">
-            Kills e bandeiras consolidadas {data.kind === "month" ? "por noite" : "por mês"}.
+            Matou e bandeiras consolidadas {data.kind === "month" ? "por noite" : "por mês"}.
           </p>
           <div className="h-72">
             <ResponsiveContainer width="100%" height="100%">
@@ -230,7 +222,7 @@ function PeriodReport({ data }: { data: PeriodData }) {
                 <Tooltip
                   contentStyle={{ background: "var(--card)", border: "1px solid var(--border)", fontSize: 12 }}
                 />
-                <Line type="monotone" dataKey="kills" name="Kills" stroke="var(--color-burnt-red)" strokeWidth={2} />
+                <Line type="monotone" dataKey="kills" name={L.kills} stroke="var(--color-burnt-red)" strokeWidth={2} />
                 <Line type="monotone" dataKey="captures" name="Bandeiras" stroke="var(--color-sand)" strokeWidth={2} />
               </LineChart>
             </ResponsiveContainer>
@@ -246,7 +238,7 @@ function PeriodReport({ data }: { data: PeriodData }) {
                   <tr className="text-[10px] font-mono uppercase text-muted-foreground border-b border-border">
                     <th className="py-2 text-left">Mapa</th>
                     <th className="py-2 text-center">Vezes</th>
-                    <th className="py-2 text-center">Rounds</th>
+                    <th className="py-2 text-center">{L.rounds}</th>
                     <th className="py-2 text-center">Americano</th>
                     <th className="py-2 text-center">Alemão</th>
                     <th className="py-2 text-center">Empates</th>

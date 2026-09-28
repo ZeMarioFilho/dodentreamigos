@@ -68,8 +68,8 @@ function Estatisticas() {
           <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-4 mb-8">
             <StatCard label="Noites Jogadas" value="--" icon={Users} reference="DEA-NGT" />
             <StatCard label="Mapas Jogados" value="--" icon={Map} color="sand" reference="DEA-MAP" />
-            <StatCard label="Rounds" value="--" icon={Sword} reference="DEA-RND" />
-            <StatCard label="Total Kills" value="--" icon={Target} color="red" reference="DEA-KIL" />
+            <StatCard label="Partidas" value="--" icon={Sword} reference="DEA-RND" />
+            <StatCard label="Total Matou" value="--" icon={Target} color="red" reference="DEA-KIL" />
             <StatCard label="Bandeiras" value="--" icon={Flag} color="sand" reference="DEA-CAP" />
           </div>
 

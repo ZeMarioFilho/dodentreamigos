@@ -132,6 +132,6 @@ describe("resenha — fatos da noite", () => {
   it("não inventa estatísticas: o prompt repete os números recebidos", () => {
     const prompt = buildRecapPrompt(buildRecapFacts(input()));
     expect(prompt).toContain("7022 pontos de score");
-    expect(prompt).toContain("2 mapas, 7 rounds");
+    expect(prompt).toContain("2 mapas, 7 partidas");
   });
 });

@@ -69,7 +69,7 @@ export function MapIdentityLabel({ identity, thumb = false }: { identity: MapIde
         ))}
       <span className="min-w-0 leading-tight">
         <span className="block truncate text-off-white">{identity.name}</span>
-        {identity.secondary && <span className="block truncate text-[10px] font-mono text-muted-foreground">{identity.secondary}</span>}
+        {identity.secondary && <span className="block truncate text-[10px] font-mono text-muted-foreground">Código: {identity.secondary}</span>}
       </span>
     </span>
   );

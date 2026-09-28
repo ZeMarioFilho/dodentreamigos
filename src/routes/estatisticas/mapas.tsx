@@ -30,9 +30,9 @@ function MapCard({ m }: { m: PublicMap }) {
       </div>
       <div className="p-4">
         <h3 className="text-lg text-off-white truncate group-hover:text-sand transition-colors">{m.identity.name}</h3>
-        <p className="font-mono text-[10px] text-muted-foreground truncate mb-4">{m.identity.secondary ?? "\u00a0"}</p>
+        <p className="font-mono text-[10px] text-muted-foreground truncate mb-4">{m.identity.secondary ? `Código: ${m.identity.secondary}` : "\u00a0"}</p>
         <div className="grid grid-cols-2 gap-2 text-[10px] font-mono uppercase text-muted-foreground">
-          <div className="flex justify-between border-b border-border/50 pb-1"><span>Rounds:</span><span className="text-sand">{played ? m.rounds : "--"}</span></div>
+          <div className="flex justify-between border-b border-border/50 pb-1"><span>Partidas:</span><span className="text-sand">{played ? m.rounds : "--"}</span></div>
           <div className="flex justify-between border-b border-border/50 pb-1"><span>Noites:</span><span className="text-sand">{played ? m.sessions : "--"}</span></div>
           <div className="flex justify-between border-b border-border/50 pb-1"><span>Allies:</span><span className="text-military-green">{played ? m.allies_wins : "--"}</span></div>
           <div className="flex justify-between border-b border-border/50 pb-1"><span>Axis:</span><span className="text-burnt-red">{played ? m.axis_wins : "--"}</span></div>
@@ -75,7 +75,7 @@ function Mapas() {
               <div>
                 <h3 className="text-2xl mb-4">Nossa história também está nos logs</h3>
                 <p className="text-muted-foreground text-sm leading-relaxed max-w-3xl">
-                  Rounds e vitórias por equipe vêm das estatísticas consolidadas de cada noite. Mapas ainda não jogados aparecem com "--".
+                  Partidas e vitórias por equipe vêm das estatísticas consolidadas de cada noite. Mapas ainda não jogados aparecem com "--".
                 </p>
               </div>
             </div>

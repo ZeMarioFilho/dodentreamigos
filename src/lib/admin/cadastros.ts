@@ -98,7 +98,8 @@ export function resolveMapIdentity(m: MapIdentitySource | null | undefined): Map
   const primary = (m?.map_images ?? []).find((i) => i.is_active && i.is_primary && i.image_url);
   return {
     name: dea || technical,
-    secondary: dea && dea !== technical ? technical : null,
+    // Informação secundária pública = código técnico real do mapa (ex.: 415vire_b6).
+    secondary: m?.code?.trim() && m.code.trim() !== (dea || technical) ? m.code.trim() : null,
     code: m?.code ?? "",
     imageUrl: primary?.image_url ?? null,
   };

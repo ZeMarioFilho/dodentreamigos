@@ -177,7 +177,7 @@ export function buildRecapPrompt(facts: RecapFacts): string {
   const lines: string[] = [];
   lines.push(`DATA DA NOITE: ${facts.game_date}`);
   lines.push(
-    `TOTAIS: ${facts.totals.maps} mapas, ${facts.totals.rounds} rounds, ${facts.totals.players} jogadores, ` +
+    `TOTAIS: ${facts.totals.maps} mapas, ${facts.totals.rounds} partidas, ${facts.totals.players} jogadores, ` +
       `${facts.totals.kills} kills, ${facts.totals.deaths} mortes, ${facts.totals.team_kills} team kills, ` +
       `${facts.totals.captures} bandeiras, ${facts.totals.capblocks} bloqueios, ${facts.totals.conquests} conquistas.`,
   );
@@ -185,14 +185,14 @@ export function buildRecapPrompt(facts: RecapFacts): string {
   lines.push("EQUIPES:");
   for (const t of facts.teams) {
     lines.push(
-      `- ${TEAM_LABEL[t.team] ?? t.team}: ${t.rounds_won} vitórias, ${t.rounds_lost} derrotas, ${t.rounds_draw} empates em ${t.rounds} rounds.`,
+      `- ${TEAM_LABEL[t.team] ?? t.team}: ${t.rounds_won} vitórias, ${t.rounds_lost} derrotas, ${t.rounds_draw} empates em ${t.rounds} partidas.`,
     );
   }
 
   lines.push("MAPAS (ordem cronológica):");
   for (const m of facts.maps) {
     lines.push(
-      `- ${m.sequence}. ${m.name}: ${m.rounds} rounds (Americanos ${m.allies_wins} x ${m.axis_wins} Alemães, ${m.draws} empates).`,
+      `- ${m.sequence}. ${m.name}: ${m.rounds} partidas (Americanos ${m.allies_wins} x ${m.axis_wins} Alemães, ${m.draws} empates).`,
     );
   }
 

@@ -29,12 +29,12 @@ describe("identidade pública DEA", () => {
   it("7. mapa com dea_name mostra nome DEA", () => {
     const v = resolveMapIdentity({ code: "dod_vire", name: "415vire B6", dea_name: "Vire" });
     expect(v.name).toBe("Vire");
-    expect(v.secondary).toBe("415vire B6");
+    expect(v.secondary).toBe("dod_vire");
   });
   it("8. mapa sem dea_name mostra nome técnico", () => {
     const v = resolveMapIdentity({ code: "dod_vire", name: "415vire B6" });
     expect(v.name).toBe("415vire B6");
-    expect(v.secondary).toBeNull();
+    expect(v.secondary).toBe("dod_vire");
   });
   it("9. mapa com imagem principal mostra imagem", () => {
     const v = resolveMapIdentity({

@@ -20,9 +20,12 @@ import { LineChart, Line, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContai
 import { PlayerIdentity } from "@/components/stats/PlayerIdentity";
 import { fetchDayData, fetchDaySessions, type DayData, type DaySessionRef } from "@/lib/dea/day.queries";
 import { fetchDayRecap } from "@/lib/dea/recap.queries";
+import { DayPickerButton, TemporalNav } from "@/components/stats/TemporalNav";
+import { NO_MATCHES_MESSAGE, PUBLIC_LABELS as L, findByDate, isValidKey, neighbors } from "@/lib/dea/temporal";
 
 const searchSchema = z.object({
   session: fallback(z.string(), "").default(""),
+  data: fallback(z.string(), "").default(""),
 });
 
 export const Route = createFileRoute("/estatisticas/dia")({
@@ -99,14 +102,18 @@ function SummaryCard({
 
 function ResultadosPorDia() {
   const navigate = useNavigate({ from: "/estatisticas/dia" });
-  const { session: sessionParam } = Route.useSearch();
+  const { session: sessionParam, data: dateParam } = Route.useSearch();
 
   const sessionsQuery = useQuery({ queryKey: ["dea", "day", "sessions"], queryFn: fetchDaySessions });
   const sessions = sessionsQuery.data ?? [];
   const consolidated = useMemo(() => sessions.filter((s) => s.has_snapshot), [sessions]);
 
-  const current =
-    consolidated.find((s) => s.id === sessionParam) ?? sessions.find((s) => s.id === sessionParam) ?? consolidated[0];
+  const requestedDate = isValidKey("day", dateParam) ? dateParam : "";
+  const current = requestedDate
+    ? findByDate(consolidated, requestedDate) ?? findByDate(sessions, requestedDate)
+    : consolidated.find((s) => s.id === sessionParam) ?? sessions.find((s) => s.id === sessionParam) ?? consolidated[0];
+  const selectedDate = current?.game_date ?? requestedDate;
+  const noMatch = Boolean(requestedDate) && !current && !sessionsQuery.isLoading;
 
   const dayQuery = useQuery({
     queryKey: ["dea", "day", current?.id],
@@ -115,9 +122,18 @@ function ResultadosPorDia() {
   });
 
   const index = current ? consolidated.findIndex((s) => s.id === current.id) : -1;
-  const newer = index > 0 ? consolidated[index - 1] : undefined;
-  const older = index >= 0 && index < consolidated.length - 1 ? consolidated[index + 1] : undefined;
-  const go = (s?: DaySessionRef) => s && navigate({ search: { session: s.id } });
+  let newer: DaySessionRef | undefined;
+  let older: DaySessionRef | undefined;
+  if (index >= 0) {
+    newer = index > 0 ? consolidated[index - 1] : undefined;
+    older = index < consolidated.length - 1 ? consolidated[index + 1] : undefined;
+  } else if (selectedDate) {
+    const n = neighbors(consolidated.map((s) => s.game_date), selectedDate);
+    newer = n.newer ? findByDate(consolidated, n.newer) : undefined;
+    older = n.older ? findByDate(consolidated, n.older) : undefined;
+  }
+  const go = (s?: DaySessionRef) => s && navigate({ search: { session: s.id, data: "" } });
+  const pickDate = (iso: string) => navigate({ search: { session: "", data: iso } });
 
   return (
     <div className="min-w-0">
@@ -131,36 +147,25 @@ function ResultadosPorDia() {
           <p className="mt-3 text-muted-foreground italic">Uma noite de jogo. Muitas histórias.</p>
         </div>
 
-        {current && (
-          <div className="bg-card/70 border border-border rounded-sm px-4 py-3 min-w-[13rem] sm:min-w-[16rem]">
-            <div className="flex items-center justify-between gap-4">
-              <button
-                type="button"
-                onClick={() => go(older)}
-                disabled={!older}
-                aria-label="Noite anterior"
-                className="p-1 border border-border rounded-sm text-muted-foreground hover:text-off-white hover:border-sand/50 disabled:opacity-30 transition-colors"
-              >
-                <ChevronLeft className="w-4 h-4" />
-              </button>
-              <span className="font-display text-2xl text-off-white tracking-wider">
-                {formatDateLabel(current.game_date)}
-              </span>
-              <button
-                type="button"
-                onClick={() => go(newer)}
-                disabled={!newer}
-                aria-label="Próxima noite"
-                className="p-1 border border-border rounded-sm text-muted-foreground hover:text-off-white hover:border-sand/50 disabled:opacity-30 transition-colors"
-              >
-                <ChevronRight className="w-4 h-4" />
-              </button>
-            </div>
-            <div className="mt-2 text-center text-[10px] font-mono uppercase tracking-widest text-muted-foreground">
-              {weekday(current.game_date)}
-              {clockRange(current) ? ` • ${clockRange(current)}` : ""}
-            </div>
-          </div>
+        {selectedDate && (
+          <TemporalNav
+            prevLabel="Noite anterior"
+            nextLabel="Próxima noite"
+            onPrev={older ? () => go(older) : undefined}
+            onNext={newer ? () => go(newer) : undefined}
+            picker={
+              <DayPickerButton
+                value={selectedDate}
+                markedDates={consolidated.map((s) => s.game_date)}
+                onSelect={pickDate}
+              />
+            }
+            sublabel={
+              current
+                ? `${weekday(current.game_date)}${clockRange(current) ? ` • ${clockRange(current)}` : ""}`
+                : weekday(selectedDate)
+            }
+          />
         )}
       </header>
 
@@ -169,6 +174,8 @@ function ResultadosPorDia() {
       {!sessionsQuery.isLoading && consolidated.length === 0 && (
         <EmptyState title="Não há noites de jogo disponíveis." />
       )}
+
+      {noMatch && <EmptyState title={NO_MATCHES_MESSAGE} />}
 
       {current && dayQuery.isLoading && (
         <p className="font-mono text-sm text-muted-foreground">Abrindo o arquivo desta noite...</p>
@@ -207,10 +214,10 @@ function DayReport({ data }: { data: DayData }) {
     <div className="space-y-16">
       <section className="grid grid-cols-2 md:grid-cols-4 2xl:grid-cols-8 gap-4">
         <SummaryCard label="Mapas" value={data.totals.maps} icon={MapIcon} />
-        <SummaryCard label="Partidas" value={data.totals.rounds} icon={Swords} />
+        <SummaryCard label={L.rounds} value={data.totals.rounds} icon={Swords} />
         <SummaryCard label="Jogadores" value={data.players.length} icon={Users} />
-        <SummaryCard label="Mortes Registradas" value={data.totals.kills} icon={Target} tone="red" />
-        <SummaryCard label="Amigos Mortos" value={data.totals.team_kills} icon={ShieldAlert} tone="red" />
+        <SummaryCard label={L.kills} value={data.totals.kills} icon={Target} tone="red" />
+        <SummaryCard label={L.teamKills} value={data.totals.team_kills} icon={ShieldAlert} tone="red" />
         <SummaryCard label="Bandeiras" value={data.totals.captures} icon={Flag} />
         <SummaryCard label="Bloqueios" value={data.totals.capblocks} icon={Ban} tone="green" />
         <SummaryCard label="Conquistas" value={data.totals.conquests} icon={Crown} />
@@ -233,9 +240,9 @@ function DayReport({ data }: { data: DayData }) {
                   <th className="text-center py-2 px-2">V.Bônus</th>
                   <th className="text-center py-2 px-2">Bandeiras</th>
                   <th className="text-center py-2 px-2">Bloqueios</th>
-                  <th className="text-center py-2 px-2">Matou</th>
-                  <th className="text-center py-2 px-2">Morreu</th>
-                  <th className="text-center py-2 px-2">TK</th>
+                  <th className="text-center py-2 px-2">{L.kills}</th>
+                  <th className="text-center py-2 px-2">{L.deaths}</th>
+                  <th className="text-center py-2 px-2 whitespace-nowrap">{L.teamKills}</th>
                   <th className="text-center py-2 px-2">K/D</th>
                   <th className="text-center py-2 px-2">Mapas</th>
                   <th className="text-center py-2 pl-2">V+B+B</th>
@@ -415,7 +422,7 @@ function DayReport({ data }: { data: DayData }) {
       </section>
 
       <section className="bg-card/60 border border-border rounded-sm p-6 min-w-0">
-        <h2 className="text-xl">Rounds Vencidos</h2>
+        <h2 className="text-xl">{L.roundsWon}</h2>
         <p className="text-sm text-muted-foreground italic mb-6">
           Como as vitórias foram construídas ao longo da noite.
         </p>
@@ -427,12 +434,12 @@ function DayReport({ data }: { data: DayData }) {
                 <XAxis
                   dataKey="round"
                   tick={{ fontSize: 10, fill: "var(--muted-foreground)" }}
-                  tickFormatter={(v) => `R${v}`}
+                  tickFormatter={(v) => `P${v}`}
                 />
                 <YAxis allowDecimals={false} tick={{ fontSize: 10, fill: "var(--muted-foreground)" }} />
                 <Tooltip
                   contentStyle={{ background: "var(--card)", border: "1px solid var(--border)", fontSize: 12 }}
-                  labelFormatter={(v) => `Round ${v}`}
+                  labelFormatter={(v) => `${L.round} ${v}`}
                 />
                 <Legend wrapperStyle={{ fontSize: 10 }} />
                 {data.winPlayers.map((p, i) => (
@@ -449,7 +456,7 @@ function DayReport({ data }: { data: DayData }) {
             </ResponsiveContainer>
           </div>
         ) : (
-          <p className="font-mono text-xs text-muted-foreground">Nenhum round vencido registrado nesta noite.</p>
+          <p className="font-mono text-xs text-muted-foreground">Nenhuma partida vencida registrada nesta noite.</p>
         )}
       </section>
 
@@ -579,10 +586,10 @@ function MapsCarousel({ maps }: { maps: DayData["maps"] }) {
             <div className="p-4">
               <h3 className="text-lg text-off-white truncate">{m.name}</h3>
               {m.technical_name && (
-                <p className="font-mono text-[10px] text-muted-foreground truncate">{m.technical_name}</p>
+                <p className="font-mono text-[10px] text-muted-foreground truncate">{L.mapCode}: {m.technical_name}</p>
               )}
               <p className="font-mono text-[10px] uppercase tracking-widest text-muted-foreground mb-3">
-                {m.rounds} rounds
+                {m.rounds} {m.rounds === 1 ? "partida" : "partidas"}
               </p>
               <div className="grid grid-cols-3 gap-2 text-center">
                 <div>
