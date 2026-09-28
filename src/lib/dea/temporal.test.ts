@@ -51,6 +51,8 @@ describe("terminologia pública", () => {
   const files = [
     "src/routes/estatisticas/dia.tsx",
     "src/components/stats/PeriodDashboard.tsx",
+    "src/components/stats/StatsBlocks.tsx",
+    "src/components/stats/MapDetailPanel.tsx",
     "src/routes/estatisticas/mapas.tsx",
     "src/routes/estatisticas/index.tsx",
   ].map((f) => readFileSync(f, "utf8"));

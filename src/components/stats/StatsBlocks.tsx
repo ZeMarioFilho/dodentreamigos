@@ -365,7 +365,7 @@ export function EvolutionChart({
           <YAxis allowDecimals={false} tick={{ fontSize: 10, fill: "var(--muted-foreground)" }} tickFormatter={yFormat ?? ((v: number) => String(v))} />
           <Tooltip
             contentStyle={{ background: "var(--popover)", border: "1px solid var(--border)", fontSize: 12 }}
-            labelFormatter={(v) => (labelPrefix ? `${labelPrefix} ${xFormat ? xFormat(v) : v}` : String(v))}
+            labelFormatter={(v) => `${labelPrefix ? `${labelPrefix} ` : ""}${xFormat ? xFormat(v) : v}`}
           />
           <Legend wrapperStyle={{ fontSize: 10 }} />
           {series.map((p, i) => (

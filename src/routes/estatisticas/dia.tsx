@@ -273,7 +273,7 @@ function DayReport({ data }: { data: DayData }) {
         </Panel>
         <Panel icon={LineIcon} title={L.roundsWon} subtitle="Como as vitórias foram construídas ao longo da noite." className="lg:col-span-7">
           {data.winSeries.length > 0 && data.winPlayers.length > 0 ? (
-            <EvolutionChart data={data.winSeries} xKey="round" series={data.winPlayers} xFormat={(v) => `P${v}`} labelPrefix="" />
+            <EvolutionChart data={data.winSeries} xKey="round" series={data.winPlayers} xFormat={(v) => `P${v}`} />
           ) : (
             <p className="font-mono text-xs text-muted-foreground">Nenhuma partida vencida registrada nesta noite.</p>
           )}
