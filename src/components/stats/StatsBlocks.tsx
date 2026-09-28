@@ -131,7 +131,7 @@ export function RankingTable<T>({
       <table className="hidden md:table w-full table-fixed text-[11px] lg:text-xs xl:text-sm">
         <colgroup>
           <col className="w-7" />
-          <col className="w-[18%] xl:w-[17%]" />
+          <col className="w-[16%] xl:w-[15%]" />
           {columns.map((c) => (
             <col key={c.key} />
           ))}
@@ -162,7 +162,7 @@ export function RankingTable<T>({
                 {columns.map((c) => {
                   const { text, style } = cell(c, row);
                   return (
-                    <td key={c.key} className={`py-2 px-0.5 text-center font-mono tabular-nums ${c.strong ? "text-sm xl:text-base" : ""}`} style={style}>
+                    <td key={c.key} className={`py-2 px-0.5 text-center font-mono tabular-nums ${c.strong ? "font-semibold" : ""}`} style={style}>
                       {text}
                     </td>
                   );
