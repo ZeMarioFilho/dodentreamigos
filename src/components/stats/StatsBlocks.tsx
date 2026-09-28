@@ -1,0 +1,450 @@
+/**
+ * DEA — Blocos visuais compartilhados de Dia/Mês/Ano (Heatmap DEA).
+ * Somente apresentação: recebem dados já consolidados.
+ */
+import { useRef, type CSSProperties, type ReactNode } from "react";
+import { ChevronLeft, ChevronRight, Info, Map as MapIcon } from "lucide-react";
+import { CartesianGrid, Legend, Line, LineChart, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
+import { PlayerIdentity } from "@/components/stats/PlayerIdentity";
+import type { PlayerIdentityView } from "@/lib/admin/cadastros";
+import { heatIntensity, type HumiliationMatrix } from "@/lib/dea/period.rules";
+import { PUBLIC_LABELS as L } from "@/lib/dea/temporal";
+
+export type Heat = "good" | "bad" | "gold";
+
+const HEAT_VAR: Record<Heat, string> = {
+  good: "var(--color-heat-good)",
+  bad: "var(--color-heat-bad)",
+  gold: "var(--color-heat-gold)",
+};
+
+/** Heatmap DEA: a cor fica no próprio número; o fundo permanece neutro. */
+export function heatText(values: number[], v: number, heat: Heat): CSSProperties {
+  const t = heatIntensity(values, v);
+  if (t === null) return { color: "color-mix(in oklab, var(--color-muted-foreground) 55%, transparent)" };
+  return {
+    color: `color-mix(in oklab, ${HEAT_VAR[heat]} ${Math.round(35 + t * 65)}%, var(--color-muted-foreground))`,
+    fontWeight: t >= 0.75 ? 700 : t >= 0.4 ? 600 : 400,
+  };
+}
+
+export const fmtInt = (n: number) => n.toLocaleString("pt-BR");
+export const fmtDec = (n: number) => n.toLocaleString("pt-BR", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+
+export function HelpTip({ text }: { text: string }) {
+  return (
+    <span className="group/tip relative inline-flex align-middle" tabIndex={0} aria-label={text} title={text}>
+      <Info className="w-3 h-3 text-muted-foreground/80" />
+      <span
+        role="tooltip"
+        className="pointer-events-none absolute right-0 top-5 z-30 w-60 whitespace-pre-line rounded-sm border border-border bg-popover p-3 text-left font-sans text-[11px] normal-case tracking-normal text-popover-foreground opacity-0 shadow-lg transition-opacity group-hover/tip:opacity-100 group-focus/tip:opacity-100"
+      >
+        {text}
+      </span>
+    </span>
+  );
+}
+
+export function Panel({
+  icon: Icon,
+  title,
+  subtitle,
+  actions,
+  children,
+  className = "",
+}: {
+  icon: any;
+  title: string;
+  subtitle?: string;
+  actions?: ReactNode;
+  children: ReactNode;
+  className?: string;
+}) {
+  return (
+    <section className={`min-w-0 bg-stats-panel border border-border/80 rounded-sm p-4 sm:p-6 ${className}`}>
+      <div className="flex flex-wrap items-start justify-between gap-3 mb-5">
+        <div className="flex items-start gap-3 min-w-0">
+          <Icon className="w-7 h-7 shrink-0 text-heat-gold mt-0.5" />
+          <div className="min-w-0">
+            <h2 className="text-2xl leading-none">{title}</h2>
+            {subtitle && <p className="mt-1 text-sm text-muted-foreground italic">{subtitle}</p>}
+          </div>
+        </div>
+        {actions}
+      </div>
+      {children}
+    </section>
+  );
+}
+
+export function StatCard({ label, value, icon: Icon, heat, tip }: { label: string; value: number; icon: any; heat?: Heat; tip?: string }) {
+  const color = heat ? HEAT_VAR[heat] : "var(--color-off-white)";
+  return (
+    <div className="relative overflow-hidden bg-stats-panel border border-border/80 rounded-sm px-4 py-4">
+      <Icon className="absolute -bottom-2 -right-1 w-12 h-12 opacity-[0.08] text-sand" />
+      <div className="text-3xl xl:text-4xl font-display leading-none" style={{ color }}>
+        {fmtInt(value)}
+      </div>
+      <div className="mt-2 flex items-center gap-1 text-[10px] font-mono uppercase tracking-[0.18em] text-muted-foreground">
+        {label}
+        {tip && <HelpTip text={tip} />}
+      </div>
+    </div>
+  );
+}
+
+export interface RankColumn<T> {
+  key: string;
+  label: string;
+  tip?: string;
+  value: (row: T) => number;
+  format?: (n: number) => string;
+  heat?: Heat | false;
+  strong?: boolean;
+}
+
+/** Ranking responsivo: tabela fluida (sem rolagem horizontal) no tablet/desktop; cards no celular. */
+export function RankingTable<T>({
+  rows,
+  rowKey,
+  identity,
+  position,
+  columns,
+}: {
+  rows: T[];
+  rowKey: (row: T) => string;
+  identity: (row: T) => PlayerIdentityView;
+  position: (row: T, index: number) => number;
+  columns: RankColumn<T>[];
+}) {
+  const colValues = Object.fromEntries(columns.map((c) => [c.key, rows.map(c.value)]));
+  const cell = (c: RankColumn<T>, row: T) => {
+    const v = c.value(row);
+    return {
+      text: (c.format ?? fmtInt)(v),
+      style: c.heat === false ? undefined : heatText(colValues[c.key]!, v, c.heat ?? "good"),
+    };
+  };
+
+  return (
+    <>
+      <table className="hidden md:table w-full table-fixed text-[11px] lg:text-xs xl:text-sm">
+        <colgroup>
+          <col className="w-7" />
+          <col className="w-[18%] xl:w-[17%]" />
+          {columns.map((c) => (
+            <col key={c.key} />
+          ))}
+        </colgroup>
+        <thead>
+          <tr className="text-[9px] xl:text-[10px] font-mono uppercase tracking-wider text-muted-foreground border-b border-border">
+            <th className="py-2 text-center font-normal">#</th>
+            <th className="py-2 pl-1 text-left font-normal">Jogador</th>
+            {columns.map((c) => (
+              <th key={c.key} className="py-2 px-0.5 text-center font-normal leading-tight break-words">
+                <span className="inline-flex items-center justify-center gap-1">
+                  {c.label}
+                  {c.tip && <HelpTip text={c.tip} />}
+                </span>
+              </th>
+            ))}
+          </tr>
+        </thead>
+        <tbody>
+          {rows.map((row, i) => {
+            const pos = position(row, i);
+            return (
+              <tr key={rowKey(row)} className={`border-b border-border/40 hover:bg-military-green/10 ${pos === 1 ? "bg-sand/[0.05]" : ""}`}>
+                <td className={`py-2 text-center font-mono ${pos === 1 ? "text-heat-gold" : "text-muted-foreground"}`}>{pos}</td>
+                <td className="py-2 pl-1 min-w-0">
+                  <PlayerIdentity identity={identity(row)} highlight={pos === 1} />
+                </td>
+                {columns.map((c) => {
+                  const { text, style } = cell(c, row);
+                  return (
+                    <td key={c.key} className={`py-2 px-0.5 text-center font-mono tabular-nums ${c.strong ? "text-sm xl:text-base" : ""}`} style={style}>
+                      {text}
+                    </td>
+                  );
+                })}
+              </tr>
+            );
+          })}
+        </tbody>
+      </table>
+
+      <ol className="md:hidden space-y-3">
+        {rows.map((row, i) => {
+          const pos = position(row, i);
+          const strong = columns.filter((c) => c.strong);
+          const rest = columns.filter((c) => !c.strong);
+          return (
+            <li key={rowKey(row)} className="border border-border/60 rounded-sm p-3 bg-stats-bg/60">
+              <div className="flex items-center gap-3">
+                <span className={`font-display text-2xl w-6 text-center ${pos === 1 ? "text-heat-gold" : "text-muted-foreground"}`}>{pos}</span>
+                <div className="min-w-0 flex-1">
+                  <PlayerIdentity identity={identity(row)} highlight={pos === 1} />
+                </div>
+                {strong.map((c) => {
+                  const { text, style } = cell(c, row);
+                  return (
+                    <div key={c.key} className="text-right">
+                      <div className="font-mono text-base tabular-nums" style={style}>{text}</div>
+                      <div className="text-[9px] font-mono uppercase tracking-wider text-muted-foreground">{c.label}</div>
+                    </div>
+                  );
+                })}
+              </div>
+              <dl className="mt-3 grid grid-cols-3 gap-x-3 gap-y-2">
+                {rest.map((c) => {
+                  const { text, style } = cell(c, row);
+                  return (
+                    <div key={c.key} className="min-w-0">
+                      <dt className="text-[9px] font-mono uppercase tracking-wider text-muted-foreground truncate">{c.label}</dt>
+                      <dd className="font-mono text-sm tabular-nums" style={style}>{text}</dd>
+                    </div>
+                  );
+                })}
+              </dl>
+            </li>
+          );
+        })}
+      </ol>
+    </>
+  );
+}
+
+export interface MapCardItem {
+  id: string;
+  badge?: string;
+  name: string;
+  code: string;
+  imageUrl: string | null;
+  stats: { label: string; value: number; heat?: Heat }[];
+}
+
+/** Carrossel de mapas com imagem principal ativa, Nome DEA e Código. */
+export function MapCarousel({
+  items,
+  selectedId,
+  onSelect,
+}: {
+  items: MapCardItem[];
+  selectedId?: string | null;
+  onSelect: (id: string) => void;
+}) {
+  const track = useRef<HTMLDivElement>(null);
+  const scroll = (dir: 1 | -1) => {
+    const el = track.current;
+    if (el) el.scrollBy({ left: dir * Math.max(el.clientWidth * 0.8, 280), behavior: "smooth" });
+  };
+  const arrow = "hidden sm:grid place-items-center shrink-0 w-8 self-stretch border border-border rounded-sm text-muted-foreground hover:text-off-white hover:border-sand/50 transition-colors";
+  return (
+    <div className="flex gap-2 items-stretch">
+      {items.length > 1 && (
+        <button type="button" onClick={() => scroll(-1)} aria-label="Mapas anteriores" className={arrow}>
+          <ChevronLeft className="w-4 h-4" />
+        </button>
+      )}
+      <div ref={track} className="flex-1 min-w-0 flex gap-3 overflow-x-auto no-scrollbar snap-x snap-mandatory">
+        {items.map((m) => {
+          const active = m.id === selectedId;
+          return (
+            <button
+              type="button"
+              key={m.id}
+              onClick={() => onSelect(m.id)}
+              aria-pressed={active}
+              className={`group snap-start shrink-0 w-[15rem] text-left bg-stats-bg/70 border rounded-sm overflow-hidden transition-all hover:-translate-y-0.5 ${
+                active ? "border-heat-gold" : "border-border hover:border-sand/40"
+              }`}
+            >
+              <div className="h-24 bg-coal/80 military-grid relative overflow-hidden">
+                {m.imageUrl ? (
+                  <img src={m.imageUrl} alt={m.name} loading="lazy" className="w-full h-full object-cover opacity-85 group-hover:opacity-100 transition-opacity" />
+                ) : (
+                  <MapIcon className="absolute inset-0 m-auto w-8 h-8 text-military-green/40" />
+                )}
+                {m.badge && <span className="absolute top-1 left-2 font-display text-xl text-off-white drop-shadow">{m.badge}</span>}
+              </div>
+              <div className="p-3">
+                <h3 className="text-lg leading-none text-off-white truncate">{m.name}</h3>
+                {m.code && <p className="mt-1 font-mono text-[10px] text-muted-foreground truncate">{L.mapCode}: {m.code}</p>}
+                <div className="mt-2 flex flex-wrap gap-x-3 gap-y-1 font-mono text-[10px] text-muted-foreground">
+                  {m.stats.map((s) => (
+                    <span key={s.label}>
+                      {s.label}: <span style={{ color: s.heat ? HEAT_VAR[s.heat] : "var(--color-off-white)" }}>{fmtInt(s.value)}</span>
+                    </span>
+                  ))}
+                </div>
+              </div>
+            </button>
+          );
+        })}
+      </div>
+      {items.length > 1 && (
+        <button type="button" onClick={() => scroll(1)} aria-label="Próximos mapas" className={arrow}>
+          <ChevronRight className="w-4 h-4" />
+        </button>
+      )}
+    </div>
+  );
+}
+
+/** Vitórias por equipe com os símbolos ★ Americano / ✠ Alemão. */
+export function TeamWins({ allies, axis }: { allies: number; axis: number }) {
+  const total = allies + axis;
+  const pct = (v: number) => (total ? Math.round((v / total) * 100) : 0);
+  return (
+    <div className="space-y-3">
+      {[
+        { glyph: "★", label: "Americano", sub: "Allies", v: allies, heat: "good" as Heat },
+        { glyph: "✠", label: "Alemão", sub: "Axis", v: axis, heat: "bad" as Heat },
+      ].map((t) => (
+        <div key={t.sub} className="flex items-center gap-4 border border-border/60 rounded-sm bg-stats-bg/60 p-3">
+          <span
+            aria-hidden
+            className="grid place-items-center w-12 h-12 shrink-0 rounded-full border-2 text-2xl"
+            style={{ borderColor: HEAT_VAR[t.heat], color: HEAT_VAR[t.heat] }}
+          >
+            {t.glyph}
+          </span>
+          <div className="flex-1 min-w-0">
+            <div className="font-mono text-[10px] uppercase tracking-widest text-off-white">
+              {t.label} <span className="text-muted-foreground">({t.sub})</span>
+            </div>
+            <div className="flex items-center gap-3">
+              <span className="font-display text-4xl leading-none" style={{ color: HEAT_VAR[t.heat] }}>{fmtInt(t.v)}</span>
+              <span className="font-mono text-xs text-muted-foreground w-10">{pct(t.v)}%</span>
+              <div className="flex-1 h-2.5 bg-coal/70 border border-border/60 rounded-sm overflow-hidden">
+                <div className="h-full transition-[width] duration-700" style={{ width: `${pct(t.v)}%`, background: `color-mix(in oklab, ${HEAT_VAR[t.heat]} 75%, transparent)` }} />
+              </div>
+            </div>
+          </div>
+        </div>
+      ))}
+    </div>
+  );
+}
+
+/** Cores próprias dos jogadores — discretas e contrastantes, sem depender de vermelho/verde. */
+export const SERIES_COLORS = [
+  "oklch(0.85 0.09 85)",
+  "oklch(0.72 0.11 235)",
+  "oklch(0.78 0.13 65)",
+  "oklch(0.72 0.12 300)",
+  "oklch(0.76 0.09 190)",
+  "oklch(0.74 0.1 350)",
+  "oklch(0.88 0.03 100)",
+  "oklch(0.68 0.08 260)",
+  "oklch(0.8 0.08 150)",
+  "oklch(0.7 0.1 30)",
+];
+
+export function EvolutionChart({
+  data,
+  xKey,
+  series,
+  xFormat,
+  yFormat,
+  labelPrefix,
+}: {
+  data: Record<string, number | string>[];
+  xKey: string;
+  series: string[];
+  xFormat?: (v: any) => string;
+  yFormat?: (v: number) => string;
+  labelPrefix?: string;
+}) {
+  return (
+    <div className="h-[20rem]">
+      <ResponsiveContainer width="100%" height="100%">
+        <LineChart data={data} margin={{ top: 4, right: 12, left: -12, bottom: 0 }}>
+          <CartesianGrid stroke="var(--border)" strokeDasharray="3 3" />
+          <XAxis dataKey={xKey} tick={{ fontSize: 10, fill: "var(--muted-foreground)" }} tickFormatter={xFormat} interval="preserveStartEnd" />
+          <YAxis allowDecimals={false} tick={{ fontSize: 10, fill: "var(--muted-foreground)" }} tickFormatter={yFormat} />
+          <Tooltip
+            contentStyle={{ background: "var(--popover)", border: "1px solid var(--border)", fontSize: 12 }}
+            labelFormatter={(v) => (labelPrefix ? `${labelPrefix} ${xFormat ? xFormat(v) : v}` : String(v))}
+          />
+          <Legend wrapperStyle={{ fontSize: 10 }} />
+          {series.map((p, i) => (
+            <Line key={p} type="monotone" dataKey={p} stroke={SERIES_COLORS[i % SERIES_COLORS.length]} strokeWidth={2} dot={false} />
+          ))}
+        </LineChart>
+      </ResponsiveContainer>
+    </div>
+  );
+}
+
+/** Matriz "quem humilhou quem": linhas = quem sofreu, colunas = quem realizou. */
+export function HumiliationTable({ m, empty }: { m: HumiliationMatrix; empty: string }) {
+  if (m.total === 0) return <p className="font-mono text-xs text-muted-foreground">{empty}</p>;
+  const all = m.victims.flatMap((v) => m.attackers.map((a) => m.matrix[v]?.[a] ?? 0));
+  return (
+    <div className="overflow-x-auto no-scrollbar">
+      <table className="w-full text-xs">
+        <thead>
+          <tr className="text-[9px] font-mono uppercase tracking-wider text-muted-foreground border-b border-border">
+            <th className="py-2 pr-2 text-left font-normal">
+              <span className="block">Sofreu ↓</span>
+              <span className="block">Realizou →</span>
+            </th>
+            {m.attackers.map((a) => (
+              <th key={a} className="py-2 px-1 text-center font-normal">{a}</th>
+            ))}
+            <th className="py-2 pl-2 text-center">Total</th>
+          </tr>
+        </thead>
+        <tbody>
+          {m.victims.map((v) => (
+            <tr key={v} className="border-b border-border/40">
+              <td className="py-1.5 pr-2 text-off-white whitespace-nowrap">{v}</td>
+              {m.attackers.map((a) => {
+                const n = m.matrix[v]?.[a] ?? 0;
+                return (
+                  <td key={a} className="py-1.5 px-1 text-center font-mono" style={n ? heatText(all, n, "bad") : undefined}>
+                    {n || ""}
+                  </td>
+                );
+              })}
+              <td className="py-1.5 pl-2 text-center font-mono text-heat-bad">{m.totalsByVictim[v]}</td>
+            </tr>
+          ))}
+          <tr>
+            <td className="py-1.5 pr-2 font-mono text-[10px] uppercase text-muted-foreground">Total</td>
+            {m.attackers.map((a) => (
+              <td key={a} className="py-1.5 px-1 text-center font-mono text-heat-bad">{m.totalsByAttacker[a]}</td>
+            ))}
+            <td className="py-1.5 pl-2 text-center font-mono text-off-white font-semibold">{m.total}</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  );
+}
+
+export function ConquestsTable({ rows, empty }: { rows: { nickname: string; qty: number }[]; empty: string }) {
+  if (rows.length === 0) return <p className="font-mono text-xs text-muted-foreground">{empty}</p>;
+  const values = rows.map((r) => r.qty);
+  return (
+    <table className="w-full text-sm">
+      <thead>
+        <tr className="text-[10px] font-mono uppercase tracking-widest text-muted-foreground border-b border-border">
+          <th className="text-left py-2 w-8 font-normal">#</th>
+          <th className="text-left py-2 font-normal">Jogador</th>
+          <th className="text-right py-2 font-normal">Qtd</th>
+        </tr>
+      </thead>
+      <tbody>
+        {rows.map((c, i) => (
+          <tr key={c.nickname} className="border-b border-border/40">
+            <td className="py-1.5 font-mono text-muted-foreground">{i + 1}</td>
+            <td className="py-1.5 text-off-white">{c.nickname}</td>
+            <td className="py-1.5 text-right font-mono" style={heatText(values, c.qty, "gold")}>{c.qty}</td>
+          </tr>
+        ))}
+      </tbody>
+    </table>
+  );
+}
