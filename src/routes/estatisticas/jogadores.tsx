@@ -20,7 +20,10 @@ export const Route = createFileRoute("/estatisticas/jogadores")({
 
 function PlayerCard({ player }: { player: PublicPlayer }) {
   return (
-    <div data-player-id={player.id} className="bg-card border border-border p-6 rounded-sm hover:border-sand transition-all group relative overflow-hidden">
+    <div
+      data-player-id={player.id}
+      className="bg-card border border-border p-6 rounded-sm hover:border-sand transition-all group relative overflow-hidden"
+    >
       <div className="mb-6">
         <PlayerIdentity identity={player.identity} size="lg" showSince />
       </div>
@@ -50,51 +53,51 @@ function Jogadores() {
   const { data, isLoading, error } = useQuery({ queryKey: ["public-players"], queryFn: fetchPublicPlayers });
   const members = data ?? [];
 
-
   return (
     <div className="min-w-0">
-          <div className="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-12">
-            <div>
-              <div className="flex items-center gap-2 mb-2">
-                <Users className="w-4 h-4 text-burnt-red" />
-                <span className="text-xs font-mono text-burnt-red uppercase tracking-widest">Integrantes Ativos</span>
-              </div>
-              <h1 className="text-5xl md:text-6xl">Jogadores</h1>
-            </div>
-            <div className="text-muted-foreground text-sm font-mono uppercase">
-              Total: {isLoading ? "…" : members.length}
-            </div>
+      <div className="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-12">
+        <div>
+          <div className="flex items-center gap-2 mb-2">
+            <Users className="w-4 h-4 text-burnt-red" />
+            <span className="text-xs font-mono text-burnt-red uppercase tracking-widest">Integrantes Ativos</span>
           </div>
+          <h1 className="text-5xl md:text-6xl">Jogadores [Página em Construção]</h1>
+        </div>
+        <div className="text-muted-foreground text-sm font-mono uppercase">
+          Total: {isLoading ? "…" : members.length}
+        </div>
+      </div>
 
-          {error && (
-            <p className="mb-6 text-sm text-burnt-red">Não foi possível carregar os jogadores.</p>
-          )}
-          {isLoading && <p className="mb-6 text-sm font-mono text-muted-foreground">Carregando jogadores…</p>}
+      {error && <p className="mb-6 text-sm text-burnt-red">Não foi possível carregar os jogadores.</p>}
+      {isLoading && <p className="mb-6 text-sm font-mono text-muted-foreground">Carregando jogadores…</p>}
 
-          <div className="grid sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
-            {members.map((member) => (
-              <PlayerCard key={member.id} player={member} />
-            ))}
-            
-            {/* Empty placeholder for future additions */}
-            <div className="border border-dashed border-border p-6 rounded-sm flex flex-col items-center justify-center text-center opacity-50 grayscale hover:grayscale-0 transition-all cursor-pointer group">
-              <div className="w-12 h-12 rounded-full border border-dashed border-border flex items-center justify-center mb-4 group-hover:border-sand transition-colors">
-                <span className="text-2xl text-muted-foreground group-hover:text-sand">+</span>
-              </div>
-              <span className="text-xs font-mono uppercase tracking-widest text-muted-foreground group-hover:text-sand">Aguardando Convocação</span>
-            </div>
+      <div className="grid sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
+        {members.map((member) => (
+          <PlayerCard key={member.id} player={member} />
+        ))}
+
+        {/* Empty placeholder for future additions */}
+        <div className="border border-dashed border-border p-6 rounded-sm flex flex-col items-center justify-center text-center opacity-50 grayscale hover:grayscale-0 transition-all cursor-pointer group">
+          <div className="w-12 h-12 rounded-full border border-dashed border-border flex items-center justify-center mb-4 group-hover:border-sand transition-colors">
+            <span className="text-2xl text-muted-foreground group-hover:text-sand">+</span>
           </div>
+          <span className="text-xs font-mono uppercase tracking-widest text-muted-foreground group-hover:text-sand">
+            Aguardando Convocação
+          </span>
+        </div>
+      </div>
 
-          <div className="mt-20 p-8 border border-border bg-card/50 text-center relative overflow-hidden">
-            <Target className="w-10 h-10 text-burnt-red mx-auto mb-4 opacity-50" />
-            <h3 className="text-2xl mb-2 italic">Registros Individuais</h3>
-            <p className="text-muted-foreground max-w-2xl mx-auto text-sm leading-relaxed">
-              As fichas individuais de cada jogador serão populadas com estatísticas detalhadas (SteamID, mapas, armas favoritas, etc.) na próxima sprint, após a extração de dados dos logs.
-            </p>
-            <div className="absolute bottom-0 right-0 p-2 font-mono text-[8px] text-muted-foreground/20">
-              CLASSIFIED // EYES ONLY
-            </div>
-          </div>
+      <div className="mt-20 p-8 border border-border bg-card/50 text-center relative overflow-hidden">
+        <Target className="w-10 h-10 text-burnt-red mx-auto mb-4 opacity-50" />
+        <h3 className="text-2xl mb-2 italic">Registros Individuais</h3>
+        <p className="text-muted-foreground max-w-2xl mx-auto text-sm leading-relaxed">
+          As fichas individuais de cada jogador serão populadas com estatísticas detalhadas (SteamID, mapas, armas
+          favoritas, etc.) na próxima sprint, após a extração de dados dos logs.
+        </p>
+        <div className="absolute bottom-0 right-0 p-2 font-mono text-[8px] text-muted-foreground/20">
+          CLASSIFIED // EYES ONLY
+        </div>
+      </div>
     </div>
   );
 }
