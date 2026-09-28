@@ -81,3 +81,14 @@ export const PUBLIC_LABELS = {
   teamKills: "Matou Amigo",
   mapCode: "Código",
 } as const;
+
+/** Seletor "Por Ano": somente anos com dados reais, do mais recente para o mais antigo. */
+export function yearsWithData(keys: string[]): string[] {
+  const set = new Set(keys.map((k) => k.slice(0, 4)).filter((y) => /^\d{4}$/.test(y)));
+  return [...set].sort((a, b) => b.localeCompare(a));
+}
+
+/** Valor do parâmetro ?ano= como número (serializado sem aspas pela URL). */
+export function yearSearchValue(value: string): number | undefined {
+  return /^\d{4}$/.test(value) ? Number(value) : undefined;
+}

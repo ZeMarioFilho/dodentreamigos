@@ -73,3 +73,23 @@ describe("terminologia pública", () => {
     for (const f of files) expect(visibleText(f)).not.toMatch(/\bDeaths?\b|\bMortes\b/);
   });
 });
+
+import { yearsWithData, yearSearchValue } from "./temporal";
+import { defaultStringifySearch } from "@tanstack/react-router";
+describe("seletor Por Ano", () => {
+  it("contém só anos com dados, do mais recente ao mais antigo", () => {
+    expect(yearsWithData(["2026"])).toEqual(["2026"]);
+    expect(yearsWithData(["2025", "2027", "2026", "2026"])).toEqual(["2027", "2026", "2025"]);
+    expect(yearsWithData(["2026"])).not.toContain("2025");
+    expect(yearsWithData([])).toEqual([]);
+  });
+  it("gera ?ano=2026 sem aspas", () => {
+    const qs = defaultStringifySearch({ ano: yearSearchValue("2026") });
+    expect(qs).toBe("?ano=2026");
+    expect(qs).not.toMatch(/%22|"/);
+  });
+  it("seleção de ano existente continua válida", () => {
+    expect(yearSearchValue("2026")).toBe(2026);
+    expect(yearSearchValue("abc")).toBeUndefined();
+  });
+});
