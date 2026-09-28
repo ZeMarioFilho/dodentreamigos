@@ -121,10 +121,10 @@ function PeriodReport({ data }: { data: PeriodData }) {
       <section className="grid grid-cols-2 md:grid-cols-3 xl:grid-cols-5 gap-4">
         <Metric label="Noites" value={data.totals.nights} icon={CalendarDays} />
         <Metric label="Mapas" value={data.totals.maps} icon={MapIcon} />
-        <Metric label="Partidas" value={data.totals.rounds} icon={Swords} />
+        <Metric label={L.rounds} value={data.totals.rounds} icon={Swords} />
         <Metric label="Jogadores" value={data.totals.players} icon={Users} />
-        <Metric label="Mortes Registradas" value={data.totals.kills} icon={Target} tone="red" />
-        <Metric label="Amigos Mortos" value={data.totals.team_kills} icon={ShieldAlert} tone="red" />
+        <Metric label={L.kills} value={data.totals.kills} icon={Target} tone="red" />
+        <Metric label={L.teamKills} value={data.totals.team_kills} icon={ShieldAlert} tone="red" />
         <Metric label="Bandeiras" value={data.totals.captures} icon={Flag} />
         <Metric label="Bloqueios" value={data.totals.capblocks} icon={Ban} tone="green" />
         <Metric label="Conquistas" value={data.totals.conquests} icon={Crown} />
@@ -148,9 +148,9 @@ function PeriodReport({ data }: { data: PeriodData }) {
                   <th className="py-2 text-center">V.Bônus</th>
                   <th className="py-2 text-center">Bandeiras</th>
                   <th className="py-2 text-center">Bloqueios</th>
-                  <th className="py-2 text-center">Kills</th>
-                  <th className="py-2 text-center">Mortes</th>
-                  <th className="py-2 text-center">TK</th>
+                  <th className="py-2 text-center">{L.kills}</th>
+                  <th className="py-2 text-center">{L.deaths}</th>
+                  <th className="py-2 text-center whitespace-nowrap">{L.teamKills}</th>
                   <th className="py-2 text-center">K/D</th>
                   <th className="py-2 text-center">V+B+B</th>
                 </tr>
@@ -181,7 +181,7 @@ function PeriodReport({ data }: { data: PeriodData }) {
         </div>
         <div className="bg-card/60 border border-border rounded-sm p-6">
           <h2 className="text-2xl">Vitórias por Equipe</h2>
-          <p className="text-sm text-muted-foreground italic mb-8">Rounds vencidos no período.</p>
+          <p className="text-sm text-muted-foreground italic mb-8">Partidas vencidas no período.</p>
           <div className="space-y-8">
             {[
               { label: "Americano", value: allies?.rounds_won ?? 0, color: "bg-military-green" },
@@ -211,7 +211,7 @@ function PeriodReport({ data }: { data: PeriodData }) {
         <div className="bg-card/60 border border-border rounded-sm p-4 sm:p-6 min-w-0">
           <h2 className="text-2xl">Evolução do Período</h2>
           <p className="text-sm text-muted-foreground italic mb-6">
-            Kills e bandeiras consolidadas {data.kind === "month" ? "por noite" : "por mês"}.
+            Matou e bandeiras consolidadas {data.kind === "month" ? "por noite" : "por mês"}.
           </p>
           <div className="h-72">
             <ResponsiveContainer width="100%" height="100%">
@@ -222,7 +222,7 @@ function PeriodReport({ data }: { data: PeriodData }) {
                 <Tooltip
                   contentStyle={{ background: "var(--card)", border: "1px solid var(--border)", fontSize: 12 }}
                 />
-                <Line type="monotone" dataKey="kills" name="Kills" stroke="var(--color-burnt-red)" strokeWidth={2} />
+                <Line type="monotone" dataKey="kills" name={L.kills} stroke="var(--color-burnt-red)" strokeWidth={2} />
                 <Line type="monotone" dataKey="captures" name="Bandeiras" stroke="var(--color-sand)" strokeWidth={2} />
               </LineChart>
             </ResponsiveContainer>
@@ -238,7 +238,7 @@ function PeriodReport({ data }: { data: PeriodData }) {
                   <tr className="text-[10px] font-mono uppercase text-muted-foreground border-b border-border">
                     <th className="py-2 text-left">Mapa</th>
                     <th className="py-2 text-center">Vezes</th>
-                    <th className="py-2 text-center">Rounds</th>
+                    <th className="py-2 text-center">{L.rounds}</th>
                     <th className="py-2 text-center">Americano</th>
                     <th className="py-2 text-center">Alemão</th>
                     <th className="py-2 text-center">Empates</th>
