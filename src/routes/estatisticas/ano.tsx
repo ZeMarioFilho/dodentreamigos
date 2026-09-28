@@ -2,8 +2,9 @@ import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { zodValidator, fallback } from "@tanstack/zod-adapter";
 import { z } from "zod";
 import { PeriodDashboard } from "@/components/stats/PeriodDashboard";
+import { yearSearchValue } from "@/lib/dea/temporal";
 
-const searchSchema = z.object({ ano: fallback(z.string(), "").default("") });
+const searchSchema = z.object({ ano: fallback(z.union([z.number(), z.string()]), "").optional() });
 
 export const Route = createFileRoute("/estatisticas/ano")({
   validateSearch: zodValidator(searchSchema),
@@ -21,5 +22,5 @@ export const Route = createFileRoute("/estatisticas/ano")({
 function AnnualStatistics() {
   const { ano } = Route.useSearch();
   const navigate = useNavigate({ from: "/estatisticas/ano" });
-  return <PeriodDashboard kind="year" requestedPeriod={ano} onPeriodChange={(value) => navigate({ search: { ano: value } })} />;
+  return <PeriodDashboard kind="year" requestedPeriod={ano === undefined ? "" : String(ano).replace(/"/g, "")} onPeriodChange={(value) => navigate({ search: { ano: yearSearchValue(value) } })} />;
 }

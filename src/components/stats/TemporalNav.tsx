@@ -3,7 +3,7 @@ import { CalendarDays, ChevronDown, ChevronLeft, ChevronRight } from "lucide-rea
 import { ptBR } from "react-day-picker/locale";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { Calendar } from "@/components/ui/calendar";
-import { MONTH_NAMES_PT, formatDayBR, formatMonthKey, fromIsoDate, monthKey, toIsoDate, yearOptions } from "@/lib/dea/temporal";
+import { MONTH_NAMES_PT, formatDayBR, formatMonthKey, fromIsoDate, monthKey, toIsoDate, yearOptions, yearsWithData } from "@/lib/dea/temporal";
 
 const arrowCls =
   "p-1 border border-border rounded-sm text-muted-foreground hover:text-off-white hover:border-sand/50 disabled:opacity-30 transition-colors";
@@ -160,7 +160,6 @@ export function YearPickerSelect({
   availableKeys: string[];
   onSelect: (key: string) => void;
 }) {
-  const available = new Set(availableKeys);
   return (
     <span className="relative inline-flex items-center">
       <select
@@ -169,10 +168,8 @@ export function YearPickerSelect({
         onChange={(e) => onSelect(e.target.value)}
         className="appearance-none bg-transparent pr-6 pl-2 py-1 rounded-sm border border-transparent hover:border-sand/40 font-display text-lg sm:text-2xl text-off-white tracking-wider cursor-pointer focus:outline-none"
       >
-        {yearOptions(availableKeys).map((y) => (
-          <option key={y} value={String(y)} className="bg-coal text-base">
-            {y}{available.has(String(y)) ? "" : " (sem partidas)"}
-          </option>
+        {yearsWithData(availableKeys).map((y) => (
+          <option key={y} value={y} className="bg-coal text-base">{y}</option>
         ))}
       </select>
       <ChevronDown className="pointer-events-none absolute right-1 w-4 h-4 text-sand" />
