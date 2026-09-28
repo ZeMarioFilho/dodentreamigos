@@ -70,6 +70,7 @@ export function DayPickerButton({
         <Calendar
           mode="single"
           locale={ptBR}
+          formatters={{ formatMonthDropdown: (d) => d.toLocaleString("pt-BR", { month: "short" }) }}
           captionLayout="dropdown"
           startMonth={first ? new Date(first.getFullYear(), 0) : new Date(2006, 0)}
           endMonth={new Date(new Date().getFullYear(), 11)}
