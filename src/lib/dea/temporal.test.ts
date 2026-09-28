@@ -60,8 +60,8 @@ describe("terminologia pública", () => {
     expect(PUBLIC_LABELS.rounds).toBe("Partidas");
     for (const f of files) expect(visibleText(f)).not.toMatch(/\bRounds?\b/);
   });
-  it("Matou Amigo em vez de TK", () => {
-    expect(PUBLIC_LABELS.teamKills).toBe("Matou Amigo");
+  it("M. Amigo em vez de TK", () => {
+    expect(PUBLIC_LABELS.teamKills).toBe("M. Amigo");
     for (const f of files) expect(visibleText(f)).not.toMatch(/\bTK\b|Team Kills?/);
   });
   it("Matou em vez de Kills", () => {

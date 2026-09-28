@@ -7,7 +7,7 @@ export const Route = createFileRoute("/estatisticas")({ component: StatisticsLay
 
 function StatisticsLayout() {
   return (
-    <div className="min-h-screen bg-coal flex flex-col">
+    <div className="min-h-screen bg-stats-bg flex flex-col">
       <Navbar />
       <main className="flex-grow pt-24 sm:pt-32 pb-24 px-4 overflow-x-clip">
         <div className="max-w-[92rem] mx-auto grid grid-cols-[minmax(0,1fr)] lg:grid-cols-[14rem_minmax(0,1fr)] gap-8 items-start">
