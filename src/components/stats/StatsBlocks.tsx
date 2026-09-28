@@ -133,11 +133,11 @@ export function RankingTable<T>({
           <col className="w-7" />
           <col className="w-[16%] xl:w-[15%]" />
           {columns.map((c) => (
-            <col key={c.key} />
+            <col key={c.key} className={c.strong ? "w-[10%]" : undefined} />
           ))}
         </colgroup>
         <thead>
-          <tr className="text-[9px] xl:text-[10px] font-mono uppercase tracking-wider text-muted-foreground border-b border-border">
+          <tr className="text-[9px] xl:text-[10px] font-mono uppercase tracking-normal text-muted-foreground border-b border-border">
             <th className="py-2 text-center font-normal">#</th>
             <th className="py-2 pl-1 text-left font-normal">Jogador</th>
             {columns.map((c) => (
