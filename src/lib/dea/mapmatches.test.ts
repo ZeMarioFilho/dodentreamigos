@@ -39,8 +39,8 @@ describe("Partidas do mapa", () => {
   it("6. Vitória Bônus só com victory_bonus histórico", () => {
     const players = [P("r", "a", { team_at_win: "allies", victory_bonus: 1 }), P("s", "b", { team_at_win: "allies", victory_bonus: 0 })];
     const [a, b] = buildMapMatches([R("r", 1, "allies"), R("s", 2, "allies")], players) as [MapMatch, MapMatch];
-    expect(outcomeLabel(a)).toBe("🏆 Vitória Bônus — Aliados");
-    expect(outcomeLabel(b)).toBe("★ Vitória — Aliados");
+    expect(outcomeLabel(a)).toBe("Vitória Bônus — Aliados");
+    expect(outcomeLabel(b)).toBe("Vitória — Aliados");
   });
   it("7. nenhum placar exibido", () => {
     const src = readFileSync("src/components/stats/MapMatches.tsx", "utf8");
@@ -48,7 +48,7 @@ describe("Partidas do mapa", () => {
   });
   it("8. tempo esgotado sem vencedor", () => {
     const [m] = buildMapMatches([R("r", 1, null, "time_limit")], []) as [MapMatch, MapMatch];
-    expect(outcomeLabel(m)).toBe("⏱ Tempo esgotado");
+    expect(outcomeLabel(m)).toBe("Tempo esgotado");
   });
   it("9. limitado à sessão de mapa selecionada (rounds de outra sessão não entram)", () => {
     const [m] = buildMapMatches([R("r", 1, "axis")], [P("outro", "z", { team_at_win: "axis" })]) as [MapMatch, MapMatch];
