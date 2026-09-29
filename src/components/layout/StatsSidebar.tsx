@@ -1,5 +1,5 @@
 import { Link, useRouterState } from "@tanstack/react-router";
-import { BarChart3, CalendarDays, CalendarRange, Users, Map as MapIcon, Award, Trophy } from "lucide-react";
+import { BarChart3, CalendarDays, CalendarRange, Users, Map as MapIcon } from "lucide-react";
 
 type Item = {
   label: string;
@@ -14,8 +14,6 @@ const ITEMS: Item[] = [
   { label: "Por Ano", icon: CalendarRange, to: "/estatisticas/ano" },
   { label: "Jogadores", icon: Users, to: "/estatisticas/jogadores" },
   { label: "Mapas", icon: MapIcon, to: "/estatisticas/mapas" },
-  { label: "Conquistas", icon: Award, to: "/conquistas" },
-  { label: "Recordes", icon: Trophy },
 ];
 
 const base =
