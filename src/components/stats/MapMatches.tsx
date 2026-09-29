@@ -44,7 +44,7 @@ export function MatchCard({ m }: { m: MapMatch }) {
   const band = bonus
     ? "bg-background border-2 border-heat-gold text-heat-gold"
     : allies
-      ? "bg-military border border-heat-good/60 text-off-white"
+      ? "bg-military-green border border-heat-good/60 text-off-white"
       : win
         ? "bg-burnt-red border border-heat-bad/60 text-off-white"
         : "bg-muted border border-border text-muted-foreground";
