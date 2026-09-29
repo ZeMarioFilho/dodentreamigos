@@ -135,7 +135,7 @@ function LeaderCard({ title, icon: Icon, rows, metric, unit }: { title: string; 
         </div>
       ) : (
         <div className="space-y-1">
-          <PlayerIdentity identity={leader.items[0].identity} size="md" highlight />
+          <PlayerIdentity identity={leader.items[0]!.identity} size="md" highlight />
           <p className="text-lg text-heat-gold">{nf.format(leader.value)} <span className="text-sm text-muted-foreground">{unit}</span></p>
         </div>
       )}

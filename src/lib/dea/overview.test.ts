@@ -38,7 +38,7 @@ describe("Visão Geral", () => {
       ],
     );
     expect(maps.map((m) => m.id)).toEqual(["m2", "m1"]);
-    expect(maps[1].identity.imageUrl).toBeNull();
+    expect(maps[1]?.identity.imageUrl).toBeNull();
   });
 
   it("página não contém números fictícios do mockup e liga para Dia/Ano", () => {

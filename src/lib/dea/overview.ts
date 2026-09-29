@@ -35,7 +35,7 @@ export function topBy<T>(rows: T[], metric: (r: T) => number, name: (r: T) => st
 export function latestConsolidated<S extends { game_date: string; started_at: string | null; has_snapshot: boolean }>(sessions: S[]): S | null {
   const ok = sessions.filter((s) => s.has_snapshot);
   if (!ok.length) return null;
-  return [...ok].sort((a, b) => b.game_date.localeCompare(a.game_date) || (b.started_at ?? "").localeCompare(a.started_at ?? ""))[0];
+  return [...ok].sort((a, b) => b.game_date.localeCompare(a.game_date) || (b.started_at ?? "").localeCompare(a.started_at ?? ""))[0] ?? null;
 }
 
 export type HistoricRow = { player_id: string; victory: number; kills: number; captures: number; conquests: number };
