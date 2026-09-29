@@ -1,18 +1,27 @@
 import { useQuery } from "@tanstack/react-query";
 import { fetchMapMatches, type MapMatch, type MatchPlayer } from "@/lib/dea/mapmatches";
+import { Star, Trophy, Timer, Minus } from "lucide-react";
 import { PlayerIdentity } from "./PlayerIdentity";
+
+function IronCross({ className = "" }: { className?: string }) {
+  return (
+    <svg viewBox="0 0 24 24" className={className} fill="currentColor" aria-hidden>
+      <path d="M9 2h6l-1 6 6-1v6l-6-1 1 6H9l1-6-6 1V7l6 1z" />
+    </svg>
+  );
+}
 
 export function outcomeLabel(m: MapMatch): string {
   const o = m.outcome;
-  if (o.kind === "win") return `${o.bonus ? "🏆 Vitória Bônus" : o.team === "allies" ? "★ Vitória" : "✠ Vitória"} — ${o.team === "allies" ? "Aliados" : "Alemães"}`;
-  if (o.kind === "timeout") return "⏱ Tempo esgotado";
+  if (o.kind === "win") return `${o.bonus ? "Vitória Bônus" : "Vitória"} — ${o.team === "allies" ? "Aliados" : "Alemães"}`;
+  if (o.kind === "timeout") return "Tempo esgotado";
   if (o.kind === "draw") return "Empate registrado";
   return "Resultado não registrado";
 }
 
-function TeamCol({ title, players, win }: { title: string; players: MatchPlayer[]; win: boolean }) {
+function TeamCol({ title, players, win, dim }: { title: string; players: MatchPlayer[]; win: boolean; dim: boolean }) {
   return (
-    <div className="min-w-0">
+    <div className={`min-w-0 ${dim ? "opacity-60" : ""}`}>
       <p className={`font-mono text-[10px] uppercase tracking-widest mb-2 ${win ? "text-sand" : "text-muted-foreground"}`}>{title}</p>
       {players.length === 0 ? (
         <p className="font-mono text-[10px] text-muted-foreground">Sem jogadores</p>
@@ -29,25 +38,32 @@ function TeamCol({ title, players, win }: { title: string; players: MatchPlayer[
 
 export function MatchCard({ m }: { m: MapMatch }) {
   const o = m.outcome;
-  const tone =
-    o.kind === "win" && o.bonus
-      ? "border-heat-gold/60 text-heat-gold"
-      : o.kind === "win" && o.team === "allies"
-        ? "border-heat-good/50 text-heat-good"
-        : o.kind === "win"
-          ? "border-heat-bad/50 text-heat-bad"
-          : "border-border text-muted-foreground";
-  const [border, text] = tone.split(" ");
+  const win = o.kind === "win";
+  const bonus = win && o.bonus;
+  const allies = win && o.team === "allies";
+  const band = bonus
+    ? "bg-background border-2 border-heat-gold text-heat-gold"
+    : allies
+      ? "bg-military border border-heat-good/60 text-off-white"
+      : win
+        ? "bg-burnt-red border border-heat-bad/60 text-off-white"
+        : "bg-muted border border-border text-muted-foreground";
+  const Icon = bonus ? Trophy : allies ? Star : win ? IronCross : o.kind === "timeout" ? Timer : Minus;
   return (
-    <article data-testid="match-card" className={`rounded-sm border ${border} bg-stats-panel/60 p-3 min-w-0`}>
-      <header className="flex items-center justify-between font-mono text-[10px] uppercase tracking-widest text-muted-foreground">
-        <span className="text-off-white">Partida {m.number}</span>
-        {m.time && <span>🕘 {m.time}</span>}
-      </header>
-      <p className={`mt-2 mb-3 font-mono text-xs font-bold uppercase tracking-wider ${text}`}>{outcomeLabel(m)}</p>
+    <article data-testid="match-card" className="rounded-sm border border-border bg-stats-panel/60 p-3 min-w-0">
+      <div className={`relative flex items-center rounded-sm px-2 py-2 ${band}`}>
+        <span className={`flex h-7 w-7 shrink-0 items-center justify-center rounded-full border ${bonus ? "border-heat-gold" : "border-current/60"}`}>
+          <Icon className="h-4 w-4" />
+        </span>
+        <span className="flex-1 text-center font-mono text-xs font-bold uppercase tracking-wider px-2">{outcomeLabel(m)}</span>
+      </div>
+      <p className="mt-2 mb-3 flex justify-between font-mono text-[10px] uppercase tracking-widest text-muted-foreground">
+        <span>Partida {m.number}</span>
+        {m.time && <span>{m.time}</span>}
+      </p>
       <div className="grid grid-cols-1 min-[380px]:grid-cols-2 gap-3">
-        <TeamCol title="★ Aliados" players={m.allies} win={o.kind === "win" && o.team === "allies"} />
-        <TeamCol title="✠ Alemães" players={m.axis} win={o.kind === "win" && o.team === "axis"} />
+        <TeamCol title="★ Aliados" players={m.allies} win={allies} dim={win && !allies} />
+        <TeamCol title="✠ Alemães" players={m.axis} win={win && !allies} dim={allies} />
       </div>
     </article>
   );
