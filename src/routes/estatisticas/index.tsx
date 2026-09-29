@@ -1,7 +1,7 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
 import { useState, type ReactNode } from "react";
-import { Users, CalendarDays, Swords, Map as MapIcon, Crosshair, Crown, Flag, Trophy, ArrowRight, Medal } from "lucide-react";
+import { Users, CalendarDays, Swords, Map as MapIcon, Crosshair, Crown, Flag, Trophy, ArrowRight } from "lucide-react";
 import heroAsset from "@/assets/hero_background.png.asset.json";
 import logoAsset from "@/assets/Logo_Principal.png.asset.json";
 import { fetchOverview, type OverviewPlayer } from "@/lib/dea/overview.queries";
@@ -328,4 +328,3 @@ function TopMaps({ maps }: { maps: import("@/lib/dea/maps.queries").PublicMap[] 
   );
 }
 
-export { Medal };
