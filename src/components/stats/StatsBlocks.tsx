@@ -76,7 +76,7 @@ export function Panel({
 }: {
   icon: any;
   title: string;
-  subtitle?: string;
+  subtitle?: string | undefined;
   actions?: ReactNode;
   children: ReactNode;
   className?: string;
