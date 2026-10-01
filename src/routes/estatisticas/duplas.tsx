@@ -28,7 +28,7 @@ function DuoCard({ p1, p2 }: { p1: string, p2: string }) {
         <div className="flex items-center pt-2">
           <div className="w-8 h-0.5 bg-border"></div>
           <div className="w-4 h-4 bg-burnt-red/20 border border-burnt-red/30 rounded-full flex items-center justify-center">
-            <span className="text-[8px] text-burnt-red">+</span>
+            <span className="text-[8px] text-heat-bad">+</span>
           </div>
           <div className="w-8 h-0.5 bg-border"></div>
         </div>
@@ -70,8 +70,8 @@ function Duplas() {
           <div className="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-12">
             <div>
               <div className="flex items-center gap-2 mb-2">
-                <Users className="w-4 h-4 text-burnt-red" />
-                <span className="text-xs font-mono text-burnt-red uppercase tracking-widest">Parcerias</span>
+                <Users className="w-4 h-4 text-heat-bad" />
+                <span className="text-xs font-mono text-heat-bad uppercase tracking-widest">Parcerias</span>
               </div>
               <h1 className="text-5xl md:text-6xl">Duplas</h1>
             </div>

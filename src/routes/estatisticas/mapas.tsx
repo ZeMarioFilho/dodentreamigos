@@ -53,7 +53,7 @@ function MapCard({ m }: { m: PublicMap }) {
           </div>
           <div className="flex justify-between border-b border-border/50 pb-1">
             <span>Axis:</span>
-            <span className="text-burnt-red">{played ? m.axis_wins : "--"}</span>
+            <span className="text-heat-bad">{played ? m.axis_wins : "--"}</span>
           </div>
         </div>
       </div>
@@ -70,8 +70,8 @@ function Mapas() {
       <div className="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-12">
         <div>
           <div className="flex items-center gap-2 mb-2">
-            <Map className="w-4 h-4 text-burnt-red" />
-            <span className="text-xs font-mono text-burnt-red uppercase tracking-widest">Locais de Jogo</span>
+            <Map className="w-4 h-4 text-heat-bad" />
+            <span className="text-xs font-mono text-heat-bad uppercase tracking-widest">Locais de Jogo</span>
           </div>
           <h1 className="text-5xl md:text-6xl">Mapas [Página em Construção]</h1>
         </div>
@@ -79,7 +79,7 @@ function Mapas() {
 
       <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-6 mb-16">
         {isLoading && <p className="col-span-full text-sm text-muted-foreground font-mono">Carregando mapas...</p>}
-        {error && <p className="col-span-full text-sm text-burnt-red font-mono">Não foi possível carregar os mapas.</p>}
+        {error && <p className="col-span-full text-sm text-heat-bad font-mono">Não foi possível carregar os mapas.</p>}
         {!isLoading && !error && maps.length === 0 && (
           <p className="col-span-full text-sm text-muted-foreground font-mono">Nenhum mapa cadastrado.</p>
         )}
@@ -91,7 +91,7 @@ function Mapas() {
       <div className="bg-card border border-border p-8 rounded-sm relative">
         <div className="flex items-start gap-4">
           <div className="p-3 bg-burnt-red/10 border border-burnt-red/30 rounded-sm">
-            <Info className="w-6 h-6 text-burnt-red" />
+            <Info className="w-6 h-6 text-heat-bad" />
           </div>
           <div>
             <h3 className="text-2xl mb-4">Nossa história também está nos logs</h3>

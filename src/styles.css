@@ -49,7 +49,7 @@
   --color-stats-bg: oklch(0.225 0.012 115);
   --color-stats-panel: oklch(0.26 0.014 115);
   --color-heat-good: oklch(0.8 0.11 128);
-  --color-heat-bad: oklch(0.68 0.14 38);
+  --color-heat-bad: oklch(0.72 0.12 40);
   --color-heat-gold: oklch(0.83 0.1 85);
 }
 
