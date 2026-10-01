@@ -38,12 +38,14 @@ export function MatchCard({ m }: { m: MapMatch }) {
   const bonus = win && o.bonus;
   const allies = win && o.team === "allies";
   const band = bonus
-    ? "bg-background border-2 border-heat-gold text-heat-gold"
+    ? "bg-[image:var(--gradient-bonus-band)] border border-heat-gold/70 text-off-white"
     : allies
       ? "bg-military-green border border-heat-good/60 text-off-white"
       : win
         ? "bg-burnt-red border border-heat-bad/60 text-off-white"
-        : "bg-muted border border-border text-muted-foreground";
+        : o.kind === "draw"
+          ? "bg-[image:var(--gradient-draw-band)] border border-border text-off-white"
+          : "bg-muted border border-border text-muted-foreground";
   const Icon = o.kind === "timeout" ? Timer : Minus;
   const medal = bonus ? iconBonus.url : allies ? iconAllies.url : win ? iconAxis.url : o.kind === "draw" ? iconDraw.url : null;
   return (
