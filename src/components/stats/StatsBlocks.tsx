@@ -5,6 +5,8 @@
 import { useRef, type CSSProperties, type ReactNode } from "react";
 import { ChevronLeft, ChevronRight, Info, Map as MapIcon } from "lucide-react";
 import { CartesianGrid, Legend, Line, LineChart, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
+import alliesTexture from "@/assets/textura-aliados.png.asset.json";
+import axisTexture from "@/assets/textura-eixo.png.asset.json";
 import { PlayerIdentity } from "@/components/stats/PlayerIdentity";
 import type { PlayerIdentityView } from "@/lib/admin/cadastros";
 import { heatIntensity, type HumiliationMatrix } from "@/lib/dea/period.rules";
@@ -318,8 +320,8 @@ export function TeamWins({ allies, axis }: { allies: number; axis: number }) {
   const max = Math.max(allies, axis, 1);
   const pct = (v: number) => (total ? Math.round((v / total) * 100) : 0);
   const teams = [
-    { glyph: "★", label: "Americano", sub: "Allies", v: allies, heat: "good" as Heat },
-    { glyph: "✠", label: "Alemão", sub: "Axis", v: axis, heat: "bad" as Heat },
+    { glyph: "★", label: "Americano", sub: "Allies", v: allies, heat: "good" as Heat, texture: alliesTexture.url },
+    { glyph: "✠", label: "Alemão", sub: "Axis", v: axis, heat: "bad" as Heat, texture: axisTexture.url },
   ];
   return (
     <div className="grid grid-cols-2 gap-4 h-full min-h-[16rem]">
@@ -329,8 +331,12 @@ export function TeamWins({ allies, axis }: { allies: number; axis: number }) {
           <span className="font-mono text-[11px] text-muted-foreground">{pct(t.v)}%</span>
           <div className="mt-2 flex-1 w-full max-w-[4.5rem] min-h-[8rem] flex items-end bg-coal/50 border border-border/60 rounded-sm overflow-hidden">
             <div
-              className="w-full transition-[height] duration-700"
-              style={{ height: `${(t.v / max) * 100}%`, background: `color-mix(in oklab, ${HEAT_VAR[t.heat]} 70%, transparent)` }}
+              className="w-full transition-[height] duration-700 bg-cover bg-center bg-no-repeat"
+              style={{
+                height: `${(t.v / max) * 100}%`,
+                backgroundImage: `linear-gradient(to bottom, color-mix(in oklab, var(--color-coal) 10%, transparent), color-mix(in oklab, var(--color-coal) 35%, transparent)), url(${t.texture})`,
+                boxShadow: `inset 0 0 0 1px color-mix(in oklab, ${HEAT_VAR[t.heat]} 45%, transparent)`,
+              }}
             />
           </div>
           <span aria-hidden className="mt-3 text-2xl leading-none" style={{ color: HEAT_VAR[t.heat] }}>{t.glyph}</span>
