@@ -314,7 +314,7 @@ export function MapCarousel({
   );
 }
 
-/** Vitórias por equipe (barras verticais compactas) com os símbolos ★ Americano / ✠ Alemão. */
+/** Vitórias por equipe (barras verticais compactas) preenchidas pelas texturas de cada equipe. */
 export function TeamWins({ allies, axis }: { allies: number; axis: number }) {
   const total = allies + axis;
   const max = Math.max(allies, axis, 1);
@@ -324,12 +324,12 @@ export function TeamWins({ allies, axis }: { allies: number; axis: number }) {
     { glyph: "✠", label: "Alemão", sub: "Axis", v: axis, heat: "bad" as Heat, texture: axisTexture.url },
   ];
   return (
-    <div className="grid grid-cols-2 gap-4 h-full min-h-[16rem]">
+    <div className="grid grid-cols-2 gap-4 h-[18rem] overflow-hidden">
       {teams.map((t) => (
         <div key={t.sub} className="flex flex-col items-center min-w-0">
           <span className="font-display text-4xl leading-none" style={{ color: HEAT_VAR[t.heat] }}>{fmtInt(t.v)}</span>
           <span className="font-mono text-[11px] text-muted-foreground">{pct(t.v)}%</span>
-          <div className="mt-2 flex-1 w-full max-w-[4.5rem] min-h-[8rem] flex items-end bg-coal/50 border border-border/60 rounded-sm overflow-hidden">
+          <div className="mt-2 flex-1 min-h-0 w-full max-w-[4.5rem] flex items-end bg-coal/50 border border-border/60 rounded-sm overflow-hidden">
             <div
               className="w-full transition-[height] duration-700 bg-cover bg-center bg-no-repeat"
               style={{
