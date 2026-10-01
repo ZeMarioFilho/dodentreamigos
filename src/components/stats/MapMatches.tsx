@@ -1,19 +1,11 @@
 import { useQuery } from "@tanstack/react-query";
 import { fetchMapMatches, type MapMatch, type MatchPlayer } from "@/lib/dea/mapmatches";
-import { Star, Trophy, Timer, Minus } from "lucide-react";
+import { Timer, Minus } from "lucide-react";
 import { PlayerIdentity } from "./PlayerIdentity";
 import iconAllies from "@/assets/icone-vitoria-aliados.png.asset.json";
 import iconAxis from "@/assets/icone-vitoria-alemaes.png.asset.json";
 import iconBonus from "@/assets/icone-vitoria-bonus.png.asset.json";
 import iconDraw from "@/assets/icone-empate.png.asset.json";
-
-function IronCross({ className = "" }: { className?: string }) {
-  return (
-    <svg viewBox="0 0 24 24" className={className} fill="currentColor" aria-hidden>
-      <path d="M9 2h6l-1 6 6-1v6l-6-1 1 6H9l1-6-6 1V7l6 1z" />
-    </svg>
-  );
-}
 
 export function outcomeLabel(m: MapMatch): string {
   const o = m.outcome;
