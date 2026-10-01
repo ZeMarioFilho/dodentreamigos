@@ -8,8 +8,8 @@ import heroBgAsset from "@/assets/hero_background.png.asset.json";
 export const Route = createFileRoute("/")({
   component: Index,
   head: () => ({
-    title: "DEA — DOD Entre Amigos",
     meta: [
+      { title: "DEA — DOD Entre Amigos" },
       { name: "description", content: "Uma amizade que atravessou fronteiras. Comunidade privada de Day of Defeat." },
       { property: "og:title", content: "DEA — DOD Entre Amigos" },
       { property: "og:description", content: "Uma amizade que atravessou fronteiras. Comunidade privada de Day of Defeat." },
