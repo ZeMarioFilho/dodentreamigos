@@ -118,15 +118,7 @@ function ResultadosPorDia() {
 
   return (
     <div className="min-w-0">
-      <header className="flex flex-col lg:flex-row lg:items-end justify-between gap-8 mb-12">
-        <div>
-          <div className="flex items-center gap-2 mb-2">
-            <div className="w-2 h-2 bg-burnt-red animate-pulse" />
-            <span className="text-xs font-mono text-burnt-red uppercase tracking-widest">Estatísticas</span>
-          </div>
-          <h1 className="text-5xl md:text-6xl">Resultados por Dia</h1>
-          <p className="mt-3 text-muted-foreground italic">Uma noite de jogo. Muitas histórias.</p>
-        </div>
+      <StatsPageHeader eyebrow="Estatísticas" title="Resultados por Dia" subtitle="Uma noite de jogo. Muitas histórias.">
 
         {selectedDate && (
           <TemporalNav
