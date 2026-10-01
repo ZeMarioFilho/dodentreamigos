@@ -54,6 +54,8 @@
 }
 
 :root {
+  --gradient-bonus-band: linear-gradient(135deg, oklch(0.42 0.08 75), oklch(0.32 0.065 65));
+  --gradient-draw-band: linear-gradient(135deg, oklch(0.36 0.008 90), oklch(0.27 0.006 90));
   --radius: 0.25rem;
   --background: oklch(0.18 0.01 100);
   --foreground: oklch(0.91 0.02 85);
