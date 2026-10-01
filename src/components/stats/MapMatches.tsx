@@ -1,15 +1,11 @@
 import { useQuery } from "@tanstack/react-query";
 import { fetchMapMatches, type MapMatch, type MatchPlayer } from "@/lib/dea/mapmatches";
-import { Star, Trophy, Timer, Minus } from "lucide-react";
+import { Timer, Minus } from "lucide-react";
 import { PlayerIdentity } from "./PlayerIdentity";
-
-function IronCross({ className = "" }: { className?: string }) {
-  return (
-    <svg viewBox="0 0 24 24" className={className} fill="currentColor" aria-hidden>
-      <path d="M9 2h6l-1 6 6-1v6l-6-1 1 6H9l1-6-6 1V7l6 1z" />
-    </svg>
-  );
-}
+import iconAllies from "@/assets/icone-vitoria-aliados.png.asset.json";
+import iconAxis from "@/assets/icone-vitoria-alemaes.png.asset.json";
+import iconBonus from "@/assets/icone-vitoria-bonus.png.asset.json";
+import iconDraw from "@/assets/icone-empate.png.asset.json";
 
 export function outcomeLabel(m: MapMatch): string {
   const o = m.outcome;
@@ -48,13 +44,18 @@ export function MatchCard({ m }: { m: MapMatch }) {
       : win
         ? "bg-burnt-red border border-heat-bad/60 text-off-white"
         : "bg-muted border border-border text-muted-foreground";
-  const Icon = bonus ? Trophy : allies ? Star : win ? IronCross : o.kind === "timeout" ? Timer : Minus;
+  const Icon = o.kind === "timeout" ? Timer : Minus;
+  const medal = bonus ? iconBonus.url : allies ? iconAllies.url : win ? iconAxis.url : o.kind === "draw" ? iconDraw.url : null;
   return (
     <article data-testid="match-card" className="rounded-sm border border-border bg-stats-panel/60 p-3 min-w-0">
       <div className={`relative flex items-center rounded-sm px-2 py-2 ${band}`}>
-        <span className={`flex h-7 w-7 shrink-0 items-center justify-center rounded-full border ${bonus ? "border-heat-gold" : "border-current/60"}`}>
-          <Icon className="h-4 w-4" />
-        </span>
+        {medal ? (
+          <img src={medal} alt="" aria-hidden width={32} height={32} className="h-8 w-8 shrink-0 object-contain drop-shadow" />
+        ) : (
+          <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full border border-current/60">
+            <Icon className="h-4 w-4" />
+          </span>
+        )}
         <span className="flex-1 text-center font-mono text-xs font-bold uppercase tracking-wider px-2">{outcomeLabel(m)}</span>
       </div>
       <p className="mt-2 mb-3 flex justify-between font-mono text-[10px] uppercase tracking-widest text-muted-foreground">
