@@ -339,8 +339,7 @@ export function TeamWins({ allies, axis }: { allies: number; axis: number }) {
               }}
             />
           </div>
-          <span aria-hidden className="mt-3 text-2xl leading-none" style={{ color: HEAT_VAR[t.heat] }}>{t.glyph}</span>
-          <span className="mt-1 font-mono text-[10px] uppercase tracking-widest text-off-white text-center">{t.label}</span>
+          <span className="mt-2 font-mono text-[10px] uppercase tracking-widest text-off-white text-center">{t.label}</span>
           <span className="font-mono text-[10px] text-muted-foreground">({t.sub})</span>
         </div>
       ))}
