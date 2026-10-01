@@ -57,14 +57,14 @@ function Trios() {
           <div className="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-12">
             <div>
               <div className="flex items-center gap-2 mb-2">
-                <Users className="w-4 h-4 text-burnt-red" />
-                <span className="text-xs font-mono text-burnt-red uppercase tracking-widest">Formações</span>
+                <Users className="w-4 h-4 text-heat-bad" />
+                <span className="text-xs font-mono text-heat-bad uppercase tracking-widest">Formações</span>
               </div>
               <h1 className="text-5xl md:text-6xl">Trios</h1>
             </div>
             <div className="bg-burnt-red/5 border border-burnt-red/20 px-4 py-2 rounded-sm flex items-center gap-2">
-              <Activity className="w-4 h-4 text-burnt-red" />
-              <span className="text-xs font-mono text-burnt-red uppercase tracking-widest">Sprint 1 // Squad View</span>
+              <Activity className="w-4 h-4 text-heat-bad" />
+              <span className="text-xs font-mono text-heat-bad uppercase tracking-widest">Sprint 1 // Squad View</span>
             </div>
           </div>
 

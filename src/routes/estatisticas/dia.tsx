@@ -26,6 +26,9 @@ import {
   RankingTable,
   StatCard,
   TeamWins,
+  StatsPageHeader,
+  GRID_25_75,
+  GRID_75_25,
   fmtDec,
   type RankColumn,
 } from "@/components/stats/StatsBlocks";
@@ -140,7 +143,7 @@ function ResultadosPorDia() {
             }
           />
         )}
-      </header>
+      </StatsPageHeader>
 
       {sessionsQuery.isLoading && <p className="font-mono text-sm text-muted-foreground">Carregando noites...</p>}
 
@@ -168,7 +171,7 @@ function ResultadosPorDia() {
 function EmptyState({ title }: { title: string }) {
   return (
     <div className="border border-dashed border-border bg-card/40 rounded-sm p-12 text-center">
-      <ShieldAlert className="w-10 h-10 text-burnt-red/60 mx-auto mb-4" />
+      <ShieldAlert className="w-10 h-10 text-heat-bad/60 mx-auto mb-4" />
       <p className="text-off-white text-lg italic">{title}</p>
     </div>
   );
@@ -260,11 +263,11 @@ function DayReport({ data }: { data: DayData }) {
         )}
       </Panel>
 
-      <div className="grid lg:grid-cols-12 gap-6 items-stretch">
-        <Panel icon={Swords} title="Vitórias por Equipe" subtitle="Quem dominou a noite." className="lg:col-span-5">
+      <div className={GRID_25_75}>
+        <Panel icon={Swords} title="Vitórias por Equipe" subtitle="Distribuição das partidas vencidas entre Aliados e Eixo.">
           <TeamWins allies={allies} axis={axis} />
         </Panel>
-        <Panel icon={LineIcon} title={L.roundsWon} subtitle="Como as vitórias foram construídas ao longo da noite." className="lg:col-span-7">
+        <Panel icon={LineIcon} title={L.roundsWon} subtitle="Quantidade acumulada de partidas vencidas ao longo da noite.">
           {data.winSeries.length > 0 && data.winPlayers.length > 0 ? (
             <EvolutionChart data={data.winSeries} xKey="round" series={data.winPlayers} xFormat={(v) => `P${v}`} />
           ) : (
@@ -273,11 +276,11 @@ function DayReport({ data }: { data: DayData }) {
         </Panel>
       </div>
 
-      <div className="grid lg:grid-cols-12 gap-6 items-stretch">
-        <Panel icon={Skull} title="Humilhações da Noite" subtitle="Pá, faca e soco também fazem história." className="lg:col-span-7">
+      <div className={GRID_75_25}>
+        <Panel icon={Skull} title="Humilhações da Noite" subtitle="Quantas vezes cada jogador humilhou cada adversário (pá, faca e soco).">
           <HumiliationTable m={data.humiliations} empty="Nenhuma humilhação registrada nesta noite." />
         </Panel>
-        <Panel icon={Crown} title="Conquistas da Noite" subtitle="Quem mais garantiu bandeiras para a vitória." className="lg:col-span-5">
+        <Panel icon={Crown} title="Conquistas da Noite" subtitle="Vezes em que cada jogador garantiu a vitória do time.">
           <ConquestsTable rows={data.conquerors} empty="Nenhum conquistador nesta noite." />
         </Panel>
       </div>

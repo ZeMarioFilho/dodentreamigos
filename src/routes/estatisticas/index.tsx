@@ -8,6 +8,7 @@ import { fetchOverview, type OverviewPlayer } from "@/lib/dea/overview.queries";
 import { pickLeaders, topBy } from "@/lib/dea/overview";
 import { fetchPeriodData, fetchPeriodRefs } from "@/lib/dea/period.queries";
 import type { DayPlayerRow } from "@/lib/dea/day.queries";
+import { Panel as StatsPanel, StatCard, StatsPageHeader } from "@/components/stats/StatsBlocks";
 import { PlayerIdentity } from "@/components/stats/PlayerIdentity";
 import type { PlayerIdentityView } from "@/lib/admin/cadastros";
 
@@ -36,18 +37,11 @@ const fmtDate = (iso: string) => {
 };
 const EMPTY = "Ainda não há dados suficientes para esta estatística.";
 
-function Panel({ title, icon: Icon, action, children, className = "" }: { title: string; icon: any; action?: ReactNode; children: ReactNode; className?: string }) {
+function Panel({ title, subtitle, icon, action, children, className = "" }: { title: string; subtitle?: string; icon: any; action?: ReactNode; children: ReactNode; className?: string }) {
   return (
-    <section className={`min-w-0 border border-border bg-stats-panel rounded-sm p-4 sm:p-5 ${className}`}>
-      <header className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-3 mb-4">
-        <h2 className="flex min-w-0 items-center gap-2 text-2xl sm:text-3xl text-off-white">
-          <Icon className="w-6 h-6 shrink-0 text-sand" />
-          <span className="truncate">{title}</span>
-        </h2>
-        {action}
-      </header>
+    <StatsPanel icon={icon} title={title} subtitle={subtitle} actions={action} className={className}>
       {children}
-    </section>
+    </StatsPanel>
   );
 }
 
@@ -60,9 +54,10 @@ function Overview() {
 
   return (
     <div className="min-w-0 space-y-6">
+      <StatsPageHeader eyebrow="Estatísticas" title="Visão Geral" subtitle="A história do DEA em números." />
       <Hero />
       {error ? (
-        <p className="text-burnt-red font-mono text-sm">Não foi possível carregar as estatísticas.</p>
+        <p className="text-heat-bad font-mono text-sm">Não foi possível carregar as estatísticas.</p>
       ) : isLoading || !data ? (
         <p className="text-muted-foreground font-mono text-sm py-10 text-center">Carregando estatísticas…</p>
       ) : (
@@ -104,15 +99,9 @@ function Numbers({ totals }: { totals: { players: number; nights: number; rounds
     { label: "Matou", value: totals.kills, icon: Crosshair },
   ];
   return (
-    <section className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 border border-border bg-stats-panel rounded-sm divide-border">
-      {items.map(({ label, value, icon: Icon }) => (
-        <div key={label} className="flex items-center gap-3 p-4 sm:p-5 border-border border-b lg:border-b-0 lg:border-r last:border-r-0 min-w-0">
-          <Icon className="w-8 h-8 shrink-0 text-sand/80" />
-          <div className="min-w-0">
-            <p className="font-display text-3xl sm:text-4xl text-off-white leading-none truncate">{nf.format(value)}</p>
-            <p className="text-xs font-mono uppercase tracking-widest text-sand">{label}</p>
-          </div>
-        </div>
+    <section className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3">
+      {items.map(({ label, value, icon }) => (
+        <StatCard key={label} label={label} value={value} icon={icon} />
       ))}
     </section>
   );
@@ -147,6 +136,7 @@ function LastNight({ data }: { data: import("@/lib/dea/day.queries").DayData | n
   return (
     <Panel
       title="Última Noite"
+      subtitle="Os destaques da noite mais recente."
       icon={CalendarDays}
       action={
         data && (
@@ -190,6 +180,7 @@ function YearRanking() {
   return (
     <Panel
       title="Ranking do Ano"
+      subtitle="Os cinco primeiros do ranking oficial do ano."
       icon={Trophy}
       action={
         <div className="flex items-center gap-3 shrink-0">
@@ -257,6 +248,7 @@ function Featured({ players }: { players: OverviewPlayer[] }) {
   return (
     <Panel
       title="Jogadores em Destaque"
+      subtitle="Líderes históricos em cada indicador."
       icon={Users}
       action={<Link to="/estatisticas/jogadores" className="shrink-0 text-xs font-mono uppercase tracking-widest text-sand hover:underline inline-flex items-center gap-1">Ver mais <ArrowRight className="w-3 h-3" /></Link>}
     >
@@ -303,6 +295,7 @@ function TopMaps({ maps }: { maps: import("@/lib/dea/maps.queries").PublicMap[] 
   return (
     <Panel
       title="Mapas Mais Jogados"
+      subtitle="Mapas com mais partidas na história do DEA."
       icon={MapIcon}
       action={<Link to="/estatisticas/mapas" className="shrink-0 text-xs font-mono uppercase tracking-widest text-sand hover:underline inline-flex items-center gap-1">Ver todos <ArrowRight className="w-3 h-3" /></Link>}
     >

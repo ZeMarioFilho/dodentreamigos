@@ -34,7 +34,7 @@ function MatchRow({ id, map, date, time, result }: { id: string, map: string, da
       <div className="flex items-center gap-8 w-full md:w-auto justify-between md:justify-end">
         <div className="flex flex-col items-end">
           <span className="text-[10px] font-mono text-muted-foreground uppercase tracking-widest mb-1">Resultado</span>
-          <span className={`text-sm font-bold uppercase tracking-widest ${result.includes('Allies') ? 'text-sand' : 'text-burnt-red'}`}>{result}</span>
+          <span className={`text-sm font-bold uppercase tracking-widest ${result.includes('Allies') ? 'text-sand' : 'text-heat-bad'}`}>{result}</span>
         </div>
         <div className="p-2 border border-border group-hover:border-sand transition-colors">
           <ChevronRight className="w-5 h-5 text-muted-foreground group-hover:text-sand transition-colors" />
@@ -58,8 +58,8 @@ function Partidas() {
           <div className="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-12">
             <div>
               <div className="flex items-center gap-2 mb-2">
-                <Sword className="w-4 h-4 text-burnt-red" />
-                <span className="text-xs font-mono text-burnt-red uppercase tracking-widest">Registros de Partidas</span>
+                <Sword className="w-4 h-4 text-heat-bad" />
+                <span className="text-xs font-mono text-heat-bad uppercase tracking-widest">Registros de Partidas</span>
               </div>
               <h1 className="text-5xl md:text-6xl">Partidas</h1>
             </div>
@@ -78,7 +78,7 @@ function Partidas() {
           <div className="mt-16 bg-card border border-border p-8 rounded-sm military-grid relative overflow-hidden">
             <div className="relative z-10 flex flex-col md:flex-row items-center gap-8">
               <div className="w-16 h-16 bg-burnt-red/10 border border-burnt-red/30 rounded-full flex items-center justify-center flex-shrink-0 animate-pulse">
-                <Activity className="w-8 h-8 text-burnt-red" />
+                <Activity className="w-8 h-8 text-heat-bad" />
               </div>
               <div>
                 <h3 className="text-xl mb-2 italic">Nossa história também está nos logs</h3>

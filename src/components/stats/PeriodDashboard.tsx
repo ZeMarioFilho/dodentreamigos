@@ -24,6 +24,9 @@ import {
   RankingTable,
   StatCard,
   TeamWins,
+  StatsPageHeader,
+  GRID_25_75,
+  GRID_75_25,
   fmtDec,
   type RankColumn,
 } from "@/components/stats/StatsBlocks";
@@ -56,15 +59,7 @@ export function PeriodDashboard({ kind, requestedPeriod, onPeriodChange }: Perio
 
   return (
     <div className="min-w-0">
-      <header className="flex flex-col sm:grid sm:grid-cols-[minmax(0,1fr)_auto] sm:items-end gap-6 mb-12">
-        <div className="min-w-0">
-          <div className="flex items-center gap-2 mb-2">
-            <CalendarDays className="w-4 h-4 shrink-0 text-burnt-red" />
-            <span className="text-xs font-mono text-burnt-red uppercase tracking-widest">Arquivo consolidado</span>
-          </div>
-          <h1 className="text-4xl sm:text-5xl md:text-6xl">{title}</h1>
-          <p className="mt-3 text-muted-foreground italic">Cada noite conta uma parte da história.</p>
-        </div>
+      <StatsPageHeader eyebrow="Arquivo consolidado" icon={CalendarDays} title={title} subtitle="Cada noite conta uma parte da história.">
         {selectedKey && (
           <TemporalNav
             prevLabel={`Período ${scope} anterior`}
@@ -85,7 +80,7 @@ export function PeriodDashboard({ kind, requestedPeriod, onPeriodChange }: Perio
             }
           />
         )}
-      </header>
+      </StatsPageHeader>
       {refsQuery.isLoading && <p className="font-mono text-sm text-muted-foreground">Carregando períodos...</p>}
       {!refsQuery.isLoading && refs.length === 0 && <EmptyPeriod text="Nenhum período consolidado disponível." />}
       {!refsQuery.isLoading && refs.length > 0 && selectedKey && !current && <EmptyPeriod text={NO_MATCHES_MESSAGE} />}
@@ -204,15 +199,14 @@ function PeriodReport({ data }: { data: PeriodData }) {
         )}
       </Panel>
 
-      <div className="grid lg:grid-cols-12 gap-6 items-stretch">
-        <Panel icon={Swords} title="Vitórias por Equipe" subtitle={`Partidas vencidas no acumulado ${suffix.toLowerCase()}.`} className="lg:col-span-5">
+      <div className={GRID_25_75}>
+        <Panel icon={Swords} title="Vitórias por Equipe" subtitle="Distribuição das partidas vencidas entre Aliados e Eixo.">
           <TeamWins allies={allies} axis={axis} />
         </Panel>
         <Panel
           icon={LineIcon}
           title="Evolução de Pontos"
-          subtitle={month ? "Pontos oficiais acumulados noite a noite." : "Pontos oficiais acumulados mês a mês."}
-          className="lg:col-span-7"
+          subtitle={month ? "Evolução acumulada dos pontos de ranking noite a noite." : "Evolução acumulada dos pontos de ranking mês a mês."}
         >
           {data.seriesPlayers.length > 0 ? (
             <EvolutionChart data={data.pointsSeries} xKey="label" series={data.seriesPlayers} />
@@ -222,11 +216,11 @@ function PeriodReport({ data }: { data: PeriodData }) {
         </Panel>
       </div>
 
-      <div className="grid lg:grid-cols-12 gap-6 items-stretch">
-        <Panel icon={Skull} title={`Humilhações ${suffix}`} subtitle="Pá, faca e soco também fazem história." className="lg:col-span-7">
+      <div className={GRID_75_25}>
+        <Panel icon={Skull} title={`Humilhações ${suffix}`} subtitle="Quantas vezes cada jogador humilhou cada adversário (pá, faca e soco).">
           <HumiliationTable m={data.humiliations} empty="Nenhuma humilhação registrada neste período." />
         </Panel>
-        <Panel icon={Crown} title={`Conquistas ${suffix}`} subtitle="Quem mais garantiu bandeiras para a vitória." className="lg:col-span-5">
+        <Panel icon={Crown} title={`Conquistas ${suffix}`} subtitle="Vezes em que cada jogador garantiu a vitória do time.">
           <ConquestsTable rows={data.conquerors} empty="Nenhum conquistador neste período." />
         </Panel>
       </div>

@@ -23,7 +23,7 @@ function WeaponCard({ name, side, type }: { name: string, side: "Allies" | "Axis
           <span className="text-[10px] font-mono text-muted-foreground uppercase tracking-widest block mb-1">{type}</span>
           <h3 className="text-xl text-off-white group-hover:text-sand transition-colors">{name}</h3>
         </div>
-        <div className={`px-2 py-0.5 border text-[8px] font-mono uppercase ${side === 'Allies' ? 'border-sand text-sand' : 'border-burnt-red text-burnt-red'}`}>
+        <div className={`px-2 py-0.5 border text-[8px] font-mono uppercase ${side === 'Allies' ? 'border-sand text-sand' : 'border-burnt-red text-heat-bad'}`}>
           {side}
         </div>
       </div>
@@ -42,7 +42,7 @@ function WeaponCard({ name, side, type }: { name: string, side: "Allies" | "Axis
         </div>
       </div>
 
-      <Shield className={`absolute -bottom-4 -right-4 w-16 h-16 opacity-[0.03] ${side === 'Allies' ? 'text-sand' : 'text-burnt-red'}`} />
+      <Shield className={`absolute -bottom-4 -right-4 w-16 h-16 opacity-[0.03] ${side === 'Allies' ? 'text-sand' : 'text-heat-bad'}`} />
     </div>
   );
 }
@@ -64,8 +64,8 @@ function Armas() {
           <div className="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-12">
             <div>
               <div className="flex items-center gap-2 mb-2">
-                <Target className="w-4 h-4 text-burnt-red" />
-                <span className="text-xs font-mono text-burnt-red uppercase tracking-widest">Estatísticas de Equipamento</span>
+                <Target className="w-4 h-4 text-heat-bad" />
+                <span className="text-xs font-mono text-heat-bad uppercase tracking-widest">Estatísticas de Equipamento</span>
               </div>
               <h1 className="text-5xl md:text-6xl">Armas</h1>
             </div>
