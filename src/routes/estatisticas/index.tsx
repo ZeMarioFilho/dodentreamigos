@@ -2,8 +2,6 @@ import { createFileRoute, Link } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
 import { useState, type ReactNode } from "react";
 import { Users, CalendarDays, Swords, Map as MapIcon, Crosshair, Crown, Flag, Trophy, ArrowRight } from "lucide-react";
-import heroAsset from "@/assets/hero_background.png.asset.json";
-import logoAsset from "@/assets/Logo_Principal.png.asset.json";
 import { fetchOverview, type OverviewPlayer } from "@/lib/dea/overview.queries";
 import { pickLeaders, topBy } from "@/lib/dea/overview";
 import { fetchPeriodData, fetchPeriodRefs } from "@/lib/dea/period.queries";
@@ -55,7 +53,6 @@ function Overview() {
   return (
     <div className="min-w-0 space-y-6">
       <StatsPageHeader eyebrow="Estatísticas" title="Visão Geral" subtitle="A história do DEA em números." />
-      <Hero />
       {error ? (
         <p className="text-heat-bad font-mono text-sm">Não foi possível carregar as estatísticas.</p>
       ) : isLoading || !data ? (
@@ -75,20 +72,6 @@ function Overview() {
   );
 }
 
-function Hero() {
-  return (
-    <section className="relative overflow-hidden border border-border rounded-sm min-h-[260px] sm:min-h-[320px]">
-      <img src={heroAsset.url} alt="Soldados em batalha na Segunda Guerra Mundial" className="absolute inset-0 w-full h-full object-cover" />
-      <div className="absolute inset-0 bg-gradient-to-r from-background via-background/80 to-background/10" />
-      <div className="relative p-6 sm:p-10 max-w-2xl">
-        <img src={logoAsset.url} alt="DEA" className="h-20 sm:h-28 w-auto mb-3" />
-        <p className="font-display text-3xl sm:text-5xl tracking-wider text-sand leading-none">DOD ENTRE AMIGOS</p>
-        <p className="mt-4 text-sm sm:text-base text-off-white/90">Amizade, estratégia e muita ação em Day of Defeat.</p>
-        <p className="text-sm sm:text-base text-off-white/90">Uma história construída mapa a mapa, noite após noite.</p>
-      </div>
-    </section>
-  );
-}
 
 function Numbers({ totals }: { totals: { players: number; nights: number; rounds: number; maps: number; kills: number } }) {
   const items = [
