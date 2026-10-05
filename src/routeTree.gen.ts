@@ -33,6 +33,7 @@ import { Route as AuthenticatedAdminIndexRouteImport } from './routes/_authentic
 import { Route as AuthenticatedAdminArmasRouteImport } from './routes/_authenticated/admin/armas'
 import { Route as AuthenticatedAdminFechamentoRouteImport } from './routes/_authenticated/admin/fechamento'
 import { Route as AuthenticatedAdminImportRouteImport } from './routes/_authenticated/admin/import'
+import { Route as AuthenticatedAdminImportacaoLoteRouteImport } from './routes/_authenticated/admin/importacao-lote'
 import { Route as AuthenticatedAdminJogadoresRouteImport } from './routes/_authenticated/admin/jogadores'
 import { Route as AuthenticatedAdminMapasRouteImport } from './routes/_authenticated/admin/mapas'
 import { Route as AuthenticatedAdminRebuildRouteImport } from './routes/_authenticated/admin/rebuild'
@@ -160,6 +161,12 @@ const AuthenticatedAdminImportRoute =
     path: '/import',
     getParentRoute: () => AuthenticatedAdminRouteRoute,
   } as any)
+const AuthenticatedAdminImportacaoLoteRoute =
+  AuthenticatedAdminImportacaoLoteRouteImport.update({
+    id: '/importacao-lote',
+    path: '/importacao-lote',
+    getParentRoute: () => AuthenticatedAdminRouteRoute,
+  } as any)
 const AuthenticatedAdminJogadoresRoute =
   AuthenticatedAdminJogadoresRouteImport.update({
     id: '/jogadores',
@@ -213,6 +220,7 @@ export interface FileRoutesByFullPath {
   '/admin/armas': typeof AuthenticatedAdminArmasRoute
   '/admin/fechamento': typeof AuthenticatedAdminFechamentoRoute
   '/admin/import': typeof AuthenticatedAdminImportRoute
+  '/admin/importacao-lote': typeof AuthenticatedAdminImportacaoLoteRoute
   '/admin/jogadores': typeof AuthenticatedAdminJogadoresRoute
   '/admin/mapas': typeof AuthenticatedAdminMapasRoute
   '/admin/rebuild': typeof AuthenticatedAdminRebuildRoute
@@ -241,6 +249,7 @@ export interface FileRoutesByTo {
   '/admin/armas': typeof AuthenticatedAdminArmasRoute
   '/admin/fechamento': typeof AuthenticatedAdminFechamentoRoute
   '/admin/import': typeof AuthenticatedAdminImportRoute
+  '/admin/importacao-lote': typeof AuthenticatedAdminImportacaoLoteRoute
   '/admin/jogadores': typeof AuthenticatedAdminJogadoresRoute
   '/admin/mapas': typeof AuthenticatedAdminMapasRoute
   '/admin/rebuild': typeof AuthenticatedAdminRebuildRoute
@@ -273,6 +282,7 @@ export interface FileRoutesById {
   '/_authenticated/admin/armas': typeof AuthenticatedAdminArmasRoute
   '/_authenticated/admin/fechamento': typeof AuthenticatedAdminFechamentoRoute
   '/_authenticated/admin/import': typeof AuthenticatedAdminImportRoute
+  '/_authenticated/admin/importacao-lote': typeof AuthenticatedAdminImportacaoLoteRoute
   '/_authenticated/admin/jogadores': typeof AuthenticatedAdminJogadoresRoute
   '/_authenticated/admin/mapas': typeof AuthenticatedAdminMapasRoute
   '/_authenticated/admin/rebuild': typeof AuthenticatedAdminRebuildRoute
@@ -305,6 +315,7 @@ export interface FileRouteTypes {
     | '/admin/armas'
     | '/admin/fechamento'
     | '/admin/import'
+    | '/admin/importacao-lote'
     | '/admin/jogadores'
     | '/admin/mapas'
     | '/admin/rebuild'
@@ -333,6 +344,7 @@ export interface FileRouteTypes {
     | '/admin/armas'
     | '/admin/fechamento'
     | '/admin/import'
+    | '/admin/importacao-lote'
     | '/admin/jogadores'
     | '/admin/mapas'
     | '/admin/rebuild'
@@ -364,6 +376,7 @@ export interface FileRouteTypes {
     | '/_authenticated/admin/armas'
     | '/_authenticated/admin/fechamento'
     | '/_authenticated/admin/import'
+    | '/_authenticated/admin/importacao-lote'
     | '/_authenticated/admin/jogadores'
     | '/_authenticated/admin/mapas'
     | '/_authenticated/admin/rebuild'
@@ -554,6 +567,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedAdminImportRouteImport
       parentRoute: typeof AuthenticatedAdminRouteRoute
     }
+    '/_authenticated/admin/importacao-lote': {
+      id: '/_authenticated/admin/importacao-lote'
+      path: '/importacao-lote'
+      fullPath: '/admin/importacao-lote'
+      preLoaderRoute: typeof AuthenticatedAdminImportacaoLoteRouteImport
+      parentRoute: typeof AuthenticatedAdminRouteRoute
+    }
     '/_authenticated/admin/jogadores': {
       id: '/_authenticated/admin/jogadores'
       path: '/jogadores'
@@ -596,6 +616,7 @@ interface AuthenticatedAdminRouteRouteChildren {
   AuthenticatedAdminArmasRoute: typeof AuthenticatedAdminArmasRoute
   AuthenticatedAdminFechamentoRoute: typeof AuthenticatedAdminFechamentoRoute
   AuthenticatedAdminImportRoute: typeof AuthenticatedAdminImportRoute
+  AuthenticatedAdminImportacaoLoteRoute: typeof AuthenticatedAdminImportacaoLoteRoute
   AuthenticatedAdminJogadoresRoute: typeof AuthenticatedAdminJogadoresRoute
   AuthenticatedAdminMapasRoute: typeof AuthenticatedAdminMapasRoute
   AuthenticatedAdminRebuildRoute: typeof AuthenticatedAdminRebuildRoute
@@ -609,6 +630,8 @@ const AuthenticatedAdminRouteRouteChildren: AuthenticatedAdminRouteRouteChildren
     AuthenticatedAdminArmasRoute: AuthenticatedAdminArmasRoute,
     AuthenticatedAdminFechamentoRoute: AuthenticatedAdminFechamentoRoute,
     AuthenticatedAdminImportRoute: AuthenticatedAdminImportRoute,
+    AuthenticatedAdminImportacaoLoteRoute:
+      AuthenticatedAdminImportacaoLoteRoute,
     AuthenticatedAdminJogadoresRoute: AuthenticatedAdminJogadoresRoute,
     AuthenticatedAdminMapasRoute: AuthenticatedAdminMapasRoute,
     AuthenticatedAdminRebuildRoute: AuthenticatedAdminRebuildRoute,

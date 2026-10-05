@@ -8,6 +8,7 @@ import {
   ShieldCheck,
   LogOut,
   Upload,
+  Layers,
   RefreshCw,
   FileSearch,
 
@@ -23,6 +24,7 @@ import {
 type AdminRoute =
   | "/admin"
   | "/admin/import"
+  | "/admin/importacao-lote"
   | "/admin/rebuild"
   | "/admin/reprocessamento"
   | "/admin/snapshots"
@@ -37,6 +39,7 @@ const GROUPS: { title: string; items: { to: AdminRoute; label: string; icon: typ
     items: [
       { to: "/admin", label: "Painel", icon: LayoutDashboard, exact: true },
       { to: "/admin/import", label: "Importação", icon: Upload },
+      { to: "/admin/importacao-lote", label: "Importação em Lote", icon: Layers },
       { to: "/admin/rebuild", label: "Rebuild", icon: RefreshCw },
       { to: "/admin/reprocessamento", label: "Reprocessamento", icon: FileSearch },
     ],
