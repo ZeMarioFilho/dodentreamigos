@@ -458,6 +458,7 @@ export const checkImportedHashes = createServerFn({ method: "POST" })
     const { data: rows, error } = await supabaseAdmin
       .from('source_files')
       .select('file_hash')
+      .eq('import_status', 'imported')
       .in('file_hash', data.hashes);
     if (error) throw new Error(error.message);
     return { imported: (rows ?? []).map((r: any) => r.file_hash as string) };
