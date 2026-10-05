@@ -441,3 +441,24 @@ export const importLogPair = createServerFn({ method: "POST" })
       totalMs: Date.now() - t0,
     };
   });
+
+/**
+ * Importação em Lote — consulta somente leitura: quais hashes já constam em
+ * source_files. Mesma verificação administrativa do importador.
+ */
+export const checkImportedHashes = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((data) => z.object({
+    hashes: z.array(z.string().regex(/^[a-f0-9]{64}$/)).max(500),
+  }).parse(data))
+  .handler(async ({ data, context }) => {
+    await assertAdmin(context);
+    if (data.hashes.length === 0) return { imported: [] as string[] };
+    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+    const { data: rows, error } = await supabaseAdmin
+      .from('source_files')
+      .select('file_hash')
+      .in('file_hash', data.hashes);
+    if (error) throw new Error(error.message);
+    return { imported: (rows ?? []).map((r: any) => r.file_hash as string) };
+  });
