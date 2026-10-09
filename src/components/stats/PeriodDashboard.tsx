@@ -28,6 +28,7 @@ import {
   GRID_25_75,
   GRID_75_25,
   fmtDec,
+  fmtKd,
   type RankColumn,
 } from "@/components/stats/StatsBlocks";
 import { MapDetailPanel } from "@/components/stats/MapDetailPanel";
@@ -113,7 +114,7 @@ function periodColumns(kind: PeriodKind): RankColumn<PeriodPlayerRow>[] {
     { key: "kills", label: L.kills, value: (p) => p.kills },
     { key: "deaths", label: L.deaths, value: (p) => p.deaths, heat: "bad" },
     { key: "tk", label: L.teamKills, tip: L.teamKillsTip, value: (p) => p.team_kills, heat: "bad" },
-    { key: "kd", label: "K/D", value: (p) => p.kd, format: fmtDec },
+    { key: "kd", label: "K/D", value: (p) => p.kd, format: fmtKd },
     { key: "maps", label: kind === "year" ? "Mapas Jogados" : "Mapas", value: (p) => p.maps_played },
   ];
   if (kind === "year") {
