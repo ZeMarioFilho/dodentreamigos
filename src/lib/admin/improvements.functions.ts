@@ -69,7 +69,7 @@ async function assertResponsibleIsAdmin(db: any, userId: string | null) {
 }
 
 const REQ_COLS =
-  "id, code, code_number, title, category, priority, status, responsible_user_id, due_date, created_at, updated_at, completed_at, cancelled_at";
+  "id, code, code_number, title, category, priority, status, responsible_user_id, due_date, implementation_summary, created_at, updated_at, completed_at, cancelled_at";
 
 // ---------- Leitura ----------
 export const listImprovementBoard = createServerFn({ method: "GET" })

@@ -82,3 +82,20 @@ describe("Central de Melhorias — regras", () => {
     expect(sanitizeSearch("a,b(c)*%")).toBe("a b c");
   });
 });
+
+import { planDrop, hasCompletionSummary } from "./improvements";
+describe("Kanban drag-and-drop", () => {
+  it("mesma coluna não faz nada", () => expect(planDrop("em_andamento", "em_andamento")).toBe("none"));
+  it("status inválido não faz nada", () => expect(planDrop("em_andamento", "xyz")).toBe("none"));
+  it("cancelar exige confirmação", () => expect(planDrop("em_andamento", "cancelado")).toBe("confirm_cancel"));
+  it("concluir exige resumo", () => expect(planDrop("suspenso", "concluido")).toBe("need_summary"));
+  it("demais colunas movem direto", () => {
+    expect(planDrop("em_discussao", "nao_iniciado")).toBe("direct");
+    expect(planDrop("concluido", "em_andamento")).toBe("direct");
+  });
+  it("resumo: vazio bloqueia, informado ou salvo libera", () => {
+    expect(hasCompletionSummary("  ", null)).toBe(false);
+    expect(hasCompletionSummary("feito", null)).toBe(true);
+    expect(hasCompletionSummary(null, "salvo")).toBe(true);
+  });
+});
