@@ -341,7 +341,7 @@ export function ImprovementDetailModal({ id, onClose }: { id: string; onClose: (
                 Confirmar mudança de <b>{statusLabel(r.status)}</b> para <b>{statusLabel(pendingStatus)}</b>?
               </p>
               {pendingStatus === "concluido" && (
-                <Field label="Resumo da implementação (opcional)">
+                <Field label={r.implementation_summary ? "Resumo da implementação (já registrado — opcional complementar)" : "Resumo da implementação (obrigatório)"}>
                   <textarea
                     className={`${inputCls} min-h-20`}
                     value={summary}
@@ -352,7 +352,7 @@ export function ImprovementDetailModal({ id, onClose }: { id: string; onClose: (
               )}
               {changeStatus.isError && <p className="text-sm text-red-300">{errMsg(changeStatus.error)}</p>}
               <div className="flex gap-2">
-                <Button size="sm" onClick={() => changeStatus.mutate(pendingStatus)} disabled={changeStatus.isPending}>
+                <Button size="sm" onClick={() => changeStatus.mutate(pendingStatus)} disabled={changeStatus.isPending || (pendingStatus === "concluido" && !summary.trim() && !r.implementation_summary)}>
                   {changeStatus.isPending && <Loader2 className="mr-2 size-4 animate-spin" />}Confirmar
                 </Button>
                 <Button size="sm" variant="ghost" onClick={() => setPendingStatus(null)}>Voltar</Button>
