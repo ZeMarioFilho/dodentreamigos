@@ -28,6 +28,7 @@ import {
   GRID_25_75,
   GRID_75_25,
   fmtDec,
+  fmtKd,
   type RankColumn,
 } from "@/components/stats/StatsBlocks";
 import { MapDetailPanel } from "@/components/stats/MapDetailPanel";
