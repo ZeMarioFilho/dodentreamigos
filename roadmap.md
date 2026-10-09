@@ -29,5 +29,7 @@
 - [x] players/maps: leitura pública (anon + authenticated), sem escrita direta
 
 ## Central de Melhorias (Admin)
-- [ ] Revisar/corrigir migration (aguardando aprovação do SQL pelo usuário)
+- [x] Revisar/corrigir migration (aprovada)
+- [ ] Aplicar migration no banco real e verificar
 - [ ] Bucket privado de anexos, server functions, Kanban, Lista, detalhes, testes
+- [ ] Indicadores: ativas, em andamento, concluídas, suspensas, atrasadas (doc versão aprovada)
