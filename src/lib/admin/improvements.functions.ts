@@ -193,7 +193,7 @@ export const getImprovement = createServerFn({ method: "GET" })
     } catch (e: any) {
       console.error("[melhorias] limpeza de órfãos falhou:", e?.message);
     }
-    return { request, attachments, history };
+    return { request: request as any, attachments: (attachments ?? []) as any[], history: (history ?? []) as any[] };
   });
 
 // ---------- Escrita ----------
