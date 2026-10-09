@@ -302,6 +302,176 @@ export type Database = {
         }
         Relationships: []
       }
+      improvement_attachments: {
+        Row: {
+          created_at: string
+          deleted_at: string | null
+          deleted_by: string | null
+          file_name: string
+          file_size: number
+          id: string
+          mime_type: string
+          request_id: string
+          storage_path: string
+          uploaded_by: string
+        }
+        Insert: {
+          created_at?: string
+          deleted_at?: string | null
+          deleted_by?: string | null
+          file_name: string
+          file_size: number
+          id?: string
+          mime_type: string
+          request_id: string
+          storage_path: string
+          uploaded_by: string
+        }
+        Update: {
+          created_at?: string
+          deleted_at?: string | null
+          deleted_by?: string | null
+          file_name?: string
+          file_size?: number
+          id?: string
+          mime_type?: string
+          request_id?: string
+          storage_path?: string
+          uploaded_by?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "improvement_attachments_request_id_fkey"
+            columns: ["request_id"]
+            isOneToOne: false
+            referencedRelation: "improvement_requests"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      improvement_history: {
+        Row: {
+          actor_user_id: string
+          attachment_id: string | null
+          created_at: string
+          description: string | null
+          event_type: string
+          field_name: string | null
+          id: string
+          new_value: string | null
+          old_value: string | null
+          request_id: string
+        }
+        Insert: {
+          actor_user_id: string
+          attachment_id?: string | null
+          created_at?: string
+          description?: string | null
+          event_type: string
+          field_name?: string | null
+          id?: string
+          new_value?: string | null
+          old_value?: string | null
+          request_id: string
+        }
+        Update: {
+          actor_user_id?: string
+          attachment_id?: string | null
+          created_at?: string
+          description?: string | null
+          event_type?: string
+          field_name?: string | null
+          id?: string
+          new_value?: string | null
+          old_value?: string | null
+          request_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "improvement_history_attachment_id_fkey"
+            columns: ["attachment_id"]
+            isOneToOne: false
+            referencedRelation: "improvement_attachments"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "improvement_history_request_id_fkey"
+            columns: ["request_id"]
+            isOneToOne: false
+            referencedRelation: "improvement_requests"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      improvement_requests: {
+        Row: {
+          acceptance_criteria: string | null
+          cancelled_at: string | null
+          category: string
+          code: string | null
+          code_number: number
+          completed_at: string | null
+          created_at: string
+          created_by: string
+          deleted_at: string | null
+          description: string
+          due_date: string | null
+          id: string
+          implementation_summary: string | null
+          observations: string | null
+          priority: Database["public"]["Enums"]["improvement_priority"]
+          responsible_user_id: string | null
+          status: Database["public"]["Enums"]["improvement_status"]
+          title: string
+          updated_at: string
+          updated_by: string
+        }
+        Insert: {
+          acceptance_criteria?: string | null
+          cancelled_at?: string | null
+          category: string
+          code?: string | null
+          code_number?: never
+          completed_at?: string | null
+          created_at?: string
+          created_by: string
+          deleted_at?: string | null
+          description: string
+          due_date?: string | null
+          id?: string
+          implementation_summary?: string | null
+          observations?: string | null
+          priority: Database["public"]["Enums"]["improvement_priority"]
+          responsible_user_id?: string | null
+          status?: Database["public"]["Enums"]["improvement_status"]
+          title: string
+          updated_at?: string
+          updated_by: string
+        }
+        Update: {
+          acceptance_criteria?: string | null
+          cancelled_at?: string | null
+          category?: string
+          code?: string | null
+          code_number?: never
+          completed_at?: string | null
+          created_at?: string
+          created_by?: string
+          deleted_at?: string | null
+          description?: string
+          due_date?: string | null
+          id?: string
+          implementation_summary?: string | null
+          observations?: string | null
+          priority?: Database["public"]["Enums"]["improvement_priority"]
+          responsible_user_id?: string | null
+          status?: Database["public"]["Enums"]["improvement_status"]
+          title?: string
+          updated_at?: string
+          updated_by?: string
+        }
+        Relationships: []
+      }
       manual_bonuses: {
         Row: {
           bonus_type: Database["public"]["Enums"]["bonus_type"]
@@ -1389,6 +1559,14 @@ export type Database = {
       app_role: "admin" | "moderator" | "user"
       bonus_type: "victory_bonus" | "defeat_bonus"
       game_session_status: "importing" | "completed" | "error"
+      improvement_priority: "critica" | "alta" | "media" | "baixa"
+      improvement_status:
+        | "em_discussao"
+        | "nao_iniciado"
+        | "em_andamento"
+        | "suspenso"
+        | "concluido"
+        | "cancelado"
       player_team: "allies" | "axis" | "spectator" | "unknown"
       round_result: "win" | "loss" | "draw" | "not_applicable"
       round_status: "completed" | "time_limit" | "unknown"
@@ -1533,6 +1711,15 @@ export const Constants = {
       app_role: ["admin", "moderator", "user"],
       bonus_type: ["victory_bonus", "defeat_bonus"],
       game_session_status: ["importing", "completed", "error"],
+      improvement_priority: ["critica", "alta", "media", "baixa"],
+      improvement_status: [
+        "em_discussao",
+        "nao_iniciado",
+        "em_andamento",
+        "suspenso",
+        "concluido",
+        "cancelado",
+      ],
       player_team: ["allies", "axis", "spectator", "unknown"],
       round_result: ["win", "loss", "draw", "not_applicable"],
       round_status: ["completed", "time_limit", "unknown"],
