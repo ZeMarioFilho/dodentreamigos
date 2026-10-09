@@ -67,6 +67,8 @@ export interface DayMapRow {
   code: string;
   image_url: string | null;
   rounds: number;
+  /** Jogadores distintos com snapshot nesta sessão de mapa. */
+  players: number;
   allies_wins: number;
   axis_wins: number;
   draws: number;
@@ -129,7 +131,7 @@ export async function fetchDaySessions(): Promise<DaySessionRef[]> {
 export async function fetchDayData(session: DaySessionRef): Promise<DayData> {
   const id = session.id;
 
-  const [playersRes, teamsRes, mapSessionsRes, mapTeamsRes, roundPlayerRes] = await Promise.all([
+  const [playersRes, teamsRes, mapSessionsRes, mapTeamsRes, roundPlayerRes, mapPlayersRes] = await Promise.all([
     supabase
       .from("game_session_player_stats")
       .select("*, players(nickname, display_name, avatar_url, dea_name, dea_start_year, player_avatars(image_url))")
@@ -146,7 +148,20 @@ export async function fetchDayData(session: DaySessionRef): Promise<DayData> {
       .from("round_player_stats")
       .select("round_id, player_id, conquests, victory")
       .eq("game_session_id", id),
+    supabase
+      .from("map_session_player_stats")
+      .select("map_session_id, player_id")
+      .eq("game_session_id", id)
+      .eq("team", "total")
+      .range(0, 9999),
   ]);
+  if (mapPlayersRes.error) throw new Error(mapPlayersRes.error.message);
+  const playersByMapSession = new Map<string, Set<string>>();
+  for (const r of (mapPlayersRes.data ?? []) as { map_session_id: string; player_id: string }[]) {
+    const s = playersByMapSession.get(r.map_session_id) ?? new Set<string>();
+    s.add(r.player_id);
+    playersByMapSession.set(r.map_session_id, s);
+  }
 
   for (const r of [playersRes, teamsRes, mapSessionsRes, mapTeamsRes, roundPlayerRes]) {
     if (r.error) throw new Error(r.error.message);
@@ -202,6 +217,7 @@ export async function fetchDayData(session: DaySessionRef): Promise<DayData> {
       code: mi.code,
       image_url: mi.imageUrl,
       rounds,
+      players: playersByMapSession.get(ms.id)?.size ?? 0,
       allies_wins: allies?.rounds_won ?? 0,
       axis_wins: axis?.rounds_won ?? 0,
       draws: Math.max(allies?.rounds_draw ?? 0, axis?.rounds_draw ?? 0),
