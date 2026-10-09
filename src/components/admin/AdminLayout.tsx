@@ -18,6 +18,8 @@ import {
   Crosshair,
   Map as MapIcon,
   Menu,
+  KanbanSquare,
+  ListChecks,
   X,
 } from "lucide-react";
 
@@ -31,7 +33,9 @@ type AdminRoute =
   | "/admin/fechamento"
   | "/admin/jogadores"
   | "/admin/armas"
-  | "/admin/mapas";
+  | "/admin/mapas"
+  | "/admin/melhorias"
+  | "/admin/melhorias/lista";
 
 const GROUPS: { title: string; items: { to: AdminRoute; label: string; icon: typeof Upload; exact?: boolean }[] }[] = [
   {
@@ -58,6 +62,13 @@ const GROUPS: { title: string; items: { to: AdminRoute; label: string; icon: typ
       { to: "/admin/jogadores", label: "Jogadores", icon: Users },
       { to: "/admin/armas", label: "Armas", icon: Crosshair },
       { to: "/admin/mapas", label: "Mapas", icon: MapIcon },
+    ],
+  },
+  {
+    title: "Planejamento",
+    items: [
+      { to: "/admin/melhorias", label: "Painel de Melhorias", icon: KanbanSquare, exact: true },
+      { to: "/admin/melhorias/lista", label: "Todas as Solicitações", icon: ListChecks },
     ],
   },
 ];

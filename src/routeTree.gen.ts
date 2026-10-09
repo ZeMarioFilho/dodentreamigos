@@ -39,6 +39,8 @@ import { Route as AuthenticatedAdminMapasRouteImport } from './routes/_authentic
 import { Route as AuthenticatedAdminRebuildRouteImport } from './routes/_authenticated/admin/rebuild'
 import { Route as AuthenticatedAdminReprocessamentoRouteImport } from './routes/_authenticated/admin/reprocessamento'
 import { Route as AuthenticatedAdminSnapshotsRouteImport } from './routes/_authenticated/admin/snapshots'
+import { Route as AuthenticatedAdminMelhoriasIndexRouteImport } from './routes/_authenticated/admin/melhorias/index'
+import { Route as AuthenticatedAdminMelhoriasListaRouteImport } from './routes/_authenticated/admin/melhorias/lista'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -196,6 +198,18 @@ const AuthenticatedAdminSnapshotsRoute =
     path: '/snapshots',
     getParentRoute: () => AuthenticatedAdminRouteRoute,
   } as any)
+const AuthenticatedAdminMelhoriasIndexRoute =
+  AuthenticatedAdminMelhoriasIndexRouteImport.update({
+    id: '/melhorias/',
+    path: '/melhorias/',
+    getParentRoute: () => AuthenticatedAdminRouteRoute,
+  } as any)
+const AuthenticatedAdminMelhoriasListaRoute =
+  AuthenticatedAdminMelhoriasListaRouteImport.update({
+    id: '/melhorias/lista',
+    path: '/melhorias/lista',
+    getParentRoute: () => AuthenticatedAdminRouteRoute,
+  } as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
@@ -227,6 +241,8 @@ export interface FileRoutesByFullPath {
   '/admin/reprocessamento': typeof AuthenticatedAdminReprocessamentoRoute
   '/admin/snapshots': typeof AuthenticatedAdminSnapshotsRoute
   '/admin/': typeof AuthenticatedAdminIndexRoute
+  '/admin/melhorias/lista': typeof AuthenticatedAdminMelhoriasListaRoute
+  '/admin/melhorias/': typeof AuthenticatedAdminMelhoriasIndexRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
@@ -256,6 +272,8 @@ export interface FileRoutesByTo {
   '/admin/reprocessamento': typeof AuthenticatedAdminReprocessamentoRoute
   '/admin/snapshots': typeof AuthenticatedAdminSnapshotsRoute
   '/admin': typeof AuthenticatedAdminIndexRoute
+  '/admin/melhorias/lista': typeof AuthenticatedAdminMelhoriasListaRoute
+  '/admin/melhorias': typeof AuthenticatedAdminMelhoriasIndexRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -289,6 +307,8 @@ export interface FileRoutesById {
   '/_authenticated/admin/reprocessamento': typeof AuthenticatedAdminReprocessamentoRoute
   '/_authenticated/admin/snapshots': typeof AuthenticatedAdminSnapshotsRoute
   '/_authenticated/admin/': typeof AuthenticatedAdminIndexRoute
+  '/_authenticated/admin/melhorias/lista': typeof AuthenticatedAdminMelhoriasListaRoute
+  '/_authenticated/admin/melhorias/': typeof AuthenticatedAdminMelhoriasIndexRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -322,6 +342,8 @@ export interface FileRouteTypes {
     | '/admin/reprocessamento'
     | '/admin/snapshots'
     | '/admin/'
+    | '/admin/melhorias/lista'
+    | '/admin/melhorias/'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
@@ -351,6 +373,8 @@ export interface FileRouteTypes {
     | '/admin/reprocessamento'
     | '/admin/snapshots'
     | '/admin'
+    | '/admin/melhorias/lista'
+    | '/admin/melhorias'
   id:
     | '__root__'
     | '/'
@@ -383,6 +407,8 @@ export interface FileRouteTypes {
     | '/_authenticated/admin/reprocessamento'
     | '/_authenticated/admin/snapshots'
     | '/_authenticated/admin/'
+    | '/_authenticated/admin/melhorias/lista'
+    | '/_authenticated/admin/melhorias/'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -609,6 +635,20 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedAdminSnapshotsRouteImport
       parentRoute: typeof AuthenticatedAdminRouteRoute
     }
+    '/_authenticated/admin/melhorias/': {
+      id: '/_authenticated/admin/melhorias/'
+      path: '/melhorias'
+      fullPath: '/admin/melhorias/'
+      preLoaderRoute: typeof AuthenticatedAdminMelhoriasIndexRouteImport
+      parentRoute: typeof AuthenticatedAdminRouteRoute
+    }
+    '/_authenticated/admin/melhorias/lista': {
+      id: '/_authenticated/admin/melhorias/lista'
+      path: '/melhorias/lista'
+      fullPath: '/admin/melhorias/lista'
+      preLoaderRoute: typeof AuthenticatedAdminMelhoriasListaRouteImport
+      parentRoute: typeof AuthenticatedAdminRouteRoute
+    }
   }
 }
 
@@ -623,6 +663,8 @@ interface AuthenticatedAdminRouteRouteChildren {
   AuthenticatedAdminReprocessamentoRoute: typeof AuthenticatedAdminReprocessamentoRoute
   AuthenticatedAdminSnapshotsRoute: typeof AuthenticatedAdminSnapshotsRoute
   AuthenticatedAdminIndexRoute: typeof AuthenticatedAdminIndexRoute
+  AuthenticatedAdminMelhoriasListaRoute: typeof AuthenticatedAdminMelhoriasListaRoute
+  AuthenticatedAdminMelhoriasIndexRoute: typeof AuthenticatedAdminMelhoriasIndexRoute
 }
 
 const AuthenticatedAdminRouteRouteChildren: AuthenticatedAdminRouteRouteChildren =
@@ -639,6 +681,10 @@ const AuthenticatedAdminRouteRouteChildren: AuthenticatedAdminRouteRouteChildren
       AuthenticatedAdminReprocessamentoRoute,
     AuthenticatedAdminSnapshotsRoute: AuthenticatedAdminSnapshotsRoute,
     AuthenticatedAdminIndexRoute: AuthenticatedAdminIndexRoute,
+    AuthenticatedAdminMelhoriasListaRoute:
+      AuthenticatedAdminMelhoriasListaRoute,
+    AuthenticatedAdminMelhoriasIndexRoute:
+      AuthenticatedAdminMelhoriasIndexRoute,
   }
 
 const AuthenticatedAdminRouteRouteWithChildren =
