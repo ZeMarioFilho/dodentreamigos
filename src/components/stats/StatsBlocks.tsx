@@ -32,6 +32,7 @@ export function heatText(values: number[], v: number, heat: Heat): CSSProperties
 
 export const fmtInt = (n: number) => n.toLocaleString("pt-BR");
 export const fmtDec = (n: number) => n.toLocaleString("pt-BR", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+export const fmtKd = (n: number) => n.toLocaleString("pt-BR", { minimumFractionDigits: 3, maximumFractionDigits: 3 });
 
 export function HelpTip({ text }: { text: string }) {
   return (
