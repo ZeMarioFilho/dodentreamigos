@@ -247,6 +247,7 @@ function DayReport({ data }: { data: DayData }) {
             code: m.code,
             imageUrl: m.image_url,
             stats: [
+              { label: "Jogadores", value: m.players, heat: "gold" },
               { label: L.rounds, value: m.rounds },
               { label: "Allies", value: m.allies_wins, heat: "good" },
               { label: "Axis", value: m.axis_wins, heat: "bad" },
