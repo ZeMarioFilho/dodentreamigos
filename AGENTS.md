@@ -8,3 +8,7 @@
 > Commits you push to the connected branch sync back to Lovable and show up in
 > the editor, so keep the branch in a working state.
 <!-- LOVABLE:END -->
+
+## Central de Melhorias
+- improvement_* tables are written only by admin-checked server functions via the service role; code numbers, lifecycle dates and history come from DB triggers. Why: authorship and audit trail must never depend on browser input.
+- Attachments live in the private improvement-attachments bucket with no storage.objects policies; access is via server-issued signed URLs only. Why: deny-by-default for non-admins.

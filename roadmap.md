@@ -29,7 +29,8 @@
 - [x] players/maps: leitura pública (anon + authenticated), sem escrita direta
 
 ## Central de Melhorias (Admin)
-- [x] Revisar/corrigir migration (aprovada)
-- [ ] Aplicar migration no banco real e verificar
-- [ ] Bucket privado de anexos, server functions, Kanban, Lista, detalhes, testes
-- [ ] Indicadores: ativas, em andamento, concluídas, suspensas, atrasadas (doc versão aprovada)
+- [x] Migration aplicada e verificada no banco real
+- [x] Bucket privado improvement-attachments (10 MB, sem políticas de acesso direto)
+- [x] Funções de servidor (admin-only), Kanban, Lista, formulário, detalhes, histórico, anexos
+- [x] Testes de regras (11) + verificações reais de acesso sem login
+- [ ] Teste ponta a ponta logado como administrador (aguarda o usuário: este projeto não permite login automático nos testes)
