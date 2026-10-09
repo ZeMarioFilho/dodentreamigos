@@ -121,6 +121,23 @@ export function boardMetrics(items: BoardItem[], today: string) {
   };
 }
 
+// ---------- Movimentação no Kanban ----------
+export type DropAction = "none" | "direct" | "confirm_cancel" | "need_summary";
+
+/** Decide o que acontece ao soltar um card de `from` em `to`. */
+export function planDrop(from: string, to: string): DropAction {
+  if (from === to || !STATUS_VALUES.includes(to as ImprovementStatus)) return "none";
+  if (to === "cancelado") return "confirm_cancel";
+  if (to === "concluido") return "need_summary";
+  return "direct";
+}
+
+/** Conclusão exige resumo da implementação: o informado agora ou o já salvo. */
+export function hasCompletionSummary(input: string | null | undefined, stored: string | null | undefined): boolean {
+  return !!(input && input.trim()) || !!(stored && stored.trim());
+}
+
+
 export const SORT_OPTIONS = [
   { value: "code_desc", label: "Código (mais recente)" },
   { value: "code_asc", label: "Código (mais antigo)" },

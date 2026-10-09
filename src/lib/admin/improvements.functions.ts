@@ -9,6 +9,7 @@ import {
   SORT_VALUES,
   STATUS_VALUES,
   attachmentPath,
+  hasCompletionSummary,
   isPathOfRequest,
   sanitizeSearch,
   validateAttachment,
@@ -248,6 +249,15 @@ export const setImprovementStatus = createServerFn({ method: "POST" })
   )
   .handler(async ({ context, data }) => {
     const db = await admin(context);
+    if (data.status === "concluido") {
+      const cur = check(
+        await db.from("improvement_requests").select("implementation_summary").eq("id", data.id).is("deleted_at", null).maybeSingle(),
+        "Falha ao validar a solicitação",
+      ) as any;
+      if (!cur) throw new Error("Solicitação não encontrada.");
+      if (!hasCompletionSummary(data.implementation_summary, cur.implementation_summary))
+        throw new Error("Informe o resumo da implementação para concluir.");
+    }
     const patch: Record<string, unknown> = { status: data.status, updated_by: context.userId };
     if (data.status === "concluido" && data.implementation_summary) patch["implementation_summary"] = data.implementation_summary;
     const row = check(
