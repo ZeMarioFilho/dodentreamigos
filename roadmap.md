@@ -27,3 +27,7 @@
 - [ ] Validação: testes, typecheck, build, navegador desktop/tablet/mobile
 - [x] Cadastros DEA: Jogadores, Armas, Mapas (+avatares, imagens de mapas), admin-only writes
 - [x] players/maps: leitura pública (anon + authenticated), sem escrita direta
+
+## Central de Melhorias (Admin)
+- [ ] Revisar/corrigir migration (aguardando aprovação do SQL pelo usuário)
+- [ ] Bucket privado de anexos, server functions, Kanban, Lista, detalhes, testes
