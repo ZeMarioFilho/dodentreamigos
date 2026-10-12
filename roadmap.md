@@ -1,5 +1,9 @@
 # DEA — Roadmap
 
+## Ranking Geral — Pontos
+- [x] Trocar o valor exibido de Pontuação por Pontos, preservando a classificação oficial
+- [x] Validar testes e comparar o card com a coluna Pontos de Por Ano (9 testes; Top 5 real e destino do botão conferidos)
+
 ## Camada de snapshots estatísticos — CONCLUÍDA
 - [x] Migration: 6 tabelas + enums + índices + RLS (leitura pública, escrita só service role)
 - [x] Motor puro `src/lib/dea/snapshots.ts` (STATS_VERSION = DEA-STATS-1.0)

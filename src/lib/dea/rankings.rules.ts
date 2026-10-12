@@ -17,7 +17,7 @@ export interface RankingDef {
 }
 
 export const RANKINGS: RankingDef[] = [
-  { slug: "geral", title: "Ranking Geral", scope: "year", unit: "Pontuação", format: "int" },
+  { slug: "geral", title: "Ranking Geral", scope: "year", unit: "Pontos", format: "int" },
   { slug: "bandeiras", title: "Quem mais pegou bandeira", scope: "year", unit: "Bandeiras", format: "int" },
   { slug: "bloqueios", title: "Quem mais bloqueou", scope: "year", unit: "Bloqueios", format: "int" },
   { slug: "matou", title: "Quem mais matou", scope: "year", unit: "Matou", format: "int" },
@@ -46,6 +46,7 @@ export interface YearRow {
   nickname: string;
   identity: PlayerIdentityView;
   period_score: number;
+  ranking_points: number;
   captures: number;
   capblocks: number;
   kills: number;
@@ -91,7 +92,7 @@ const YEAR_VALUE: Record<string, (r: YearRow) => number> = {
 export function buildYearRanking(slug: string, rows: YearRow[]): RankingEntry[] {
   if (slug === "geral") {
     // Mesma ordem e posições sequenciais da tela Por Ano.
-    return rows.map((r, i) => ({ player_id: r.player_id, name: r.nickname, identity: r.identity, value: r.period_score, position: i + 1 }));
+    return rows.map((r, i) => ({ player_id: r.player_id, name: r.nickname, identity: r.identity, value: r.ranking_points, position: i + 1 }));
   }
   const get = YEAR_VALUE[slug];
   if (!get) return [];
