@@ -1,122 +1,111 @@
-import { createFileRoute } from "@tanstack/react-router";
+import { createFileRoute, Link } from "@tanstack/react-router";
+import { useQuery } from "@tanstack/react-query";
+import { Award, Ban, Crown, Flag, Medal, Percent, ShieldAlert, Skull, Star, Target, Trophy, type LucideIcon } from "lucide-react";
 import { Navbar } from "@/components/layout/Navbar";
 import { Footer } from "@/components/layout/Footer";
-import { Trophy, Award, Star, ShieldCheck, Target } from "lucide-react";
+import { RankingList } from "@/components/stats/RankingList";
+import { fetchPeriodRefs } from "@/lib/dea/period.queries";
+import { fetchHistoryRows, fetchYearRows } from "@/lib/dea/rankings.queries";
+import { RANKINGS, buildHistoryRanking, buildYearRanking, type RankingDef } from "@/lib/dea/rankings.rules";
+
+const TITLE = "Rankings | DEA — DOD Entre Amigos";
+const DESC = "Os melhores do DEA: pontuação, bandeiras, bloqueios, K/D, vitórias, conquistas e Líder da Noite.";
 
 export const Route = createFileRoute("/rankings/")({
   component: Rankings,
   head: () => ({
-    title: "Rankings | DEA — DOD Entre Amigos",
-    meta: [{ name: "description", content: "Rankings oficiais da comunidade DEA." }],
+    meta: [
+      { title: TITLE },
+      { name: "description", content: DESC },
+      { property: "og:title", content: TITLE },
+      { property: "og:description", content: DESC },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary_large_image" },
+    ],
   }),
 });
 
-function RankingTable({
-  title,
-  icon: Icon,
-  items,
-}: {
-  title: string;
-  icon: any;
-  items: { name: string; score: string; trend?: "up" | "down" | "stable" }[];
-}) {
-  return (
-    <div className="bg-card border border-border rounded-sm overflow-hidden">
-      <div className="p-4 bg-military-green/10 border-b border-border flex items-center gap-3">
-        <Icon className="w-5 h-5 text-sand" />
-        <h3 className="text-xl text-off-white">{title}</h3>
-      </div>
-      <table className="w-full text-left border-collapse">
-        <thead>
-          <tr className="border-b border-border bg-coal/50">
-            <th className="p-4 text-[10px] font-mono text-muted-foreground uppercase tracking-widest w-16">Pos</th>
-            <th className="p-4 text-[10px] font-mono text-muted-foreground uppercase tracking-widest">Jogador</th>
-            <th className="p-4 text-[10px] font-mono text-muted-foreground uppercase tracking-widest text-right">
-              Score
-            </th>
-          </tr>
-        </thead>
-        <tbody>
-          {items.map((item, index) => (
-            <tr key={item.name} className="border-b border-border/50 hover:bg-military-green/5 transition-colors group">
-              <td className="p-4 font-mono text-sm">
-                <div
-                  className={`w-6 h-6 flex items-center justify-center rounded-sm ${index === 0 ? "bg-sand text-coal" : index === 1 ? "bg-off-white/20 text-off-white" : index === 2 ? "bg-burnt-red/20 text-burnt-red" : "text-muted-foreground"}`}
-                >
-                  {index + 1}
-                </div>
-              </td>
-              <td className="p-4 font-medium group-hover:text-sand transition-colors">{item.name}</td>
-              <td className="p-4 text-right font-mono text-sand">{item.score}</td>
-            </tr>
-          ))}
-        </tbody>
-      </table>
-    </div>
-  );
-}
+export const RANKING_ICONS: Record<string, LucideIcon> = {
+  geral: Award, bandeiras: Flag, bloqueios: Ban, matou: Target, morreu: Skull, "matou-amigo": ShieldAlert,
+  kd: Percent, "vitorias-por-mapa": Star, "lider-da-noite": Medal, venceu: Trophy, conquistou: Crown,
+};
 
 function Rankings() {
-  const generalRank = [
-    { name: "--", score: "--" },
-    { name: "--", score: "--" },
-    { name: "--", score: "--" },
-    { name: "--", score: "--" },
-    { name: "--", score: "--" },
-  ];
-
-  const killRank = [
-    { name: "--", score: "--" },
-    { name: "--", score: "--" },
-    { name: "--", score: "--" },
-    { name: "--", score: "--" },
-    { name: "--", score: "--" },
-  ];
-
-  const flagRank = [
-    { name: "--", score: "--" },
-    { name: "--", score: "--" },
-    { name: "--", score: "--" },
-    { name: "--", score: "--" },
-    { name: "--", score: "--" },
-  ];
+  const refs = useQuery({ queryKey: ["dea", "periods", "year"], queryFn: () => fetchPeriodRefs("year") });
+  const year = refs.data?.[0]?.key;
+  const yearQ = useQuery({ queryKey: ["dea", "rankings", "year", year], queryFn: () => fetchYearRows(year!), enabled: !!year });
+  const histQ = useQuery({ queryKey: ["dea", "rankings", "history"], queryFn: fetchHistoryRows });
 
   return (
     <div className="min-h-screen bg-coal flex flex-col">
       <Navbar />
-
       <main className="flex-grow pt-32 pb-24 px-4">
         <div className="max-w-7xl mx-auto">
           <div className="text-center mb-16">
             <h1 className="text-5xl md:text-6xl mb-4 flex items-center justify-center gap-4">
               <Trophy className="w-12 h-12 text-sand" />
-              Rankings [Página em Construção]
+              RANKINGS
             </h1>
             <p className="text-xl text-sand italic">"A excelência no campo de batalha."</p>
             <div className="w-24 h-1 bg-burnt-red mx-auto mt-6"></div>
           </div>
-
-          <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-8">
-            <RankingTable title="Ranking Geral" icon={Award} items={generalRank} />
-            <RankingTable title="Quem Mais Matou" icon={Target} items={killRank} />
-            <RankingTable title="Capturadores de Bandeira" icon={Star} items={flagRank} />
-          </div>
-
-          <div className="mt-16 bg-card border border-border p-8 text-center relative overflow-hidden military-grid">
-            <ShieldCheck className="w-12 h-12 text-military-green mx-auto mb-4 opacity-50" />
-            <h3 className="text-2xl mb-2 italic">Aguardando a Grande Batalha</h3>
-            <p className="text-muted-foreground max-w-2xl mx-auto text-sm">
-              Os rankings acima utilizam nomes e dados fictícios para esta sprint. As posições oficiais serão
-              determinadas após a análise detalhada dos logs do servidor privado.
-            </p>
-            <div className="absolute top-0 right-0 p-4 font-mono text-[10px] text-muted-foreground/20 uppercase">
-              REGISTRO INTERNO // DEA
-            </div>
+          <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-6">
+            {RANKINGS.map((def) => {
+              const isYear = def.scope === "year";
+              const q = isYear ? yearQ : histQ;
+              const loading = isYear ? refs.isLoading || (!!year && yearQ.isLoading) : histQ.isLoading;
+              const failed = isYear ? refs.isError || yearQ.isError : histQ.isError;
+              const entries = q.data
+                ? isYear ? buildYearRanking(def.slug, q.data as any) : buildHistoryRanking(def.slug, q.data as any)
+                : [];
+              return (
+                <RankingCard key={def.slug} def={def} year={year} loading={loading} failed={failed} noYear={isYear && refs.isSuccess && !year} entries={entries.slice(0, 5)} />
+              );
+            })}
           </div>
         </div>
       </main>
-
       <Footer />
+    </div>
+  );
+}
+
+function RankingCard({ def, year, loading, failed, noYear, entries }: {
+  def: RankingDef; year: string | undefined; loading: boolean; failed: boolean; noYear: boolean; entries: ReturnType<typeof buildYearRanking>;
+}) {
+  const Icon = RANKING_ICONS[def.slug] ?? Award;
+  const period = def.scope === "year" ? (year ? `Ano ${year}` : "Ano atual") : "Histórico completo";
+  return (
+    <div className="bg-card border border-border rounded-sm overflow-hidden flex flex-col min-w-0">
+      <div className="p-4 bg-military-green/10 border-b border-border flex items-center gap-3">
+        <Icon className="w-5 h-5 text-sand shrink-0" />
+        <div className="min-w-0">
+          <h3 className="text-lg text-off-white leading-tight">{def.title}</h3>
+          <p className="text-[10px] font-mono uppercase tracking-widest text-muted-foreground">{period} · {def.unit}</p>
+        </div>
+      </div>
+      <div className="flex-1">
+        {loading ? (
+          <p className="p-4 font-mono text-xs text-muted-foreground">Carregando…</p>
+        ) : failed ? (
+          <p className="p-4 font-mono text-xs text-burnt-red">Não foi possível carregar este ranking.</p>
+        ) : noYear || entries.length === 0 ? (
+          <p className="p-4 font-mono text-xs text-muted-foreground">Ainda não há dados para este ranking.</p>
+        ) : (
+          <RankingList entries={entries} format={def.format} unit={def.unit} />
+        )}
+      </div>
+      <div className="border-t border-border p-3 text-right">
+        {def.slug === "geral" ? (
+          <Link to="/estatisticas/ano" search={{ ano: year ? Number(year) : undefined }} className="text-xs font-mono uppercase tracking-widest text-sand hover:text-off-white">
+            Ver classificação completa →
+          </Link>
+        ) : (
+          <Link to="/rankings/$metric" params={{ metric: def.slug }} search={def.scope === "year" && year ? { ano: Number(year) } : {}} className="text-xs font-mono uppercase tracking-widest text-sand hover:text-off-white">
+            Ver classificação completa →
+          </Link>
+        )}
+      </div>
     </div>
   );
 }

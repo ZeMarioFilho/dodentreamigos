@@ -29,6 +29,7 @@ import { Route as HallDaHistoriaIndexRouteImport } from './routes/hall-da-histor
 import { Route as HistoriaIndexRouteImport } from './routes/historia/index'
 import { Route as MapasIndexRouteImport } from './routes/mapas/index'
 import { Route as RankingsIndexRouteImport } from './routes/rankings/index'
+import { Route as RankingsMetricRouteImport } from './routes/rankings/$metric'
 import { Route as AuthenticatedAdminIndexRouteImport } from './routes/_authenticated/admin/index'
 import { Route as AuthenticatedAdminArmasRouteImport } from './routes/_authenticated/admin/armas'
 import { Route as AuthenticatedAdminFechamentoRouteImport } from './routes/_authenticated/admin/fechamento'
@@ -141,6 +142,11 @@ const RankingsIndexRoute = RankingsIndexRouteImport.update({
   path: '/rankings/',
   getParentRoute: () => rootRouteImport,
 } as any)
+const RankingsMetricRoute = RankingsMetricRouteImport.update({
+  id: '/rankings/$metric',
+  path: '/rankings/$metric',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const AuthenticatedAdminIndexRoute = AuthenticatedAdminIndexRouteImport.update({
   id: '/',
   path: '/',
@@ -225,6 +231,7 @@ export interface FileRoutesByFullPath {
   '/estatisticas/mes': typeof EstatisticasMesRoute
   '/estatisticas/partidas': typeof EstatisticasPartidasRoute
   '/estatisticas/trios': typeof EstatisticasTriosRoute
+  '/rankings/$metric': typeof RankingsMetricRoute
   '/conquistas/': typeof ConquistasIndexRoute
   '/estatisticas/': typeof EstatisticasIndexRoute
   '/hall-da-historia/': typeof HallDaHistoriaIndexRoute
@@ -256,6 +263,7 @@ export interface FileRoutesByTo {
   '/estatisticas/mes': typeof EstatisticasMesRoute
   '/estatisticas/partidas': typeof EstatisticasPartidasRoute
   '/estatisticas/trios': typeof EstatisticasTriosRoute
+  '/rankings/$metric': typeof RankingsMetricRoute
   '/conquistas': typeof ConquistasIndexRoute
   '/estatisticas': typeof EstatisticasIndexRoute
   '/hall-da-historia': typeof HallDaHistoriaIndexRoute
@@ -291,6 +299,7 @@ export interface FileRoutesById {
   '/estatisticas/mes': typeof EstatisticasMesRoute
   '/estatisticas/partidas': typeof EstatisticasPartidasRoute
   '/estatisticas/trios': typeof EstatisticasTriosRoute
+  '/rankings/$metric': typeof RankingsMetricRoute
   '/conquistas/': typeof ConquistasIndexRoute
   '/estatisticas/': typeof EstatisticasIndexRoute
   '/hall-da-historia/': typeof HallDaHistoriaIndexRoute
@@ -326,6 +335,7 @@ export interface FileRouteTypes {
     | '/estatisticas/mes'
     | '/estatisticas/partidas'
     | '/estatisticas/trios'
+    | '/rankings/$metric'
     | '/conquistas/'
     | '/estatisticas/'
     | '/hall-da-historia/'
@@ -357,6 +367,7 @@ export interface FileRouteTypes {
     | '/estatisticas/mes'
     | '/estatisticas/partidas'
     | '/estatisticas/trios'
+    | '/rankings/$metric'
     | '/conquistas'
     | '/estatisticas'
     | '/hall-da-historia'
@@ -391,6 +402,7 @@ export interface FileRouteTypes {
     | '/estatisticas/mes'
     | '/estatisticas/partidas'
     | '/estatisticas/trios'
+    | '/rankings/$metric'
     | '/conquistas/'
     | '/estatisticas/'
     | '/hall-da-historia/'
@@ -416,6 +428,7 @@ export interface RootRouteChildren {
   AuthenticatedRouteRoute: typeof AuthenticatedRouteRouteWithChildren
   AuthRoute: typeof AuthRoute
   EstatisticasRoute: typeof EstatisticasRouteWithChildren
+  RankingsMetricRoute: typeof RankingsMetricRoute
   ConquistasIndexRoute: typeof ConquistasIndexRoute
   HallDaHistoriaIndexRoute: typeof HallDaHistoriaIndexRoute
   HistoriaIndexRoute: typeof HistoriaIndexRoute
@@ -563,6 +576,13 @@ declare module '@tanstack/react-router' {
       path: '/rankings'
       fullPath: '/rankings/'
       preLoaderRoute: typeof RankingsIndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/rankings/$metric': {
+      id: '/rankings/$metric'
+      path: '/rankings/$metric'
+      fullPath: '/rankings/$metric'
+      preLoaderRoute: typeof RankingsMetricRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/_authenticated/admin/': {
@@ -738,6 +758,7 @@ const rootRouteChildren: RootRouteChildren = {
   AuthenticatedRouteRoute: AuthenticatedRouteRouteWithChildren,
   AuthRoute: AuthRoute,
   EstatisticasRoute: EstatisticasRouteWithChildren,
+  RankingsMetricRoute: RankingsMetricRoute,
   ConquistasIndexRoute: ConquistasIndexRoute,
   HallDaHistoriaIndexRoute: HallDaHistoriaIndexRoute,
   HistoriaIndexRoute: HistoriaIndexRoute,
