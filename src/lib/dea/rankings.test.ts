@@ -3,7 +3,7 @@ import { buildHistoryRanking, buildYearRanking, formatRankingValue, RANKINGS, ty
 
 const id = (name: string) => ({ name, secondary: null, avatarUrl: null, since: null });
 const y = (p: string, o: Partial<YearRow> = {}): YearRow => ({
-  player_id: p, nickname: p, identity: id(p), period_score: 0, captures: 0, capblocks: 0, kills: 0, deaths: 0,
+  player_id: p, nickname: p, identity: id(p), period_score: 0, ranking_points: 0, captures: 0, capblocks: 0, kills: 0, deaths: 0,
   team_kills: 0, victory: 0, victory_bonus: 0, conquests: 0, ...o,
 });
 const n = (s: string, p: string, o: Partial<NightRow> = {}): NightRow => ({
@@ -18,6 +18,16 @@ describe("Rankings", () => {
   it("Ranking Geral preserva a ordem do Por Ano com posições sequenciais", () => {
     const r = buildYearRanking("geral", [y("B", { period_score: 5 }), y("A", { period_score: 5 })]);
     expect(r.map((e) => [e.name, e.position])).toEqual([["B", 1], ["A", 2]]);
+  });
+  it("Ranking Geral exibe Pontos, não Pontuação, sem reordenar empates em Pontos", () => {
+    const r = buildYearRanking("geral", [
+      y("B", { period_score: 14857618, ranking_points: 145 }),
+      y("A", { period_score: 14500100, ranking_points: 145 }),
+      y("C", { period_score: 10166421, ranking_points: 99 }),
+    ]);
+    expect(r.map((e) => [e.name, e.value, e.position])).toEqual([
+      ["B", 145, 1], ["A", 145, 2], ["C", 99, 3],
+    ]);
   });
   it("Quem mais venceu = Vitórias + Vitórias Bônus", () => {
     const r = buildYearRanking("venceu", [y("A", { victory: 10, victory_bonus: 0 }), y("B", { victory: 8, victory_bonus: 3 })]);
