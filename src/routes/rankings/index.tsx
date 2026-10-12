@@ -71,7 +71,7 @@ function Rankings() {
 }
 
 function RankingCard({ def, year, loading, failed, noYear, entries }: {
-  def: RankingDef; year?: string; loading: boolean; failed: boolean; noYear: boolean; entries: ReturnType<typeof buildYearRanking>;
+  def: RankingDef; year: string | undefined; loading: boolean; failed: boolean; noYear: boolean; entries: ReturnType<typeof buildYearRanking>;
 }) {
   const Icon = RANKING_ICONS[def.slug] ?? Award;
   const period = def.scope === "year" ? (year ? `Ano ${year}` : "Ano atual") : "Histórico completo";
