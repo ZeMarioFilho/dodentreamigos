@@ -2,13 +2,13 @@ import { createFileRoute, Link } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
 import { ArrowLeft } from "lucide-react";
 import { RankingList } from "@/components/stats/RankingList";
-import { RankingStatus } from "@/components/stats/RankingCards";
+import { MONTH_STATUS_LABEL, RankingStatus } from "@/components/stats/RankingCards";
 import { fetchHistoryRows } from "@/lib/dea/rankings.queries";
-import { buildLeadersRanking, recentMonths } from "@/lib/dea/rankings.rules";
+import { buildLeadersRanking, buildMonthlyChampions, recentMonths } from "@/lib/dea/rankings.rules";
 import { formatMonthKey } from "@/lib/dea/temporal";
 
-const TITLE = "Destaque dos últimos meses | Rankings DEA";
-const DESC = "Noites em 1º lugar oficial no DEA em cada um dos últimos cinco meses.";
+const TITLE = "Campeões dos últimos meses | Rankings DEA";
+const DESC = "Campeões de cada um dos últimos cinco meses no DEA, pelas noites em 1º lugar oficial.";
 
 export const Route = createFileRoute("/rankings/destaque")({ component: Destaque,
   head: () => ({
@@ -26,32 +26,33 @@ export const Route = createFileRoute("/rankings/destaque")({ component: Destaque
 function Destaque() {
   const q = useQuery({ queryKey: ["dea", "rankings", "history"], queryFn: fetchHistoryRows });
   const months = recentMonths();
-  const total = q.data ? buildLeadersRanking(q.data, months) : [];
+  const data = q.data ? buildMonthlyChampions(q.data, months) : months.map((month) => ({ month, status: "nodata" as const, ranking: [] }));
   return (
     <div className="max-w-3xl space-y-6">
       <Link to="/rankings" className="inline-flex items-center gap-2 text-xs font-mono uppercase tracking-widest text-sand hover:text-off-white">
         <ArrowLeft className="w-4 h-4" /> Voltar aos Rankings
       </Link>
       <div>
-        <h1 className="text-4xl text-off-white">Destaque dos últimos meses</h1>
+        <h1 className="text-4xl text-off-white">Campeões dos últimos meses</h1>
         <p className="text-sm font-mono uppercase tracking-widest text-muted-foreground mt-1">
           {formatMonthKey(months[4]!)} a {formatMonthKey(months[0]!)} · Noites em 1º lugar oficial
         </p>
       </div>
-      <Block title="Total dos 5 meses" loading={q.isLoading} failed={q.isError} entries={total} />
-      {months.map((m, i) => (
-        <Block key={m} title={`${formatMonthKey(m)}${i === 0 ? " (parcial)" : ""}`} loading={q.isLoading} failed={q.isError}
-          entries={q.data ? buildLeadersRanking(q.data, [m]) : []} />
+      {data.map((m) => (
+        <Block key={m.month} title={`${formatMonthKey(m.month)} · ${MONTH_STATUS_LABEL[m.status]}`} loading={q.isLoading} failed={q.isError}
+          nodata={m.status === "nodata"} entries={m.ranking} />
       ))}
     </div>
   );
 }
 
-function Block({ title, loading, failed, entries }: { title: string; loading: boolean; failed: boolean; entries: ReturnType<typeof buildLeadersRanking> }) {
+function Block({ title, loading, failed, nodata, entries }: { title: string; loading: boolean; failed: boolean; nodata: boolean; entries: ReturnType<typeof buildLeadersRanking> }) {
   return (
     <section className="bg-card border border-border rounded-sm overflow-hidden">
       <h2 className="p-4 bg-military-green/10 border-b border-border text-lg text-off-white">{title}</h2>
-      {loading || failed || entries.length === 0 ? (
+      {!loading && !failed && nodata ? (
+        <p className="p-4 font-mono text-xs text-muted-foreground">Sem dados disponíveis.</p>
+      ) : loading || failed || entries.length === 0 ? (
         <RankingStatus loading={loading} failed={failed} empty={entries.length === 0} />
       ) : (
         <RankingList entries={entries} format="int" unit="Noites em 1º" />

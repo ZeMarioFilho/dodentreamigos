@@ -4,10 +4,12 @@ import {
   Award, Ban, Crown, Flag, Frown, Gamepad2, Hand, Medal, Percent, ShieldAlert, Skull, Sparkles, Star, Target, ThumbsDown, Trophy, type LucideIcon,
 } from "lucide-react";
 import { RankingList } from "@/components/stats/RankingList";
+import { PlayerIdentity } from "@/components/stats/PlayerIdentity";
+import { formatMonthKey } from "@/lib/dea/temporal";
 import { fetchPeriodRefs } from "@/lib/dea/period.queries";
 import { fetchAllHumiliations, fetchHistoryRows, fetchYearRows } from "@/lib/dea/rankings.queries";
 import {
-  buildHistoryRanking, buildLeadersRanking, buildYearRanking, needsHumiliations, recentMonths, type RankingDef, type RankingEntry,
+  buildHistoryRanking, buildMonthlyChampions, buildYearRanking, needsHumiliations, recentMonths, type RankingDef, type RankingEntry,
 } from "@/lib/dea/rankings.rules";
 
 const BASE_ICONS: Record<string, LucideIcon> = {
@@ -41,10 +43,8 @@ export function useRankingSources(defs: RankingDef[], yearOverride?: string) {
     const loading = histQ.isLoading || (hum && humQ.isLoading);
     const failed = histQ.isError || (hum && humQ.isError);
     let entries: RankingEntry[] = [];
-    if (histQ.data && (!hum || humQ.data)) {
-      entries = def.scope === "recent"
-        ? buildLeadersRanking(histQ.data, recentMonths())
-        : buildHistoryRanking(def.slug, histQ.data, humQ.data ?? []);
+    if (histQ.data && (!hum || humQ.data) && def.scope !== "recent") {
+      entries = buildHistoryRanking(def.slug, histQ.data, humQ.data ?? []);
     }
     return { loading, failed, noData: false, entries };
   }
@@ -53,7 +53,7 @@ export function useRankingSources(defs: RankingDef[], yearOverride?: string) {
 
 export function periodLabel(def: RankingDef, year: string | undefined) {
   if (def.scope === "year") return year ? `Ano ${year}` : "Ano atual";
-  if (def.scope === "recent") return "Últimos 5 meses · mês atual parcial";
+  if (def.scope === "recent") return "Últimos 5 meses · campeão de cada mês";
   return "Histórico completo";
 }
 
@@ -63,6 +63,10 @@ export function RankingGrid({ defs }: { defs: RankingDef[] }) {
     <div className="grid md:grid-cols-2 xl:grid-cols-3 gap-6">
       {defs.map((def) => {
         const s = src.state(def);
+        if (def.scope === "recent") {
+          return <RankingCard key={def.slug} def={def} year={src.year} {...s} noData={false} entries={[]}
+            custom={src.histRows ? <MonthlyChampions rows={src.histRows} /> : undefined} />;
+        }
         return <RankingCard key={def.slug} def={def} year={src.year} {...s} entries={s.entries.slice(0, 5)} />;
       })}
     </div>
@@ -76,8 +80,41 @@ export function RankingStatus({ loading, failed, empty }: { loading: boolean; fa
   return null;
 }
 
-function RankingCard({ def, year, loading, failed, noData, entries }: {
-  def: RankingDef; year: string | undefined; loading: boolean; failed: boolean; noData: boolean; entries: RankingEntry[];
+export const MONTH_STATUS_LABEL = { current: "Em andamento", closed: "Fechado", nodata: "Sem dados disponíveis" } as const;
+
+/** Uma linha por mês (mais recente primeiro) com o(s) campeão(ões). */
+export function MonthlyChampions({ rows }: { rows: NonNullable<ReturnType<typeof useRankingSources>["histRows"]> }) {
+  const data = buildMonthlyChampions(rows, recentMonths());
+  return (
+    <ol className="divide-y divide-border/50">
+      {data.map((m) => (
+        <li key={m.month} className="px-4 py-2.5 min-w-0">
+          <div className="flex items-center justify-between gap-2">
+            <span className="text-sm text-off-white">{formatMonthKey(m.month)}</span>
+            <span className={`text-[10px] font-mono uppercase tracking-widest ${m.status === "current" ? "text-sand" : "text-muted-foreground"}`}>
+              {MONTH_STATUS_LABEL[m.status]}
+            </span>
+          </div>
+          {m.status !== "nodata" && (m.champions.length === 0 ? (
+            <p className="mt-1 font-mono text-xs text-muted-foreground">Nenhum 1º lugar oficial registrado.</p>
+          ) : (
+            <div className="mt-1.5 flex items-start gap-3">
+              <div className="flex-1 min-w-0 space-y-1.5">
+                {m.champions.map((c) => <PlayerIdentity key={c.player_id} identity={c.identity} />)}
+              </div>
+              <span className="shrink-0 font-mono text-sm text-sand tabular-nums" title="Noites em 1º">
+                {m.leads} {m.leads === 1 ? "noite" : "noites"}
+              </span>
+            </div>
+          ))}
+        </li>
+      ))}
+    </ol>
+  );
+}
+
+function RankingCard({ def, year, loading, failed, noData, entries, custom }: {
+  def: RankingDef; year: string | undefined; loading: boolean; failed: boolean; noData: boolean; entries: RankingEntry[]; custom?: React.ReactNode;
 }) {
   const Icon = rankingIcon(def.slug);
   const status = <RankingStatus loading={loading} failed={failed} empty={noData || entries.length === 0} />;
@@ -92,7 +129,7 @@ function RankingCard({ def, year, loading, failed, noData, entries }: {
         </div>
       </div>
       <div className="flex-1">
-        {loading || failed || noData || entries.length === 0 ? status : <RankingList entries={entries} format={def.format} unit={def.unit} />}
+        {custom && !loading && !failed ? custom : loading || failed || noData || entries.length === 0 ? status : <RankingList entries={entries} format={def.format} unit={def.unit} />}
       </div>
       <div className="border-t border-border p-3 text-right">
         {def.slug === "geral" ? (
