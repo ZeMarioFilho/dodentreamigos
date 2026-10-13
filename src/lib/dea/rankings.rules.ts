@@ -2,33 +2,73 @@
  * DEA — Rankings públicos. Regras puras de APRESENTAÇÃO sobre snapshots oficiais.
  * Nenhuma regra oficial é recalculada: Ranking Geral usa a ordem de fetchPeriodData("year").
  */
-import { periodKd } from "./period.rules";
+import { periodKd, pointsPerNight } from "./period.rules";
 import type { PlayerIdentityView } from "@/lib/admin/cadastros";
 
-export type RankingScope = "year" | "history";
+export type RankingScope = "year" | "history" | "recent";
 export type RankingFormat = "int" | "kd" | "avg";
+export type RankingSection = "geral" | "mapa" | "mes";
 
 export interface RankingDef {
   slug: string;
   title: string;
   scope: RankingScope;
+  section: RankingSection;
   unit: string;
   format: RankingFormat;
 }
 
-export const RANKINGS: RankingDef[] = [
-  { slug: "geral", title: "Ranking Geral", scope: "year", unit: "Pontos", format: "int" },
-  { slug: "bandeiras", title: "Quem mais pegou bandeira", scope: "year", unit: "Bandeiras", format: "int" },
-  { slug: "bloqueios", title: "Quem mais bloqueou", scope: "year", unit: "Bloqueios", format: "int" },
-  { slug: "matou", title: "Quem mais matou", scope: "year", unit: "Matou", format: "int" },
-  { slug: "morreu", title: "Quem mais morreu", scope: "year", unit: "Morreu", format: "int" },
-  { slug: "matou-amigo", title: "Quem mais matou amigo", scope: "year", unit: "Matou Amigo", format: "int" },
-  { slug: "kd", title: "Melhor K/D geral", scope: "history", unit: "K/D", format: "kd" },
-  { slug: "vitorias-por-mapa", title: "Melhor média de vitórias por mapa", scope: "history", unit: "Vitórias/mapa", format: "avg" },
-  { slug: "lider-da-noite", title: "Mais vezes Líder da Noite", scope: "history", unit: "Noites", format: "int" },
-  { slug: "venceu", title: "Quem mais venceu", scope: "year", unit: "Vitórias", format: "int" },
-  { slug: "conquistou", title: "Quem mais conquistou", scope: "year", unit: "Conquistas", format: "int" },
+export const RANKING_SECTIONS: { key: RankingSection; label: string; to: "/rankings" | "/rankings/por-mapa" | "/rankings/por-mes" }[] = [
+  { key: "geral", label: "Geral", to: "/rankings" },
+  { key: "mapa", label: "Por Mapa", to: "/rankings/por-mapa" },
+  { key: "mes", label: "Por Mês", to: "/rankings/por-mes" },
 ];
+
+/** Seção ativa a partir do endereço (classificações completas herdam a seção do ranking). */
+export function sectionFromPath(pathname: string): RankingSection {
+  const p = pathname.replace(/\/+$/, "");
+  if (p === "/rankings/por-mapa") return "mapa";
+  if (p === "/rankings/por-mes") return "mes";
+  const slug = p.startsWith("/rankings/") ? p.slice("/rankings/".length) : "";
+  return rankingBySlug(slug)?.section ?? "geral";
+}
+
+const G = (slug: string, title: string, scope: RankingScope, unit: string, format: RankingFormat = "int"): RankingDef => ({ slug, title, scope, section: "geral", unit, format });
+const M = (slug: string, title: string, unit: string, format: RankingFormat = "avg"): RankingDef => ({ slug, title, scope: "history", section: "mapa", unit, format });
+
+export const RANKINGS: RankingDef[] = [
+  G("geral", "Ranking Geral", "year", "Pontos"),
+  G("venceu", "Quem mais venceu", "year", "Vitórias"),
+  G("perdeu", "Quem mais perdeu", "history", "Derrotas"),
+  G("bandeiras", "Quem mais pegou bandeira", "year", "Bandeiras"),
+  G("bloqueios", "Quem mais bloqueou", "year", "Bloqueios"),
+  G("kd", "Melhor K/D geral", "history", "K/D", "kd"),
+  G("matou", "Quem mais matou", "year", "Matou"),
+  G("morreu", "Quem mais morreu", "year", "Morreu"),
+  G("matou-amigo", "Quem mais matou amigo", "year", "Matou Amigo"),
+  G("conquistou", "Quem mais conquistou", "year", "Conquistas"),
+  G("humilhou", "Quem mais humilhou", "history", "Humilhações"),
+  G("humilhado", "Quem mais foi humilhado", "history", "Vezes humilhado"),
+  G("lider-da-noite", "Mais vezes Líder da Noite", "history", "Noites"),
+  G("partidas", "Quem jogou mais partidas", "history", "Partidas"),
+  G("destaque", "Destaque dos últimos meses", "recent", "Noites em 1º"),
+  M("pontos-por-noite", "Média de pontos por noite", "Pontos/noite"),
+  M("vitorias-por-mapa", "Quem mais venceu por mapa", "Vitórias/mapa"),
+  M("derrotas-por-mapa", "Quem mais perdeu por mapa", "Derrotas/mapa"),
+  M("bandeiras-por-mapa", "Quem mais pegou bandeira por mapa", "Bandeiras/mapa"),
+  M("bloqueios-por-mapa", "Quem mais bloqueou por mapa", "Bloqueios/mapa"),
+  M("kd-por-mapa", "Melhor K/D por mapa", "K/D", "kd"),
+  M("matou-por-mapa", "Quem mais matou por mapa", "Matou/mapa"),
+  M("morreu-por-mapa", "Quem mais morreu por mapa", "Morreu/mapa"),
+  M("matou-amigo-por-mapa", "Quem mais matou amigo por mapa", "Matou Amigo/mapa"),
+  M("conquistou-por-mapa", "Quem mais conquistou por mapa", "Conquistas/mapa"),
+  M("humilhou-por-mapa", "Quem mais humilhou por mapa", "Humilhações/mapa"),
+  M("humilhado-por-mapa", "Quem mais foi humilhado por mapa", "Humilhado/mapa"),
+];
+
+export const rankingsOf = (section: RankingSection) => RANKINGS.filter((r) => r.section === section);
+/** Rankings que precisam dos eventos corpo a corpo oficiais. */
+export const needsHumiliations = (slug: string) => slug.startsWith("humilh");
 
 export const rankingBySlug = (slug: string) => RANKINGS.find((r) => r.slug === slug);
 
@@ -67,6 +107,21 @@ export interface NightRow {
   victory: number;
   maps_played: number;
   ranking_position: number | null;
+  rounds_played: number;
+  rounds_lost: number;
+  captures: number;
+  capblocks: number;
+  team_kills: number;
+  conquests: number;
+  ranking_points: number | null;
+  /** Data da noite (YYYY-MM-DD). */
+  game_date: string;
+}
+
+/** Abate corpo a corpo oficial (mesma definição das Humilhações). */
+export interface HumRow {
+  player_id: string | null;
+  target_player_id: string | null;
 }
 
 /** Mesma posição para mesmo valor; ordem entre empatados pelo nome. Remove valores <= 0. */
@@ -99,28 +154,97 @@ export function buildYearRanking(slug: string, rows: YearRow[]): RankingEntry[] 
   return rankByValue(rows.map((r) => ({ player_id: r.player_id, name: r.nickname, identity: r.identity, value: get(r) })));
 }
 
-export function buildHistoryRanking(slug: string, rows: NightRow[]): RankingEntry[] {
-  const acc = new Map<string, { identity: PlayerIdentityView; kills: number; deaths: number; victory: number; maps: number; leads: Set<string> }>();
+type Acc = {
+  identity: PlayerIdentityView; nights: Set<string>; kills: number; deaths: number; victory: number; maps: number; leads: Set<string>;
+  rounds: number; lost: number; captures: number; capblocks: number; tk: number; conquests: number; points: number; hum: number; humBy: number;
+};
+
+const PER_MAP: Record<string, (a: Acc) => number> = {
+  "vitorias-por-mapa": (a) => a.victory, // sem Vitórias Bônus (regra aprovada)
+  "derrotas-por-mapa": (a) => a.lost,
+  "bandeiras-por-mapa": (a) => a.captures,
+  "bloqueios-por-mapa": (a) => a.capblocks,
+  "matou-por-mapa": (a) => a.kills,
+  "morreu-por-mapa": (a) => a.deaths,
+  "matou-amigo-por-mapa": (a) => a.tk,
+  "conquistou-por-mapa": (a) => a.conquests,
+  "humilhou-por-mapa": (a) => a.hum,
+  "humilhado-por-mapa": (a) => a.humBy,
+};
+
+const TOTAL: Record<string, (a: Acc) => number> = {
+  perdeu: (a) => a.lost,
+  partidas: (a) => a.rounds,
+  humilhou: (a) => a.hum,
+  humilhado: (a) => a.humBy,
+  "lider-da-noite": (a) => a.leads.size,
+};
+
+export function buildHistoryRanking(slug: string, rows: NightRow[], hum: HumRow[] = []): RankingEntry[] {
+  const acc = new Map<string, Acc>();
   for (const r of rows) {
-    const a = acc.get(r.player_id) ?? { identity: r.identity, kills: 0, deaths: 0, victory: 0, maps: 0, leads: new Set<string>() };
+    const a = acc.get(r.player_id) ?? {
+      identity: r.identity, nights: new Set<string>(), kills: 0, deaths: 0, victory: 0, maps: 0, leads: new Set<string>(),
+      rounds: 0, lost: 0, captures: 0, capblocks: 0, tk: 0, conquests: 0, points: 0, hum: 0, humBy: 0,
+    };
+    a.nights.add(r.game_session_id);
     a.kills += r.kills;
     a.deaths += r.deaths;
     a.victory += r.victory;
     a.maps += r.maps_played;
+    a.rounds += r.rounds_played ?? 0;
+    a.lost += r.rounds_lost ?? 0;
+    a.captures += r.captures ?? 0;
+    a.capblocks += r.capblocks ?? 0;
+    a.tk += r.team_kills ?? 0;
+    a.conquests += r.conquests ?? 0;
+    a.points += r.ranking_points ?? 0;
     if (r.ranking_position === 1) a.leads.add(r.game_session_id);
     acc.set(r.player_id, a);
   }
+  for (const h of hum) {
+    if (!h.player_id || !h.target_player_id || h.player_id === h.target_player_id) continue;
+    const at = acc.get(h.player_id);
+    const vi = acc.get(h.target_player_id);
+    if (at) at.hum += 1;
+    if (vi) vi.humBy += 1;
+  }
   const list = [...acc].map(([player_id, a]) => {
     let value = 0;
-    if (slug === "kd") value = a.kills + a.deaths > 0 ? periodKd(a.kills, a.deaths) : 0;
-    else if (slug === "vitorias-por-mapa") value = a.maps > 0 ? a.victory / a.maps : 0;
-    else if (slug === "lider-da-noite") value = a.leads.size;
+    if (slug === "kd" || slug === "kd-por-mapa") value = a.kills + a.deaths > 0 ? periodKd(a.kills, a.deaths) : 0;
+    else if (slug === "pontos-por-noite") value = pointsPerNight(a.points, a.nights.size);
+    else if (PER_MAP[slug]) value = a.maps > 0 ? PER_MAP[slug]!(a) / a.maps : 0;
+    else if (TOTAL[slug]) value = TOTAL[slug]!(a);
     return { player_id, name: a.identity.name, identity: a.identity, value };
   });
   return rankByValue(list);
 }
 
+/** Cinco meses de calendário: mês atual (parcial) + quatro anteriores, do mais recente ao mais antigo. */
+export function recentMonths(now: Date = new Date(), count = 5): string[] {
+  const out: string[] = [];
+  for (let i = 0; i < count; i++) {
+    const d = new Date(now.getFullYear(), now.getMonth() - i, 1);
+    out.push(`${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}`);
+  }
+  return out;
+}
+
+/** Noites em 1º lugar oficial (ranking_position = 1), uma por noite, nos meses indicados. */
+export function buildLeadersRanking(rows: NightRow[], months: string[]): RankingEntry[] {
+  const set = new Set(months);
+  const acc = new Map<string, { identity: PlayerIdentityView; leads: Set<string> }>();
+  for (const r of rows) {
+    if (r.ranking_position !== 1 || !set.has(r.game_date.slice(0, 7))) continue;
+    const a = acc.get(r.player_id) ?? { identity: r.identity, leads: new Set<string>() };
+    a.leads.add(r.game_session_id);
+    acc.set(r.player_id, a);
+  }
+  return rankByValue([...acc].map(([player_id, a]) => ({ player_id, name: a.identity.name, identity: a.identity, value: a.leads.size })));
+}
+
 export function formatRankingValue(v: number, f: RankingFormat): string {
-  const digits = f === "kd" ? 3 : f === "avg" ? 2 : 0;
+  // Toda média/taxa usa 3 casas decimais.
+  const digits = f === "int" ? 0 : 3;
   return v.toLocaleString("pt-BR", { minimumFractionDigits: digits, maximumFractionDigits: digits });
 }
