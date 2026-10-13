@@ -180,13 +180,14 @@ export function MonthlyChampions() {
       {data.map((m) => (
         <li key={m.month} className="px-4 py-2.5 min-w-0">
           {m.champion ? (
-            <div className="flex items-start gap-3 min-w-0">
+            <div className="flex items-start gap-2 min-w-0">
               <div className="flex-1 min-w-0">
                 <PlayerIdentity identity={m.champion.identity} />
               </div>
-              <div className="shrink-0 flex items-center gap-2 pt-1">
+              <div className="shrink-0 flex items-center gap-1.5 pt-1">
                 {m.status === "current" && (
-                  <span className="text-[10px] font-mono uppercase tracking-widest text-sand whitespace-nowrap">
+                  <span className="text-[10px] font-mono uppercase tracking-wide text-sand whitespace-nowrap">
+
                     [Em andamento]
                   </span>
                 )}
