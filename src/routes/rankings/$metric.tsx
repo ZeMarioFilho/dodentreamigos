@@ -44,6 +44,10 @@ function FullRanking() {
   const src = useRankingSources([def], requested);
   const { loading, failed, noData, entries } = src.state(def);
   const back = def.section === "mapa" ? "/rankings/por-mapa" : def.section === "mes" ? "/rankings/por-mes" : "/rankings";
+  // Melhores K/D por Mapa: classificação completa limitada às 20 melhores ocorrências
+  // (limite aplicado após a ordenação; empates preservam a posição já calculada).
+  const limit = def.slug === "kd-por-mapa" ? 20 : Infinity;
+  const shown = entries.slice(0, limit);
 
   return (
     <div className="max-w-3xl space-y-6">
