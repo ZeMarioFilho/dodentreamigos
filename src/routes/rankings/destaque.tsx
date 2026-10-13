@@ -40,7 +40,7 @@ function Destaque() {
           <div className="p-4 bg-military-green/10 border-b border-border flex flex-wrap items-center justify-between gap-2">
             <h2 className="text-lg text-off-white">{formatMonthKey(m.month)} · {MONTH_STATUS_LABEL[m.status]}</h2>
             {m.status !== "nodata" && (
-              <Link to="/estatisticas/mes" search={{ mes: m.month } as any} className="text-xs font-mono uppercase tracking-widest text-sand hover:text-off-white">
+              <Link to="/estatisticas/mes" search={{ mes: m.month }} className="text-xs font-mono uppercase tracking-widest text-sand hover:text-off-white">
                 Ver Resultados por Mês →
               </Link>
             )}
