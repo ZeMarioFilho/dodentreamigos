@@ -42,3 +42,6 @@
 ## Card Campeões dos últimos meses
 - [x] Layout sem duplicar o mês: uma linha por campeão, mês/ano à direita do nome, status [EM ANDAMENTO] só no mês corrente (conferido em 1414, 1280 e 390)
 
+## Melhores K/D por Mapa
+- [x] Classificação completa limitada às 20 melhores ocorrências (limite após a ordenação; empates preservados) — conferido em 1280 e 390; card principal segue Top 5
+
