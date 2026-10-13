@@ -1,3 +1,4 @@
+import { isTechnicalPlayerName } from "./technical-players";
 import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
 import { parseLogContent, isPersistableEvent } from "./parser";
