@@ -21,7 +21,7 @@ import {
 } from "lucide-react";
 import { RankingList } from "@/components/stats/RankingList";
 import { PlayerIdentity } from "@/components/stats/PlayerIdentity";
-import { formatMonthKey } from "@/lib/dea/temporal";
+import { formatMonthKey, MONTH_NAMES_PT } from "@/lib/dea/temporal";
 import { fetchPeriodData, fetchPeriodRefs } from "@/lib/dea/period.queries";
 import { fetchAllHumiliations, fetchHistoryRows, fetchYearRows } from "@/lib/dea/rankings.queries";
 import {
@@ -148,8 +148,9 @@ export const MONTH_STATUS_LABEL = {
 
 /** Mês/ano abreviado para a coluna à direita do card de campeões (ex.: "Outubro/26"). */
 function formatMonthShort(key: string) {
-  const [y, m] = key.split("-").map(Number);
-  return `${MONTH_NAMES_PT[(m ?? 1) - 1] ?? key}/${String(y % 100).padStart(2, "0")}`;
+  const year = key.slice(0, 4);
+  const idx = Number(key.slice(5, 7)) - 1;
+  return `${MONTH_NAMES_PT[idx] ?? key}/${year.slice(2)}`;
 }
 
 /** Classificação oficial de Resultados por Mês (mesmas consultas e cache da tela mensal). */
