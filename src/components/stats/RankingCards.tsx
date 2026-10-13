@@ -180,26 +180,21 @@ export function MonthlyChampions() {
       {data.map((m) => (
         <li key={m.month} className="px-4 py-2.5 min-w-0">
           {m.champion ? (
-            <>
-              <div className="flex items-center gap-2 min-w-0">
+            <div className="flex items-start gap-3 min-w-0">
+              <div className="flex-1 min-w-0">
+                <PlayerIdentity identity={m.champion.identity} />
+              </div>
+              <div className="shrink-0 flex items-center gap-2 pt-1">
                 {m.status === "current" && (
-                  <span className="shrink-0 text-[10px] font-mono uppercase tracking-widest text-sand">
+                  <span className="text-[10px] font-mono uppercase tracking-widest text-sand whitespace-nowrap">
                     [Em andamento]
                   </span>
                 )}
-                <span className="text-sm text-off-white whitespace-nowrap">
+                <span className="font-mono text-sm text-sand tabular-nums whitespace-nowrap" title="Mês do campeão">
                   {formatMonthShort(m.month)}
                 </span>
               </div>
-              <div className="mt-1.5 flex items-center gap-3">
-                <div className="flex-1 min-w-0">
-                  <PlayerIdentity identity={m.champion.identity} />
-                </div>
-                <span className="shrink-0 font-mono text-sm text-sand tabular-nums" title="Mês do campeão">
-                  {formatMonthShort(m.month)}
-                </span>
-              </div>
-            </>
+            </div>
           ) : (
             <div className="flex items-center justify-between gap-2">
               <span className="text-sm text-off-white">{formatMonthKey(m.month)}</span>
@@ -210,6 +205,7 @@ export function MonthlyChampions() {
           )}
         </li>
       ))}
+
     </ol>
   );
 }
