@@ -36,6 +36,7 @@ import { Route as RankingsPorMapaRouteImport } from './routes/rankings/por-mapa'
 import { Route as RankingsPorMesRouteImport } from './routes/rankings/por-mes'
 import { Route as AuthenticatedAdminIndexRouteImport } from './routes/_authenticated/admin/index'
 import { Route as AuthenticatedAdminArmasRouteImport } from './routes/_authenticated/admin/armas'
+import { Route as AuthenticatedAdminAvataresMilitaresRouteImport } from './routes/_authenticated/admin/avatares-militares'
 import { Route as AuthenticatedAdminFechamentoRouteImport } from './routes/_authenticated/admin/fechamento'
 import { Route as AuthenticatedAdminImportRouteImport } from './routes/_authenticated/admin/import'
 import { Route as AuthenticatedAdminImportacaoLoteRouteImport } from './routes/_authenticated/admin/importacao-lote'
@@ -181,6 +182,12 @@ const AuthenticatedAdminArmasRoute = AuthenticatedAdminArmasRouteImport.update({
   path: '/armas',
   getParentRoute: () => AuthenticatedAdminRouteRoute,
 } as any)
+const AuthenticatedAdminAvataresMilitaresRoute =
+  AuthenticatedAdminAvataresMilitaresRouteImport.update({
+    id: '/avatares-militares',
+    path: '/avatares-militares',
+    getParentRoute: () => AuthenticatedAdminRouteRoute,
+  } as any)
 const AuthenticatedAdminFechamentoRoute =
   AuthenticatedAdminFechamentoRouteImport.update({
     id: '/fechamento',
@@ -267,6 +274,7 @@ export interface FileRoutesByFullPath {
   '/mapas/': typeof MapasIndexRoute
   '/rankings/': typeof RankingsIndexRoute
   '/admin/armas': typeof AuthenticatedAdminArmasRoute
+  '/admin/avatares-militares': typeof AuthenticatedAdminAvataresMilitaresRoute
   '/admin/fechamento': typeof AuthenticatedAdminFechamentoRoute
   '/admin/import': typeof AuthenticatedAdminImportRoute
   '/admin/importacao-lote': typeof AuthenticatedAdminImportacaoLoteRoute
@@ -302,6 +310,7 @@ export interface FileRoutesByTo {
   '/mapas': typeof MapasIndexRoute
   '/rankings': typeof RankingsIndexRoute
   '/admin/armas': typeof AuthenticatedAdminArmasRoute
+  '/admin/avatares-militares': typeof AuthenticatedAdminAvataresMilitaresRoute
   '/admin/fechamento': typeof AuthenticatedAdminFechamentoRoute
   '/admin/import': typeof AuthenticatedAdminImportRoute
   '/admin/importacao-lote': typeof AuthenticatedAdminImportacaoLoteRoute
@@ -342,6 +351,7 @@ export interface FileRoutesById {
   '/mapas/': typeof MapasIndexRoute
   '/rankings/': typeof RankingsIndexRoute
   '/_authenticated/admin/armas': typeof AuthenticatedAdminArmasRoute
+  '/_authenticated/admin/avatares-militares': typeof AuthenticatedAdminAvataresMilitaresRoute
   '/_authenticated/admin/fechamento': typeof AuthenticatedAdminFechamentoRoute
   '/_authenticated/admin/import': typeof AuthenticatedAdminImportRoute
   '/_authenticated/admin/importacao-lote': typeof AuthenticatedAdminImportacaoLoteRoute
@@ -382,6 +392,7 @@ export interface FileRouteTypes {
     | '/mapas/'
     | '/rankings/'
     | '/admin/armas'
+    | '/admin/avatares-militares'
     | '/admin/fechamento'
     | '/admin/import'
     | '/admin/importacao-lote'
@@ -417,6 +428,7 @@ export interface FileRouteTypes {
     | '/mapas'
     | '/rankings'
     | '/admin/armas'
+    | '/admin/avatares-militares'
     | '/admin/fechamento'
     | '/admin/import'
     | '/admin/importacao-lote'
@@ -456,6 +468,7 @@ export interface FileRouteTypes {
     | '/mapas/'
     | '/rankings/'
     | '/_authenticated/admin/armas'
+    | '/_authenticated/admin/avatares-militares'
     | '/_authenticated/admin/fechamento'
     | '/_authenticated/admin/import'
     | '/_authenticated/admin/importacao-lote'
@@ -672,6 +685,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedAdminArmasRouteImport
       parentRoute: typeof AuthenticatedAdminRouteRoute
     }
+    '/_authenticated/admin/avatares-militares': {
+      id: '/_authenticated/admin/avatares-militares'
+      path: '/avatares-militares'
+      fullPath: '/admin/avatares-militares'
+      preLoaderRoute: typeof AuthenticatedAdminAvataresMilitaresRouteImport
+      parentRoute: typeof AuthenticatedAdminRouteRoute
+    }
     '/_authenticated/admin/fechamento': {
       id: '/_authenticated/admin/fechamento'
       path: '/fechamento'
@@ -747,6 +767,7 @@ declare module '@tanstack/react-router' {
 
 interface AuthenticatedAdminRouteRouteChildren {
   AuthenticatedAdminArmasRoute: typeof AuthenticatedAdminArmasRoute
+  AuthenticatedAdminAvataresMilitaresRoute: typeof AuthenticatedAdminAvataresMilitaresRoute
   AuthenticatedAdminFechamentoRoute: typeof AuthenticatedAdminFechamentoRoute
   AuthenticatedAdminImportRoute: typeof AuthenticatedAdminImportRoute
   AuthenticatedAdminImportacaoLoteRoute: typeof AuthenticatedAdminImportacaoLoteRoute
@@ -763,6 +784,8 @@ interface AuthenticatedAdminRouteRouteChildren {
 const AuthenticatedAdminRouteRouteChildren: AuthenticatedAdminRouteRouteChildren =
   {
     AuthenticatedAdminArmasRoute: AuthenticatedAdminArmasRoute,
+    AuthenticatedAdminAvataresMilitaresRoute:
+      AuthenticatedAdminAvataresMilitaresRoute,
     AuthenticatedAdminFechamentoRoute: AuthenticatedAdminFechamentoRoute,
     AuthenticatedAdminImportRoute: AuthenticatedAdminImportRoute,
     AuthenticatedAdminImportacaoLoteRoute:

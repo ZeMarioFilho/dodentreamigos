@@ -33,3 +33,18 @@ describe("cadastros helpers", () => {
     expect(emptyToNull(" a ")).toBe("a");
   });
 });
+
+import { COMBAT_CLASSES, selectableMilitaryAvatars } from "./cadastros";
+describe("Avatares militares e classes", () => {
+  it("tem exatamente as seis classes do DOD", () => {
+    expect([...COMBAT_CLASSES]).toEqual(["Rifleman", "Assault", "Support", "Sniper", "Machine Gunner", "Rocket"]);
+  });
+  it("inativos não aparecem para nova escolha", () => {
+    const all = [{ id: "a", is_active: true }, { id: "b", is_active: false }];
+    expect(selectableMilitaryAvatars(all, null).map((x) => x.id)).toEqual(["a"]);
+  });
+  it("vínculo já existente com avatar inativo é preservado", () => {
+    const all = [{ id: "a", is_active: true }, { id: "b", is_active: false }];
+    expect(selectableMilitaryAvatars(all, "b").map((x) => x.id)).toEqual(["a", "b"]);
+  });
+});
