@@ -147,6 +147,12 @@ export const MONTH_STATUS_LABEL = {
   nodata: "Sem dados disponíveis",
 } as const;
 
+/** Mês/ano abreviado para a coluna à direita do card de campeões (ex.: "Outubro/26"). */
+function formatMonthShort(key: string) {
+  const [y, m] = key.split("-").map(Number);
+  return `${MONTH_NAMES_PT[(m ?? 1) - 1] ?? key}/${String(y % 100).padStart(2, "0")}`;
+}
+
 /** Classificação oficial de Resultados por Mês (mesmas consultas e cache da tela mensal). */
 export function useMonthlyChampions() {
   const months = recentMonths();
