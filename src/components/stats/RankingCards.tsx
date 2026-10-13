@@ -21,14 +21,13 @@ import {
 } from "lucide-react";
 import { RankingList } from "@/components/stats/RankingList";
 import { PlayerIdentity } from "@/components/stats/PlayerIdentity";
-import { formatMonthKey } from "@/lib/dea/temporal";
+import { formatMonthKey, MONTH_NAMES_PT } from "@/lib/dea/temporal";
 import { fetchPeriodData, fetchPeriodRefs } from "@/lib/dea/period.queries";
 import { fetchAllHumiliations, fetchHistoryRows, fetchYearRows } from "@/lib/dea/rankings.queries";
 import {
   buildHistoryRanking,
   buildMonthlyChampions,
   buildYearRanking,
-  formatRankingValue,
   needsHumiliations,
   recentMonths,
   type RankingDef,
@@ -147,6 +146,13 @@ export const MONTH_STATUS_LABEL = {
   nodata: "Sem dados disponíveis",
 } as const;
 
+/** Mês/ano abreviado para a coluna à direita do card de campeões (ex.: "Outubro/26"). */
+function formatMonthShort(key: string) {
+  const year = key.slice(0, 4);
+  const idx = Number(key.slice(5, 7)) - 1;
+  return `${MONTH_NAMES_PT[idx] ?? key}/${year.slice(2)}`;
+}
+
 /** Classificação oficial de Resultados por Mês (mesmas consultas e cache da tela mensal). */
 export function useMonthlyChampions() {
   const months = recentMonths();
@@ -173,21 +179,32 @@ export function MonthlyChampions() {
     <ol className="divide-y divide-border/50">
       {data.map((m) => (
         <li key={m.month} className="px-4 py-2.5 min-w-0">
-          <div className="flex items-center justify-between gap-2">
-            <span className="text-sm text-off-white">{formatMonthKey(m.month)}</span>
-            <span
-              className={`text-[10px] font-mono uppercase tracking-widest ${m.status === "current" ? "text-sand" : "text-muted-foreground"}`}
-            >
-              {MONTH_STATUS_LABEL[m.status]}
-            </span>
-          </div>
-          {m.champion && (
-            <div className="mt-1.5 flex items-center gap-3">
-              <div className="flex-1 min-w-0">
-                <PlayerIdentity identity={m.champion.identity} />
+          {m.champion ? (
+            <>
+              <div className="flex items-center gap-2 min-w-0">
+                {m.status === "current" && (
+                  <span className="shrink-0 text-[10px] font-mono uppercase tracking-widest text-sand">
+                    [Em andamento]
+                  </span>
+                )}
+                <span className="text-sm text-off-white whitespace-nowrap">
+                  {formatMonthShort(m.month)}
+                </span>
               </div>
-              <span className="shrink-0 font-mono text-sm text-sand tabular-nums" title="Pontos no mês">
-                {formatRankingValue(m.champion.value, "int")} pts
+              <div className="mt-1.5 flex items-center gap-3">
+                <div className="flex-1 min-w-0">
+                  <PlayerIdentity identity={m.champion.identity} />
+                </div>
+                <span className="shrink-0 font-mono text-sm text-sand tabular-nums" title="Mês do campeão">
+                  {formatMonthShort(m.month)}
+                </span>
+              </div>
+            </>
+          ) : (
+            <div className="flex items-center justify-between gap-2">
+              <span className="text-sm text-off-white">{formatMonthKey(m.month)}</span>
+              <span className="text-[10px] font-mono uppercase tracking-widest text-muted-foreground">
+                {MONTH_STATUS_LABEL[m.status]}
               </span>
             </div>
           )}
