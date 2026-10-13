@@ -1,3 +1,4 @@
+import { isTechnicalPlayerName } from "./technical-players";
 import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
@@ -133,7 +134,7 @@ export const reprocessSourceFile = createServerFn({ method: "POST" })
     const playerIdByName = new Map<string, string>();
     for (const event of parsed) {
       const name = event.player_name;
-      if (!name || playerIdByName.has(name)) continue;
+      if (!name || playerIdByName.has(name) || isTechnicalPlayerName(name)) continue;
       const steamId = event.raw_line.match(/<(?<steamid>\[U:1:\d+\])>/)?.groups?.["steamid"] || null;
       const { data: player } = await supabaseAdmin
         .from("players")

@@ -1,3 +1,4 @@
+import { isTechnicalPlayerName } from "./technical-players";
 import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
 import { parseLogContent, isPersistableEvent } from "./parser";
@@ -250,7 +251,7 @@ async function ingestFile(
 
       for (const event of batch) {
         let playerId: string | null = null;
-        if (event.player_name) {
+        if (event.player_name && !isTechnicalPlayerName(event.player_name)) {
           if (playerCache.has(event.player_name)) {
             playerId = playerCache.get(event.player_name) || null;
           } else {
