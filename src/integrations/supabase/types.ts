@@ -899,6 +899,42 @@ export type Database = {
         }
         Relationships: []
       }
+      military_avatars: {
+        Row: {
+          army: string
+          combat_class: string
+          created_at: string
+          id: string
+          image_url: string
+          is_active: boolean
+          name: string
+          sort_order: number
+          updated_at: string
+        }
+        Insert: {
+          army: string
+          combat_class: string
+          created_at?: string
+          id?: string
+          image_url: string
+          is_active?: boolean
+          name: string
+          sort_order?: number
+          updated_at?: string
+        }
+        Update: {
+          army?: string
+          combat_class?: string
+          created_at?: string
+          id?: string
+          image_url?: string
+          is_active?: boolean
+          name?: string
+          sort_order?: number
+          updated_at?: string
+        }
+        Relationships: []
+      }
       player_avatars: {
         Row: {
           category: string
@@ -943,6 +979,7 @@ export type Database = {
           display_name: string
           id: string
           is_active: boolean | null
+          military_avatar_id: string | null
           nickname: string
           steam_id: string | null
           updated_at: string | null
@@ -957,6 +994,7 @@ export type Database = {
           display_name: string
           id?: string
           is_active?: boolean | null
+          military_avatar_id?: string | null
           nickname: string
           steam_id?: string | null
           updated_at?: string | null
@@ -971,6 +1009,7 @@ export type Database = {
           display_name?: string
           id?: string
           is_active?: boolean | null
+          military_avatar_id?: string | null
           nickname?: string
           steam_id?: string | null
           updated_at?: string | null
@@ -981,6 +1020,13 @@ export type Database = {
             columns: ["avatar_id"]
             isOneToOne: false
             referencedRelation: "player_avatars"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "players_military_avatar_id_fkey"
+            columns: ["military_avatar_id"]
+            isOneToOne: false
+            referencedRelation: "military_avatars"
             referencedColumns: ["id"]
           },
         ]
@@ -1503,6 +1549,7 @@ export type Database = {
         Row: {
           army: string | null
           category: string
+          combat_class: string | null
           created_at: string
           dea_name: string
           dod_name: string
@@ -1515,6 +1562,7 @@ export type Database = {
         Insert: {
           army?: string | null
           category?: string
+          combat_class?: string | null
           created_at?: string
           dea_name: string
           dod_name: string
@@ -1527,6 +1575,7 @@ export type Database = {
         Update: {
           army?: string | null
           category?: string
+          combat_class?: string | null
           created_at?: string
           dea_name?: string
           dod_name?: string
