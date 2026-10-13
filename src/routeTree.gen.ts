@@ -13,6 +13,7 @@ import { Route as IndexRouteImport } from './routes/index'
 import { Route as AuthenticatedRouteRouteImport } from './routes/_authenticated/route'
 import { Route as AuthRouteImport } from './routes/auth'
 import { Route as EstatisticasRouteImport } from './routes/estatisticas'
+import { Route as RankingsRouteRouteImport } from './routes/rankings/route'
 import { Route as AuthenticatedAdminRouteRouteImport } from './routes/_authenticated/admin/route'
 import { Route as ConquistasIndexRouteImport } from './routes/conquistas/index'
 import { Route as EstatisticasIndexRouteImport } from './routes/estatisticas/index'
@@ -30,6 +31,9 @@ import { Route as HistoriaIndexRouteImport } from './routes/historia/index'
 import { Route as MapasIndexRouteImport } from './routes/mapas/index'
 import { Route as RankingsIndexRouteImport } from './routes/rankings/index'
 import { Route as RankingsMetricRouteImport } from './routes/rankings/$metric'
+import { Route as RankingsDestaqueRouteImport } from './routes/rankings/destaque'
+import { Route as RankingsPorMapaRouteImport } from './routes/rankings/por-mapa'
+import { Route as RankingsPorMesRouteImport } from './routes/rankings/por-mes'
 import { Route as AuthenticatedAdminIndexRouteImport } from './routes/_authenticated/admin/index'
 import { Route as AuthenticatedAdminArmasRouteImport } from './routes/_authenticated/admin/armas'
 import { Route as AuthenticatedAdminFechamentoRouteImport } from './routes/_authenticated/admin/fechamento'
@@ -60,6 +64,11 @@ const AuthRoute = AuthRouteImport.update({
 const EstatisticasRoute = EstatisticasRouteImport.update({
   id: '/estatisticas',
   path: '/estatisticas',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const RankingsRouteRoute = RankingsRouteRouteImport.update({
+  id: '/rankings',
+  path: '/rankings',
   getParentRoute: () => rootRouteImport,
 } as any)
 const AuthenticatedAdminRouteRoute = AuthenticatedAdminRouteRouteImport.update({
@@ -138,14 +147,29 @@ const MapasIndexRoute = MapasIndexRouteImport.update({
   getParentRoute: () => rootRouteImport,
 } as any)
 const RankingsIndexRoute = RankingsIndexRouteImport.update({
-  id: '/rankings/',
-  path: '/rankings/',
-  getParentRoute: () => rootRouteImport,
+  id: '/',
+  path: '/',
+  getParentRoute: () => RankingsRouteRoute,
 } as any)
 const RankingsMetricRoute = RankingsMetricRouteImport.update({
-  id: '/rankings/$metric',
-  path: '/rankings/$metric',
-  getParentRoute: () => rootRouteImport,
+  id: '/$metric',
+  path: '/$metric',
+  getParentRoute: () => RankingsRouteRoute,
+} as any)
+const RankingsDestaqueRoute = RankingsDestaqueRouteImport.update({
+  id: '/destaque',
+  path: '/destaque',
+  getParentRoute: () => RankingsRouteRoute,
+} as any)
+const RankingsPorMapaRoute = RankingsPorMapaRouteImport.update({
+  id: '/por-mapa',
+  path: '/por-mapa',
+  getParentRoute: () => RankingsRouteRoute,
+} as any)
+const RankingsPorMesRoute = RankingsPorMesRouteImport.update({
+  id: '/por-mes',
+  path: '/por-mes',
+  getParentRoute: () => RankingsRouteRoute,
 } as any)
 const AuthenticatedAdminIndexRoute = AuthenticatedAdminIndexRouteImport.update({
   id: '/',
@@ -219,6 +243,7 @@ const AuthenticatedAdminMelhoriasListaRoute =
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
+  '/rankings': typeof RankingsRouteRouteWithChildren
   '/auth': typeof AuthRoute
   '/estatisticas': typeof EstatisticasRouteWithChildren
   '/admin': typeof AuthenticatedAdminRouteRouteWithChildren
@@ -232,6 +257,9 @@ export interface FileRoutesByFullPath {
   '/estatisticas/partidas': typeof EstatisticasPartidasRoute
   '/estatisticas/trios': typeof EstatisticasTriosRoute
   '/rankings/$metric': typeof RankingsMetricRoute
+  '/rankings/destaque': typeof RankingsDestaqueRoute
+  '/rankings/por-mapa': typeof RankingsPorMapaRoute
+  '/rankings/por-mes': typeof RankingsPorMesRoute
   '/conquistas/': typeof ConquistasIndexRoute
   '/estatisticas/': typeof EstatisticasIndexRoute
   '/hall-da-historia/': typeof HallDaHistoriaIndexRoute
@@ -264,6 +292,9 @@ export interface FileRoutesByTo {
   '/estatisticas/partidas': typeof EstatisticasPartidasRoute
   '/estatisticas/trios': typeof EstatisticasTriosRoute
   '/rankings/$metric': typeof RankingsMetricRoute
+  '/rankings/destaque': typeof RankingsDestaqueRoute
+  '/rankings/por-mapa': typeof RankingsPorMapaRoute
+  '/rankings/por-mes': typeof RankingsPorMesRoute
   '/conquistas': typeof ConquistasIndexRoute
   '/estatisticas': typeof EstatisticasIndexRoute
   '/hall-da-historia': typeof HallDaHistoriaIndexRoute
@@ -287,6 +318,7 @@ export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
   '/_authenticated': typeof AuthenticatedRouteRouteWithChildren
+  '/rankings': typeof RankingsRouteRouteWithChildren
   '/auth': typeof AuthRoute
   '/estatisticas': typeof EstatisticasRouteWithChildren
   '/_authenticated/admin': typeof AuthenticatedAdminRouteRouteWithChildren
@@ -300,6 +332,9 @@ export interface FileRoutesById {
   '/estatisticas/partidas': typeof EstatisticasPartidasRoute
   '/estatisticas/trios': typeof EstatisticasTriosRoute
   '/rankings/$metric': typeof RankingsMetricRoute
+  '/rankings/destaque': typeof RankingsDestaqueRoute
+  '/rankings/por-mapa': typeof RankingsPorMapaRoute
+  '/rankings/por-mes': typeof RankingsPorMesRoute
   '/conquistas/': typeof ConquistasIndexRoute
   '/estatisticas/': typeof EstatisticasIndexRoute
   '/hall-da-historia/': typeof HallDaHistoriaIndexRoute
@@ -323,6 +358,7 @@ export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
   fullPaths:
     | '/'
+    | '/rankings'
     | '/auth'
     | '/estatisticas'
     | '/admin'
@@ -336,6 +372,9 @@ export interface FileRouteTypes {
     | '/estatisticas/partidas'
     | '/estatisticas/trios'
     | '/rankings/$metric'
+    | '/rankings/destaque'
+    | '/rankings/por-mapa'
+    | '/rankings/por-mes'
     | '/conquistas/'
     | '/estatisticas/'
     | '/hall-da-historia/'
@@ -368,6 +407,9 @@ export interface FileRouteTypes {
     | '/estatisticas/partidas'
     | '/estatisticas/trios'
     | '/rankings/$metric'
+    | '/rankings/destaque'
+    | '/rankings/por-mapa'
+    | '/rankings/por-mes'
     | '/conquistas'
     | '/estatisticas'
     | '/hall-da-historia'
@@ -390,6 +432,7 @@ export interface FileRouteTypes {
     | '__root__'
     | '/'
     | '/_authenticated'
+    | '/rankings'
     | '/auth'
     | '/estatisticas'
     | '/_authenticated/admin'
@@ -403,6 +446,9 @@ export interface FileRouteTypes {
     | '/estatisticas/partidas'
     | '/estatisticas/trios'
     | '/rankings/$metric'
+    | '/rankings/destaque'
+    | '/rankings/por-mapa'
+    | '/rankings/por-mes'
     | '/conquistas/'
     | '/estatisticas/'
     | '/hall-da-historia/'
@@ -426,14 +472,13 @@ export interface FileRouteTypes {
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   AuthenticatedRouteRoute: typeof AuthenticatedRouteRouteWithChildren
+  RankingsRouteRoute: typeof RankingsRouteRouteWithChildren
   AuthRoute: typeof AuthRoute
   EstatisticasRoute: typeof EstatisticasRouteWithChildren
-  RankingsMetricRoute: typeof RankingsMetricRoute
   ConquistasIndexRoute: typeof ConquistasIndexRoute
   HallDaHistoriaIndexRoute: typeof HallDaHistoriaIndexRoute
   HistoriaIndexRoute: typeof HistoriaIndexRoute
   MapasIndexRoute: typeof MapasIndexRoute
-  RankingsIndexRoute: typeof RankingsIndexRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -464,6 +509,13 @@ declare module '@tanstack/react-router' {
       path: '/estatisticas'
       fullPath: '/estatisticas'
       preLoaderRoute: typeof EstatisticasRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/rankings': {
+      id: '/rankings'
+      path: '/rankings'
+      fullPath: '/rankings'
+      preLoaderRoute: typeof RankingsRouteRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/_authenticated/admin': {
@@ -573,17 +625,38 @@ declare module '@tanstack/react-router' {
     }
     '/rankings/': {
       id: '/rankings/'
-      path: '/rankings'
+      path: '/'
       fullPath: '/rankings/'
       preLoaderRoute: typeof RankingsIndexRouteImport
-      parentRoute: typeof rootRouteImport
+      parentRoute: typeof RankingsRouteRoute
     }
     '/rankings/$metric': {
       id: '/rankings/$metric'
-      path: '/rankings/$metric'
+      path: '/$metric'
       fullPath: '/rankings/$metric'
       preLoaderRoute: typeof RankingsMetricRouteImport
-      parentRoute: typeof rootRouteImport
+      parentRoute: typeof RankingsRouteRoute
+    }
+    '/rankings/destaque': {
+      id: '/rankings/destaque'
+      path: '/destaque'
+      fullPath: '/rankings/destaque'
+      preLoaderRoute: typeof RankingsDestaqueRouteImport
+      parentRoute: typeof RankingsRouteRoute
+    }
+    '/rankings/por-mapa': {
+      id: '/rankings/por-mapa'
+      path: '/por-mapa'
+      fullPath: '/rankings/por-mapa'
+      preLoaderRoute: typeof RankingsPorMapaRouteImport
+      parentRoute: typeof RankingsRouteRoute
+    }
+    '/rankings/por-mes': {
+      id: '/rankings/por-mes'
+      path: '/por-mes'
+      fullPath: '/rankings/por-mes'
+      preLoaderRoute: typeof RankingsPorMesRouteImport
+      parentRoute: typeof RankingsRouteRoute
     }
     '/_authenticated/admin/': {
       id: '/_authenticated/admin/'
@@ -723,6 +796,26 @@ const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
 const AuthenticatedRouteRouteWithChildren =
   AuthenticatedRouteRoute._addFileChildren(AuthenticatedRouteRouteChildren)
 
+interface RankingsRouteRouteChildren {
+  RankingsMetricRoute: typeof RankingsMetricRoute
+  RankingsDestaqueRoute: typeof RankingsDestaqueRoute
+  RankingsPorMapaRoute: typeof RankingsPorMapaRoute
+  RankingsPorMesRoute: typeof RankingsPorMesRoute
+  RankingsIndexRoute: typeof RankingsIndexRoute
+}
+
+const RankingsRouteRouteChildren: RankingsRouteRouteChildren = {
+  RankingsMetricRoute: RankingsMetricRoute,
+  RankingsDestaqueRoute: RankingsDestaqueRoute,
+  RankingsPorMapaRoute: RankingsPorMapaRoute,
+  RankingsPorMesRoute: RankingsPorMesRoute,
+  RankingsIndexRoute: RankingsIndexRoute,
+}
+
+const RankingsRouteRouteWithChildren = RankingsRouteRoute._addFileChildren(
+  RankingsRouteRouteChildren,
+)
+
 interface EstatisticasRouteChildren {
   EstatisticasAnoRoute: typeof EstatisticasAnoRoute
   EstatisticasArmasRoute: typeof EstatisticasArmasRoute
@@ -756,14 +849,13 @@ const EstatisticasRouteWithChildren = EstatisticasRoute._addFileChildren(
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   AuthenticatedRouteRoute: AuthenticatedRouteRouteWithChildren,
+  RankingsRouteRoute: RankingsRouteRouteWithChildren,
   AuthRoute: AuthRoute,
   EstatisticasRoute: EstatisticasRouteWithChildren,
-  RankingsMetricRoute: RankingsMetricRoute,
   ConquistasIndexRoute: ConquistasIndexRoute,
   HallDaHistoriaIndexRoute: HallDaHistoriaIndexRoute,
   HistoriaIndexRoute: HistoriaIndexRoute,
   MapasIndexRoute: MapasIndexRoute,
-  RankingsIndexRoute: RankingsIndexRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
