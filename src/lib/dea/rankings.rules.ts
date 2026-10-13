@@ -51,7 +51,7 @@ export const RANKINGS: RankingDef[] = [
   G("humilhado", "Quem mais foi humilhado", "history", "Vezes humilhado"),
   G("lider-da-noite", "Mais vezes Líder da Noite", "history", "Noites"),
   G("partidas", "Quem jogou mais partidas", "history", "Partidas"),
-  G("destaque", "Campeões dos últimos meses", "recent", "Noites em 1º"),
+  G("destaque", "Campeões dos últimos meses", "recent", "Pontos"),
   M("pontos-por-noite", "Média de pontos por noite", "Pontos/noite"),
   M("vitorias-por-mapa", "Quem mais venceu por mapa", "Vitórias/mapa"),
   M("derrotas-por-mapa", "Quem mais perdeu por mapa", "Derrotas/mapa"),
@@ -247,19 +247,21 @@ export type MonthStatus = "current" | "closed" | "nodata";
 export interface MonthChampions {
   month: string;
   status: MonthStatus;
-  leads: number;
-  champions: RankingEntry[];
+  /** Campeão = 1ª posição da classificação oficial de Resultados por Mês (mesma ordem e desempates). */
+  champion: RankingEntry | null;
   ranking: RankingEntry[];
 }
 
-/** Campeões de cada mês: maior nº de noites em 1º oficial; empate mostra todos. Mês sem noites = sem dados. */
-export function buildMonthlyChampions(rows: NightRow[], months: string[]): MonthChampions[] {
+/**
+ * Campeões mensais a partir da classificação oficial já ordenada por fetchPeriodData("month").
+ * Nenhum cálculo novo: a 1ª linha da tela mensal é o campeão. Mês sem classificação = sem dados.
+ */
+export function buildMonthlyChampions(months: string[], official: Record<string, YearRow[] | null | undefined>): MonthChampions[] {
   return months.map((month, i) => {
-    const hasNights = rows.some((r) => r.game_date.slice(0, 7) === month);
-    const ranking = buildLeadersRanking(rows, [month]);
-    const champions = ranking.filter((e) => e.position === 1);
-    const status: MonthStatus = !hasNights ? "nodata" : i === 0 ? "current" : "closed";
-    return { month, status, leads: champions[0]?.value ?? 0, champions, ranking };
+    const rows = official[month] ?? [];
+    const ranking = buildYearRanking("geral", rows);
+    const status: MonthStatus = ranking.length === 0 ? "nodata" : i === 0 ? "current" : "closed";
+    return { month, status, champion: ranking[0] ?? null, ranking };
   });
 }
 

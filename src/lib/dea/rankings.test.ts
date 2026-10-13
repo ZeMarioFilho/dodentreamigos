@@ -123,22 +123,18 @@ describe("Rankings", () => {
     expect(formatRankingValue(1.23456, "avg")).toBe("1,235");
     expect(formatRankingValue(1618, "int")).toBe("1.618");
   });
-  it("Campeões mensais: único, empate, mês atual parcial, fechado e sem dados", () => {
-    const rows = [
-      n("o1", "A", { ranking_position: 1, game_date: "2026-10-03" }),
-      n("s1", "A", { ranking_position: 1, game_date: "2026-09-05" }), n("s1", "B", { ranking_position: 1, game_date: "2026-09-05" }),
-      n("s2", "B", { ranking_position: 1, game_date: "2026-09-12" }), n("s3", "A", { ranking_position: 1, game_date: "2026-09-19" }),
-      n("a1", "C", { ranking_position: 1, game_date: "2026-08-01" }), n("a2", "C", { ranking_position: 1, game_date: "2026-08-08" }),
-      n("a2", "A", { ranking_position: 2, game_date: "2026-08-08" }),
-    ];
-    const r = buildMonthlyChampions(rows, recentMonths(new Date(2026, 9, 13)));
-    expect(r.map((m) => [m.month, m.status, m.leads, m.champions.map((c) => c.name)])).toEqual([
-      ["2026-10", "current", 1, ["A"]],
-      ["2026-09", "closed", 2, ["A", "B"]],
-      ["2026-08", "closed", 2, ["C"]],
-      ["2026-07", "nodata", 0, []],
-      ["2026-06", "nodata", 0, []],
+  it("Campeões mensais = 1º da classificação oficial do mês (sem recalcular); atual, fechado e sem dados", () => {
+    const months = recentMonths(new Date(2026, 9, 13));
+    const r = buildMonthlyChampions(months, {
+      "2026-10": [y("Flávio", { ranking_points: 20 }), y("Zé", { ranking_points: 25 })],
+      "2026-09": [y("Zé", { ranking_points: 40 }), y("Ricardo", { ranking_points: 40 })],
+      "2026-08": [y("Zé", { ranking_points: 30 })],
+      "2026-07": null,
+    });
+    expect(r.map((m) => [m.month, m.status, m.champion?.name ?? null])).toEqual([
+      ["2026-10", "current", "Flávio"], ["2026-09", "closed", "Zé"], ["2026-08", "closed", "Zé"],
+      ["2026-07", "nodata", null], ["2026-06", "nodata", null],
     ]);
-    expect(buildMonthlyChampions(rows, recentMonths(new Date(2026, 10, 2))).map((m) => [m.month, m.status])[0]).toEqual(["2026-11", "nodata"]);
+    expect(r[1]!.ranking.map((e) => e.position)).toEqual([1, 2]);
   });
 });
