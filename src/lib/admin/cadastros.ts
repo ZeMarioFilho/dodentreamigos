@@ -7,6 +7,18 @@ export const AVATAR_CATEGORIES = ["Militar", "Gamer", "Personagem", "Diversos"] 
 export const WEAPON_CATEGORIES = ["Arma de fogo", "Faca", "Pá", "Soco", "Granada", "Outros"] as const;
 export const WEAPON_ARMIES = ["Allies", "Axis", "Ambos"] as const;
 export type WeaponArmy = (typeof WEAPON_ARMIES)[number];
+/** Seis classes de combate do Day of Defeat. */
+export const COMBAT_CLASSES = ["Rifleman", "Assault", "Support", "Sniper", "Machine Gunner", "Rocket"] as const;
+export type CombatClass = (typeof COMBAT_CLASSES)[number];
+/** Exércitos válidos para avatares militares. */
+export const MILITARY_ARMIES = ["Allies", "Axis"] as const;
+/** Avatares que podem ser escolhidos agora: ativos, mais o já vinculado (mesmo inativo). */
+export function selectableMilitaryAvatars<T extends { id: string; is_active: boolean }>(
+  all: T[],
+  currentId: string | null | undefined,
+): T[] {
+  return all.filter((a) => a.is_active || a.id === currentId);
+}
 export const MAP_IMAGE_TYPES = ["dod", "ww2", "current"] as const;
 
 export type WeaponLite = { dod_name: string; dea_name: string; is_active: boolean };
