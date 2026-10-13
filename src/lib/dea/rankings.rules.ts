@@ -51,7 +51,7 @@ export const RANKINGS: RankingDef[] = [
   G("humilhado", "Quem mais foi humilhado", "history", "Vezes humilhado"),
   G("lider-da-noite", "Mais vezes Líder da Noite", "history", "Noites"),
   G("partidas", "Quem jogou mais partidas", "history", "Partidas"),
-  G("destaque", "Campeões dos últimos meses", "recent", "Noites em 1º"),
+  G("destaque", "Campeões dos últimos meses", "recent", "Pontos"),
   M("pontos-por-noite", "Média de pontos por noite", "Pontos/noite"),
   M("vitorias-por-mapa", "Quem mais venceu por mapa", "Vitórias/mapa"),
   M("derrotas-por-mapa", "Quem mais perdeu por mapa", "Derrotas/mapa"),
