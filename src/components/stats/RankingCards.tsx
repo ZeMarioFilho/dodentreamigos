@@ -1,15 +1,15 @@
 import { Link } from "@tanstack/react-router";
-import { useQuery } from "@tanstack/react-query";
+import { useQueries, useQuery } from "@tanstack/react-query";
 import {
   Award, Ban, Crown, Flag, Frown, Gamepad2, Hand, Medal, Percent, ShieldAlert, Skull, Sparkles, Star, Target, ThumbsDown, Trophy, type LucideIcon,
 } from "lucide-react";
 import { RankingList } from "@/components/stats/RankingList";
 import { PlayerIdentity } from "@/components/stats/PlayerIdentity";
 import { formatMonthKey } from "@/lib/dea/temporal";
-import { fetchPeriodRefs } from "@/lib/dea/period.queries";
+import { fetchPeriodData, fetchPeriodRefs } from "@/lib/dea/period.queries";
 import { fetchAllHumiliations, fetchHistoryRows, fetchYearRows } from "@/lib/dea/rankings.queries";
 import {
-  buildHistoryRanking, buildMonthlyChampions, buildYearRanking, needsHumiliations, recentMonths, type RankingDef, type RankingEntry,
+  buildHistoryRanking, buildMonthlyChampions, buildYearRanking, formatRankingValue, needsHumiliations, recentMonths, type RankingDef, type RankingEntry,
 } from "@/lib/dea/rankings.rules";
 
 const BASE_ICONS: Record<string, LucideIcon> = {
@@ -53,7 +53,7 @@ export function useRankingSources(defs: RankingDef[], yearOverride?: string) {
 
 export function periodLabel(def: RankingDef, year: string | undefined) {
   if (def.scope === "year") return year ? `Ano ${year}` : "Ano atual";
-  if (def.scope === "recent") return "Últimos 5 meses · campeão de cada mês";
+  if (def.scope === "recent") return "Últimos 5 meses · 1º do Resultados por Mês";
   return "Histórico completo";
 }
 
@@ -64,8 +64,8 @@ export function RankingGrid({ defs }: { defs: RankingDef[] }) {
       {defs.map((def) => {
         const s = src.state(def);
         if (def.scope === "recent") {
-          return <RankingCard key={def.slug} def={def} year={src.year} {...s} noData={false} entries={[]}
-            custom={src.histRows ? <MonthlyChampions rows={src.histRows} /> : undefined} />;
+          return <RankingCard key={def.slug} def={def} year={src.year} loading={false} failed={false} noData={false} entries={[]}
+            custom={<MonthlyChampions />} />;
         }
         return <RankingCard key={def.slug} def={def} year={src.year} {...s} entries={s.entries.slice(0, 5)} />;
       })}
@@ -82,9 +82,28 @@ export function RankingStatus({ loading, failed, empty }: { loading: boolean; fa
 
 export const MONTH_STATUS_LABEL = { current: "Em andamento", closed: "Fechado", nodata: "Sem dados disponíveis" } as const;
 
-/** Uma linha por mês (mais recente primeiro) com o(s) campeão(ões). */
-export function MonthlyChampions({ rows }: { rows: NonNullable<ReturnType<typeof useRankingSources>["histRows"]> }) {
-  const data = buildMonthlyChampions(rows, recentMonths());
+/** Classificação oficial de Resultados por Mês (mesmas consultas e cache da tela mensal). */
+export function useMonthlyChampions() {
+  const months = recentMonths();
+  const refs = useQuery({ queryKey: ["dea", "periods", "month"], queryFn: () => fetchPeriodRefs("month") });
+  const available = new Set((refs.data ?? []).map((r) => r.key));
+  const qs = useQueries({
+    queries: months.map((m) => ({
+      queryKey: ["dea", "period", "month", m],
+      queryFn: () => fetchPeriodData("month", m),
+      enabled: refs.isSuccess && available.has(m),
+    })),
+  });
+  const loading = refs.isLoading || qs.some((q, i) => available.has(months[i]!) && q.isLoading);
+  const failed = refs.isError || qs.some((q) => q.isError);
+  const official = Object.fromEntries(months.map((m, i) => [m, qs[i]?.data?.players ?? null]));
+  return { loading, failed, data: buildMonthlyChampions(months, official) };
+}
+
+/** Uma linha por mês (mais recente primeiro) com o campeão oficial. */
+export function MonthlyChampions() {
+  const { loading, failed, data } = useMonthlyChampions();
+  if (loading || failed) return <RankingStatus loading={loading} failed={failed} empty={false} />;
   return (
     <ol className="divide-y divide-border/50">
       {data.map((m) => (
@@ -95,18 +114,14 @@ export function MonthlyChampions({ rows }: { rows: NonNullable<ReturnType<typeof
               {MONTH_STATUS_LABEL[m.status]}
             </span>
           </div>
-          {m.status !== "nodata" && (m.champions.length === 0 ? (
-            <p className="mt-1 font-mono text-xs text-muted-foreground">Nenhum 1º lugar oficial registrado.</p>
-          ) : (
-            <div className="mt-1.5 flex items-start gap-3">
-              <div className="flex-1 min-w-0 space-y-1.5">
-                {m.champions.map((c) => <PlayerIdentity key={c.player_id} identity={c.identity} />)}
-              </div>
-              <span className="shrink-0 font-mono text-sm text-sand tabular-nums" title="Noites em 1º">
-                {m.leads} {m.leads === 1 ? "noite" : "noites"}
+          {m.champion && (
+            <div className="mt-1.5 flex items-center gap-3">
+              <div className="flex-1 min-w-0"><PlayerIdentity identity={m.champion.identity} /></div>
+              <span className="shrink-0 font-mono text-sm text-sand tabular-nums" title="Pontos no mês">
+                {formatRankingValue(m.champion.value, "int")} pts
               </span>
             </div>
-          ))}
+          )}
         </li>
       ))}
     </ol>
