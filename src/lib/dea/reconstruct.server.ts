@@ -141,6 +141,8 @@ export async function rebuildMapSession(mapSessionId: string): Promise<RebuildRe
   // 3. Jogadores — nickname limpo, SteamID preservado, sem duplicação
   const playerIdByKey = new Map<string, string>();
   for (const [key, info] of result.players.entries()) {
+    // Espectador técnico de gravação: nunca vira jogador nem recebe estatísticas.
+    if (isTechnicalPlayerName(info.nickname)) continue;
     if (info.steam_id) {
       const { data: existing } = await supabaseAdmin
         .from("players")
