@@ -20,7 +20,7 @@ describe("Rankings", () => {
     ]);
     expect(rankingsOf("mapa").map((r) => r.title)).toEqual([
       "Média de pontos por noite", "Quem mais venceu por mapa", "Quem mais perdeu por mapa", "Quem mais pegou bandeira por mapa",
-      "Quem mais bloqueou por mapa", "Melhor K/D por mapa", "Quem mais matou por mapa", "Quem mais morreu por mapa",
+      "Quem mais bloqueou por mapa", "Melhores K/D por Mapa", "Quem mais matou por mapa", "Quem mais morreu por mapa",
       "Quem mais matou amigo por mapa", "Quem mais conquistou por mapa", "Quem mais humilhou por mapa", "Quem mais foi humilhado por mapa",
     ]);
     expect(rankingsOf("mes")).toEqual([]);
