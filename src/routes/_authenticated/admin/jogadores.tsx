@@ -3,7 +3,7 @@ import { createFileRoute } from "@tanstack/react-router";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
 import { listPlayers, listAvatars, updatePlayerProfile, saveAvatar, listMilitaryAvatars } from "@/lib/admin/cadastros.functions";
-import { AVATAR_CATEGORIES } from "@/lib/admin/cadastros";
+import { AVATAR_CATEGORIES, selectableMilitaryAvatars } from "@/lib/admin/cadastros";
 import { AdminPageHeader } from "@/components/admin/AdminPageHeader";
 import { AdminTable, Th, Td, Tr, formatDateBR } from "@/components/admin/AdminTable";
 import { StatusBadge } from "@/components/admin/StatusBadge";
