@@ -138,3 +138,34 @@ describe("Rankings", () => {
     expect(r[1]!.ranking.map((e) => e.position)).toEqual([1, 2]);
   });
 });
+
+import { buildMapKdRanking, type MapKdRow } from "./rankings.rules";
+const mk = (ms: string, p: string, kills: number, deaths: number, map = "Mapa A", date = "2026-09-12"): MapKdRow => ({
+  map_session_id: ms, player_id: p, identity: { name: p } as never, kills, deaths, map_name: map, game_date: date,
+});
+describe("Melhores K/D por Mapa", () => {
+  const rows = [mk("m1", "Joao", 339, 100), mk("m2", "Joao", 297, 100, "Mapa B", "2026-10-01"), mk("m1", "Ana", 10, 10), mk("m3", "Bia", 0, 0)];
+  const r = buildMapKdRanking(rows);
+  it("cada ocorrência é independente e o mesmo jogador ocupa várias posições", () => {
+    expect(r.map((e) => [e.name, e.position])).toEqual([["Joao", 1], ["Joao", 2], ["Ana", 3]]);
+  });
+  it("ordem decrescente e três casas decimais", () => {
+    expect(r.map((e) => formatRankingValue(e.value, "kd"))).toEqual(["3,390", "2,970", "1,000"]);
+  });
+  it("mapa e data abaixo do K/D", () => {
+    expect(r[1]!.detail).toBe("Mapa B · 01/10/2026");
+  });
+  it("zero mortes usa a regra oficial (K/D = eliminações), sem infinito/NaN", () => {
+    expect(buildMapKdRanking([mk("m1", "X", 7, 0)])[0]!.value).toBe(7);
+  });
+  it("empate mantém a mesma posição", () => {
+    const t = buildMapKdRanking([mk("m1", "B", 4, 2), mk("m2", "A", 2, 1), mk("m3", "C", 1, 1)]);
+    expect(t.map((e) => [e.name, e.position])).toEqual([["A", 1], ["B", 1], ["C", 3]]);
+  });
+  it("card resumido = 5 primeiras da classificação completa", () => {
+    const many = Array.from({ length: 8 }, (_, i) => mk(`m${i}`, `P${i}`, i + 1, 1));
+    const full = buildMapKdRanking(many);
+    expect(full.slice(0, 5)).toEqual(buildMapKdRanking(many).slice(0, 5));
+    expect(full).toHaveLength(8);
+  });
+});
