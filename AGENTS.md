@@ -12,3 +12,4 @@
 ## Central de Melhorias
 - improvement_* tables are written only by admin-checked server functions via the service role; code numbers, lifecycle dates and history come from DB triggers. Why: authorship and audit trail must never depend on browser input.
 - Attachments live in the private improvement-attachments bucket with no storage.objects policies; access is via server-issued signed URLs only. Why: deny-by-default for non-admins.
+- Rankings: seções e lista vêm de RANKINGS/RANKING_SECTIONS em src/lib/dea/rankings.rules.ts; novos rankings entram ali sem mexer no menu. Por quê: uma única fonte para ordem, seção e formato.
