@@ -179,21 +179,32 @@ export function MonthlyChampions() {
     <ol className="divide-y divide-border/50">
       {data.map((m) => (
         <li key={m.month} className="px-4 py-2.5 min-w-0">
-          <div className="flex items-center justify-between gap-2">
-            <span className="text-sm text-off-white">{formatMonthKey(m.month)}</span>
-            <span
-              className={`text-[10px] font-mono uppercase tracking-widest ${m.status === "current" ? "text-sand" : "text-muted-foreground"}`}
-            >
-              {MONTH_STATUS_LABEL[m.status]}
-            </span>
-          </div>
-          {m.champion && (
-            <div className="mt-1.5 flex items-center gap-3">
-              <div className="flex-1 min-w-0">
-                <PlayerIdentity identity={m.champion.identity} />
+          {m.champion ? (
+            <>
+              <div className="flex items-center gap-2 min-w-0">
+                {m.status === "current" && (
+                  <span className="shrink-0 text-[10px] font-mono uppercase tracking-widest text-sand">
+                    [Em andamento]
+                  </span>
+                )}
+                <span className="text-sm text-off-white whitespace-nowrap">
+                  {formatMonthShort(m.month)}
+                </span>
               </div>
-              <span className="shrink-0 font-mono text-sm text-sand tabular-nums" title="Pontos no mês">
-                {formatRankingValue(m.champion.value, "int")} pts
+              <div className="mt-1.5 flex items-center gap-3">
+                <div className="flex-1 min-w-0">
+                  <PlayerIdentity identity={m.champion.identity} />
+                </div>
+                <span className="shrink-0 font-mono text-sm text-sand tabular-nums" title="Mês do campeão">
+                  {formatMonthShort(m.month)}
+                </span>
+              </div>
+            </>
+          ) : (
+            <div className="flex items-center justify-between gap-2">
+              <span className="text-sm text-off-white">{formatMonthKey(m.month)}</span>
+              <span className="text-[10px] font-mono uppercase tracking-widest text-muted-foreground">
+                {MONTH_STATUS_LABEL[m.status]}
               </span>
             </div>
           )}
