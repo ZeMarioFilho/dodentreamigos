@@ -66,10 +66,10 @@ function FullRanking() {
         )}
       </div>
       <div className="bg-card border border-border rounded-sm overflow-hidden">
-        {loading || failed || noData || entries.length === 0 ? (
+        {loading || failed || noData || shown.length === 0 ? (
           <RankingStatus loading={loading} failed={failed} empty />
         ) : (
-          <RankingList entries={entries} format={def.format} unit={def.unit} />
+          <RankingList entries={shown} format={def.format} unit={def.unit} />
         )}
       </div>
     </div>
