@@ -38,3 +38,7 @@
 - [x] Funções de servidor (admin-only), Kanban, Lista, formulário, detalhes, histórico, anexos
 - [x] Testes de regras (11) + verificações reais de acesso sem login
 - [ ] Teste ponta a ponta logado como administrador (aguarda o usuário: este projeto não permite login automático nos testes)
+
+## Card Campeões dos últimos meses
+- [x] Layout sem duplicar o mês: uma linha por campeão, mês/ano à direita do nome, status [EM ANDAMENTO] só no mês corrente (conferido em 1414, 1280 e 390)
+
