@@ -33,6 +33,7 @@ type AdminRoute =
   | "/admin/fechamento"
   | "/admin/jogadores"
   | "/admin/armas"
+  | "/admin/avatares-militares"
   | "/admin/mapas"
   | "/admin/melhorias"
   | "/admin/melhorias/lista";
@@ -61,6 +62,7 @@ const GROUPS: { title: string; items: { to: AdminRoute; label: string; icon: typ
     items: [
       { to: "/admin/jogadores", label: "Jogadores", icon: Users },
       { to: "/admin/armas", label: "Armas", icon: Crosshair },
+      { to: "/admin/avatares-militares", label: "Avatares Militares", icon: ShieldCheck },
       { to: "/admin/mapas", label: "Mapas", icon: MapIcon },
     ],
   },

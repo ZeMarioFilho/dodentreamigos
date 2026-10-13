@@ -2,7 +2,7 @@ import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 import { assertAdmin } from "@/lib/admin/auth.functions";
-import { AVATAR_CATEGORIES, WEAPON_CATEGORIES, WEAPON_ARMIES, MAP_IMAGE_TYPES, emptyToNull } from "./cadastros";
+import { AVATAR_CATEGORIES, WEAPON_CATEGORIES, WEAPON_ARMIES, MAP_IMAGE_TYPES, COMBAT_CLASSES, MILITARY_ARMIES, emptyToNull } from "./cadastros";
 
 /**
  * Cadastros DEA — somente campos editoriais. Toda operação verifica administrador
@@ -32,7 +32,7 @@ export const listPlayers = createServerFn({ method: "GET" })
     const players = check(
       await db
         .from("players")
-        .select("id, steam_id, nickname, display_name, dea_name, dea_start_year, bio, is_active, avatar_url, avatar_id, player_avatars(image_url, name)")
+        .select("id, steam_id, nickname, display_name, dea_name, dea_start_year, bio, is_active, avatar_url, avatar_id, military_avatar_id, player_avatars(image_url, name)")
         .order("nickname"),
       "Falha ao listar jogadores",
     ) as any[];
@@ -59,6 +59,7 @@ export const updatePlayerProfile = createServerFn({ method: "POST" })
         dea_start_year: z.number().int().min(1999).max(2100).nullable(),
         is_active: z.boolean(),
         avatar_id: z.string().uuid().nullable(),
+        military_avatar_id: z.string().uuid().nullable(),
       })
       .parse(d),
   )
@@ -73,6 +74,7 @@ export const updatePlayerProfile = createServerFn({ method: "POST" })
           dea_start_year: data.dea_start_year,
           is_active: data.is_active,
           avatar_id: data.avatar_id,
+          military_avatar_id: data.military_avatar_id,
         })
         .eq("id", data.id),
       "Falha ao salvar jogador",
@@ -137,6 +139,7 @@ export const saveWeapon = createServerFn({ method: "POST" })
         image_url: url.nullable(),
         category: z.enum(WEAPON_CATEGORIES),
         army: z.enum(WEAPON_ARMIES).nullable(),
+        combat_class: z.enum(COMBAT_CLASSES).nullable(),
         is_active: z.boolean(),
         sort_order: z.number().int(),
       })
@@ -273,5 +276,41 @@ export const deleteMapImage = createServerFn({ method: "POST" })
   .handler(async ({ context, data }) => {
     const db = await admin(context);
     check(await db.from("map_images").delete().eq("id", data.id), "Falha ao remover imagem");
+    return { ok: true };
+  });
+
+// ---------- Avatares Militares ----------
+export const listMilitaryAvatars = createServerFn({ method: "GET" })
+  .middleware([requireSupabaseAuth])
+  .handler(async ({ context }) => {
+    const db = await admin(context);
+    return check(
+      await db.from("military_avatars").select("*").order("sort_order").order("name"),
+      "Falha ao listar avatares militares",
+    ) as any[];
+  });
+
+export const saveMilitaryAvatar = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((d) =>
+    z
+      .object({
+        id: z.string().uuid().optional(),
+        name: z.string().trim().min(1).max(80),
+        image_url: url,
+        army: z.enum(MILITARY_ARMIES),
+        combat_class: z.enum(COMBAT_CLASSES),
+        is_active: z.boolean(),
+        sort_order: z.number().int(),
+      })
+      .parse(d),
+  )
+  .handler(async ({ context, data }) => {
+    const db = await admin(context);
+    const { id, ...row } = data;
+    check(
+      id ? await db.from("military_avatars").update(row).eq("id", id) : await db.from("military_avatars").insert(row),
+      "Falha ao salvar avatar militar",
+    );
     return { ok: true };
   });

@@ -2,7 +2,7 @@ import { useMemo, useState } from "react";
 import { createFileRoute } from "@tanstack/react-router";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
-import { listPlayers, listAvatars, updatePlayerProfile, saveAvatar } from "@/lib/admin/cadastros.functions";
+import { listPlayers, listAvatars, updatePlayerProfile, saveAvatar, listMilitaryAvatars } from "@/lib/admin/cadastros.functions";
 import { AVATAR_CATEGORIES } from "@/lib/admin/cadastros";
 import { AdminPageHeader } from "@/components/admin/AdminPageHeader";
 import { AdminTable, Th, Td, Tr, formatDateBR } from "@/components/admin/AdminTable";
@@ -49,11 +49,11 @@ function JogadoresPage() {
     <div className="max-w-6xl space-y-5">
       <AdminPageHeader
         title="Cadastro de Jogadores"
-        description="Informações de apresentação dos jogadores no site: nome DEA, avatar, bio e situação. A identidade técnica (Steam ID e nickname dos logs) é somente leitura e nunca é alterada aqui."
+        description="Informações de apresentação dos jogadores no site: nome DEA, imagem do perfil, avatar militar, bio e situação. A identidade técnica (Steam ID e nickname dos logs) é somente leitura e nunca é alterada aqui."
         complement="Estatísticas e histórico de partidas não são afetados por estas edições."
         actions={
           <Button variant="outline" size="sm" onClick={() => setAvatarsOpen(true)}>
-            Biblioteca de avatares
+            Biblioteca de imagens do perfil
           </Button>
         }
       />
@@ -74,7 +74,7 @@ function JogadoresPage() {
           <AdminTable
             head={
               <tr>
-                <Th>Avatar</Th>
+                <Th>Imagem do perfil</Th>
                 <Th>Nickname</Th>
                 <Th>Nome DEA</Th>
                 <Th>Steam ID</Th>
@@ -144,6 +144,7 @@ function PlayerEditor({ player, onClose }: { player: any; onClose: () => void })
   const [active, setActive] = useState(player.is_active !== false);
   const [avatarId, setAvatarId] = useState<string | null>(player.avatar_id ?? null);
   const [picking, setPicking] = useState(false);
+  const [militaryId, setMilitaryId] = useState<string | null>(player.military_avatar_id ?? null);
   const [busy, setBusy] = useState(false);
   const [err, setErr] = useState<string | null>(null);
   const chosen = (avatars.data || []).find((a: any) => a.id === avatarId);
@@ -158,7 +159,7 @@ function PlayerEditor({ player, onClose }: { player: any; onClose: () => void })
       return;
     }
     try {
-      await save({ data: { id: player.id, dea_name: deaName, bio, dea_start_year: year, is_active: active, avatar_id: avatarId } });
+      await save({ data: { id: player.id, dea_name: deaName, bio, dea_start_year: year, is_active: active, avatar_id: avatarId, military_avatar_id: militaryId } });
       await qc.invalidateQueries({ queryKey: ["admin-players"] });
       onClose();
     } catch (e: any) {
@@ -182,7 +183,7 @@ function PlayerEditor({ player, onClose }: { player: any; onClose: () => void })
           <div className="flex items-center gap-3">
             <Avatar src={chosen?.image_url ?? player.avatar_url} alt={player.nickname} />
             <Button size="sm" variant="outline" onClick={() => setPicking(!picking)}>
-              Escolher avatar
+              Escolher imagem do perfil
             </Button>
             {avatarId && (
               <button className="text-xs text-slate-400 underline" onClick={() => setAvatarId(null)}>
@@ -190,6 +191,7 @@ function PlayerEditor({ player, onClose }: { player: any; onClose: () => void })
               </button>
             )}
           </div>
+          <MilitaryAvatarPicker value={militaryId} onChange={setMilitaryId} />
           <Field label="Nome DEA" hint="Se vazio, o site usa o nome dos logs.">
             <input className={inputCls} value={deaName} maxLength={80} onChange={(e) => setDeaName(e.target.value)} />
           </Field>
@@ -270,7 +272,7 @@ function AvatarLibrary({ onClose }: { onClose: () => void }) {
   }
 
   return (
-    <AdminModal title="Biblioteca de avatares" onClose={onClose} wide>
+    <AdminModal title="Biblioteca de imagens do perfil" onClose={onClose} wide>
       <div className="grid gap-2 sm:grid-cols-5">
         <input className={inputCls} placeholder="Nome" value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} />
         <input className={`${inputCls} sm:col-span-2`} placeholder="URL da imagem" value={form.image_url} onChange={(e) => setForm({ ...form, image_url: e.target.value })} />
@@ -305,5 +307,52 @@ function AvatarLibrary({ onClose }: { onClose: () => void }) {
         ))}
       </div>
     </AdminModal>
+  );
+}
+
+function MilitaryAvatarPicker({ value, onChange }: { value: string | null; onChange: (id: string | null) => void }) {
+  const fetchMil = useServerFn(listMilitaryAvatars);
+  const q = useQuery({ queryKey: ["admin-military-avatars"], queryFn: () => fetchMil({}), retry: false });
+  const [open, setOpen] = useState(false);
+  const all = (q.data || []) as any[];
+  const current = all.find((a) => a.id === value);
+  const options = selectableMilitaryAvatars(all, value);
+  return (
+    <div className="space-y-2 rounded border border-slate-800 p-2">
+      <div className="flex items-center gap-3">
+        {current ? (
+          <img src={current.image_url} alt={current.name} className="h-12 w-12 rounded bg-slate-800 object-cover" />
+        ) : (
+          <div className="flex h-12 w-12 items-center justify-center rounded bg-slate-800 text-[10px] text-slate-500">—</div>
+        )}
+        <div className="min-w-0 flex-1 text-xs">
+          <p className="text-[11px] font-semibold uppercase tracking-widest text-slate-500">Avatar militar</p>
+          <p className="truncate text-slate-200">
+            {current ? `${current.name} · ${current.army} · ${current.combat_class}` : "Nenhum"}
+            {current && !current.is_active && <span className="ml-1 text-amber-300">(inativo)</span>}
+          </p>
+        </div>
+        <Button size="sm" variant="outline" onClick={() => setOpen(!open)}>{value ? "Trocar" : "Escolher"}</Button>
+        {value && <button className="text-xs text-slate-400 underline" onClick={() => onChange(null)}>remover</button>}
+      </div>
+      {open && (
+        <div className="grid grid-cols-3 gap-2 sm:grid-cols-4">
+          {q.isPending && <p className="col-span-full text-xs text-slate-400">Carregando...</p>}
+          {q.data && options.length === 0 && <p className="col-span-full text-xs text-slate-400">Nenhum avatar militar ativo cadastrado.</p>}
+          {options.map((a) => (
+            <button
+              key={a.id}
+              type="button"
+              onClick={() => { onChange(a.id); setOpen(false); }}
+              className={`rounded border-2 p-1 text-left ${a.id === value ? "border-emerald-400" : "border-slate-800 hover:border-slate-500"}`}
+            >
+              <img src={a.image_url} alt={a.name} className="aspect-square w-full rounded bg-slate-800 object-cover" />
+              <p className="mt-1 truncate text-[11px] text-slate-200">{a.name}</p>
+              <p className="truncate text-[10px] text-slate-400">{a.army} · {a.combat_class}</p>
+            </button>
+          ))}
+        </div>
+      )}
+    </div>
   );
 }
