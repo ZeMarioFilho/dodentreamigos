@@ -28,7 +28,6 @@ import {
   buildHistoryRanking,
   buildMonthlyChampions,
   buildYearRanking,
-  formatRankingValue,
   needsHumiliations,
   recentMonths,
   type RankingDef,
