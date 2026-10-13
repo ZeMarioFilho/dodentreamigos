@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { buildHistoryRanking, buildYearRanking, formatRankingValue, RANKINGS, type NightRow, type YearRow } from "./rankings.rules";
+import { buildHistoryRanking, buildLeadersRanking, buildYearRanking, formatRankingValue, rankingsOf, recentMonths, sectionFromPath, RANKINGS, RANKING_SECTIONS, type NightRow, type YearRow } from "./rankings.rules";
 
 const id = (name: string) => ({ name, secondary: null, avatarUrl: null, since: null });
 const y = (p: string, o: Partial<YearRow> = {}): YearRow => ({
@@ -7,13 +7,77 @@ const y = (p: string, o: Partial<YearRow> = {}): YearRow => ({
   team_kills: 0, victory: 0, victory_bonus: 0, conquests: 0, ...o,
 });
 const n = (s: string, p: string, o: Partial<NightRow> = {}): NightRow => ({
-  game_session_id: s, player_id: p, identity: id(p), kills: 0, deaths: 0, victory: 0, maps_played: 0, ranking_position: null, ...o,
+  game_session_id: s, player_id: p, identity: id(p), kills: 0, deaths: 0, victory: 0, maps_played: 0, ranking_position: null,
+  rounds_played: 0, rounds_lost: 0, captures: 0, capblocks: 0, team_kills: 0, conquests: 0, ranking_points: 0, game_date: "2026-10-01", ...o,
 });
 
 describe("Rankings", () => {
-  it("11 rankings com períodos do plano", () => {
-    expect(RANKINGS).toHaveLength(11);
-    expect(RANKINGS.filter((r) => r.scope === "history").map((r) => r.slug)).toEqual(["kd", "vitorias-por-mapa", "lider-da-noite"]);
+  it("Ordem exata das seções Geral (15), Por Mapa (12) e Por Mês (vazia)", () => {
+    expect(rankingsOf("geral").map((r) => r.title)).toEqual([
+      "Ranking Geral", "Quem mais venceu", "Quem mais perdeu", "Quem mais pegou bandeira", "Quem mais bloqueou", "Melhor K/D geral",
+      "Quem mais matou", "Quem mais morreu", "Quem mais matou amigo", "Quem mais conquistou", "Quem mais humilhou",
+      "Quem mais foi humilhado", "Mais vezes Líder da Noite", "Quem jogou mais partidas", "Destaque dos últimos meses",
+    ]);
+    expect(rankingsOf("mapa").map((r) => r.title)).toEqual([
+      "Média de pontos por noite", "Quem mais venceu por mapa", "Quem mais perdeu por mapa", "Quem mais pegou bandeira por mapa",
+      "Quem mais bloqueou por mapa", "Melhor K/D por mapa", "Quem mais matou por mapa", "Quem mais morreu por mapa",
+      "Quem mais matou amigo por mapa", "Quem mais conquistou por mapa", "Quem mais humilhou por mapa", "Quem mais foi humilhado por mapa",
+    ]);
+    expect(rankingsOf("mes")).toEqual([]);
+    expect(RANKINGS).toHaveLength(27);
+    expect(rankingsOf("mapa").filter((r) => r.format !== "int")).toHaveLength(12);
+  });
+  it("Menu lateral: três seções e seção ativa pelo endereço", () => {
+    expect(RANKING_SECTIONS.map((s) => s.label)).toEqual(["Geral", "Por Mapa", "Por Mês"]);
+    expect(sectionFromPath("/rankings")).toBe("geral");
+    expect(sectionFromPath("/rankings/por-mapa")).toBe("mapa");
+    expect(sectionFromPath("/rankings/por-mes/")).toBe("mes");
+    expect(sectionFromPath("/rankings/bloqueios-por-mapa")).toBe("mapa");
+    expect(sectionFromPath("/rankings/kd")).toBe("geral");
+    expect(sectionFromPath("/rankings/destaque")).toBe("geral");
+  });
+  it("Por mapa divide pelos mapas jogados (repetidos contam); sem mapas fica de fora", () => {
+    const rows = [n("s1", "A", { captures: 9, maps_played: 2 }), n("s2", "A", { captures: 3, maps_played: 2 }), n("s1", "B", { captures: 5 })];
+    const r = buildHistoryRanking("bandeiras-por-mapa", rows);
+    expect(r.map((e) => [e.name, e.value])).toEqual([["A", 3]]);
+    expect(buildHistoryRanking("derrotas-por-mapa", [n("s1", "A", { rounds_lost: 3, maps_played: 4 })])[0]!.value).toBe(0.75);
+  });
+  it("Vitórias por mapa exclui Vitórias Bônus", () => {
+    const r = buildHistoryRanking("vitorias-por-mapa", [n("s1", "A", { victory: 4, maps_played: 2 } as any)]);
+    expect(r[0]!.value).toBe(2);
+  });
+  it("K/D por mapa = K/D oficial dos totais, zero mortes sem infinito", () => {
+    const r = buildHistoryRanking("kd-por-mapa", [n("s1", "A", { kills: 9, deaths: 6, maps_played: 3 }), n("s1", "B", { kills: 4, maps_played: 1 })]);
+    expect(r.map((e) => [e.name, e.value])).toEqual([["B", 4], ["A", 1.5]]);
+  });
+  it("Média de pontos por noite = Pontos ÷ noites", () => {
+    const r = buildHistoryRanking("pontos-por-noite", [n("s1", "A", { ranking_points: 11 }), n("s2", "A", { ranking_points: 4 })]);
+    expect(r[0]!.value).toBe(7.5);
+  });
+  it("Humilhações: realizadas e sofridas, total e por mapa, ignorando auto-abate", () => {
+    const rows = [n("s1", "A", { maps_played: 2 }), n("s1", "B", { maps_played: 4 })];
+    const hum = [{ player_id: "A", target_player_id: "B" }, { player_id: "A", target_player_id: "B" }, { player_id: "A", target_player_id: "A" }];
+    expect(buildHistoryRanking("humilhou", rows, hum).map((e) => [e.name, e.value])).toEqual([["A", 2]]);
+    expect(buildHistoryRanking("humilhado-por-mapa", rows, hum).map((e) => [e.name, e.value])).toEqual([["B", 0.5]]);
+  });
+  it("Quem mais perdeu / jogou mais partidas usam derrotas e partidas jogadas", () => {
+    const rows = [n("s1", "A", { rounds_lost: 3, rounds_played: 10 }), n("s1", "B", { rounds_lost: 5, rounds_played: 8 })];
+    expect(buildHistoryRanking("perdeu", rows)[0]!.name).toBe("B");
+    expect(buildHistoryRanking("partidas", rows)[0]).toMatchObject({ name: "A", value: 10 });
+  });
+  it("Últimos 5 meses: mês atual + 4 anteriores, cruzando o ano", () => {
+    expect(recentMonths(new Date(2026, 9, 13))).toEqual(["2026-10", "2026-09", "2026-08", "2026-07", "2026-06"]);
+    expect(recentMonths(new Date(2027, 1, 2))).toEqual(["2027-02", "2027-01", "2026-12", "2026-11", "2026-10"]);
+  });
+  it("Destaque: lideranças oficiais no período, empate no 1º conta para todos, uma por noite", () => {
+    const rows = [
+      n("s1", "A", { ranking_position: 1, game_date: "2026-10-03" }), n("s1", "B", { ranking_position: 1, game_date: "2026-10-03" }),
+      n("s2", "A", { ranking_position: 1, game_date: "2026-06-10" }), n("s2", "A", { ranking_position: 1, game_date: "2026-06-10" }),
+      n("s3", "B", { ranking_position: 1, game_date: "2026-05-30" }), n("s4", "C", { ranking_position: 2, game_date: "2026-10-05" }),
+    ];
+    const months = recentMonths(new Date(2026, 9, 13));
+    expect(buildLeadersRanking(rows, months).map((e) => [e.name, e.value, e.position])).toEqual([["A", 2, 1], ["B", 1, 2]]);
+    expect(buildLeadersRanking(rows, ["2026-10"]).map((e) => [e.name, e.position])).toEqual([["A", 1], ["B", 1]]);
   });
   it("Ranking Geral preserva a ordem do Por Ano com posições sequenciais", () => {
     const r = buildYearRanking("geral", [y("B", { period_score: 5 }), y("A", { period_score: 5 })]);
@@ -54,8 +118,9 @@ describe("Rankings", () => {
     ]);
     expect(r.map((e) => [e.name, e.value])).toEqual([["A", 2], ["B", 1]]);
   });
-  it("Formatação: K/D 3 casas, média 2 casas", () => {
+  it("Formatação: K/D e médias com 3 casas; contagens inteiras", () => {
     expect(formatRankingValue(1.5, "kd")).toBe("1,500");
-    expect(formatRankingValue(1.5, "avg")).toBe("1,50");
+    expect(formatRankingValue(1.23456, "avg")).toBe("1,235");
+    expect(formatRankingValue(1618, "int")).toBe("1.618");
   });
 });
