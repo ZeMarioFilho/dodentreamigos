@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { buildHistoryRanking, buildLeadersRanking, buildYearRanking, formatRankingValue, rankingsOf, recentMonths, sectionFromPath, RANKINGS, RANKING_SECTIONS, type NightRow, type YearRow } from "./rankings.rules";
+import { buildHistoryRanking, buildLeadersRanking, buildMonthlyChampions, buildYearRanking, formatRankingValue, rankingsOf, recentMonths, sectionFromPath, RANKINGS, RANKING_SECTIONS, type NightRow, type YearRow } from "./rankings.rules";
 
 const id = (name: string) => ({ name, secondary: null, avatarUrl: null, since: null });
 const y = (p: string, o: Partial<YearRow> = {}): YearRow => ({
@@ -16,7 +16,7 @@ describe("Rankings", () => {
     expect(rankingsOf("geral").map((r) => r.title)).toEqual([
       "Ranking Geral", "Quem mais venceu", "Quem mais perdeu", "Quem mais pegou bandeira", "Quem mais bloqueou", "Melhor K/D geral",
       "Quem mais matou", "Quem mais morreu", "Quem mais matou amigo", "Quem mais conquistou", "Quem mais humilhou",
-      "Quem mais foi humilhado", "Mais vezes Líder da Noite", "Quem jogou mais partidas", "Destaque dos últimos meses",
+      "Quem mais foi humilhado", "Mais vezes Líder da Noite", "Quem jogou mais partidas", "Campeões dos últimos meses",
     ]);
     expect(rankingsOf("mapa").map((r) => r.title)).toEqual([
       "Média de pontos por noite", "Quem mais venceu por mapa", "Quem mais perdeu por mapa", "Quem mais pegou bandeira por mapa",
@@ -122,5 +122,23 @@ describe("Rankings", () => {
     expect(formatRankingValue(1.5, "kd")).toBe("1,500");
     expect(formatRankingValue(1.23456, "avg")).toBe("1,235");
     expect(formatRankingValue(1618, "int")).toBe("1.618");
+  });
+  it("Campeões mensais: único, empate, mês atual parcial, fechado e sem dados", () => {
+    const rows = [
+      n("o1", "A", { ranking_position: 1, game_date: "2026-10-03" }),
+      n("s1", "A", { ranking_position: 1, game_date: "2026-09-05" }), n("s1", "B", { ranking_position: 1, game_date: "2026-09-05" }),
+      n("s2", "B", { ranking_position: 1, game_date: "2026-09-12" }), n("s3", "A", { ranking_position: 1, game_date: "2026-09-19" }),
+      n("a1", "C", { ranking_position: 1, game_date: "2026-08-01" }), n("a2", "C", { ranking_position: 1, game_date: "2026-08-08" }),
+      n("a2", "A", { ranking_position: 2, game_date: "2026-08-08" }),
+    ];
+    const r = buildMonthlyChampions(rows, recentMonths(new Date(2026, 9, 13)));
+    expect(r.map((m) => [m.month, m.status, m.leads, m.champions.map((c) => c.name)])).toEqual([
+      ["2026-10", "current", 1, ["A"]],
+      ["2026-09", "closed", 2, ["A", "B"]],
+      ["2026-08", "closed", 2, ["C"]],
+      ["2026-07", "nodata", 0, []],
+      ["2026-06", "nodata", 0, []],
+    ]);
+    expect(buildMonthlyChampions(rows, recentMonths(new Date(2026, 10, 2))).map((m) => [m.month, m.status])[0]).toEqual(["2026-11", "nodata"]);
   });
 });
