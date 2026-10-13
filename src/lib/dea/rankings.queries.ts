@@ -1,9 +1,9 @@
 /** DEA — Leitura pública (somente leitura, RLS atual) para a página de Rankings. */
 import { supabase } from "@/integrations/supabase/client";
 import { fetchPeriodData } from "./period.queries";
-import { resolvePlayerIdentity, type PlayerIdentitySource } from "@/lib/admin/cadastros";
+import { resolveMapName, resolvePlayerIdentity, type PlayerIdentitySource } from "@/lib/admin/cadastros";
 import { MELEE_WEAPONS } from "./humiliations.queries";
-import type { HumRow, NightRow, YearRow } from "./rankings.rules";
+import type { HumRow, MapKdRow, NightRow, YearRow } from "./rankings.rules";
 
 export async function fetchYearRows(year: string): Promise<YearRow[]> {
   const data = await fetchPeriodData("year", year);
@@ -44,6 +44,39 @@ export async function fetchAllHumiliations(): Promise<HumRow[]> {
     if (error) throw new Error(error.message);
     out.push(...((data ?? []) as HumRow[]));
     if ((data ?? []).length < 1000) break;
+  }
+  return out;
+}
+
+type RawMapKd = {
+  map_session_id: string; player_id: string; kills: number; deaths: number;
+  players: PlayerIdentitySource | null;
+  game_sessions: { game_date: string } | null;
+  map_sessions: { maps: { name: string | null; code: string; dea_name: string | null } | null } | null;
+};
+
+/** Ocorrências oficiais jogador×mapa (map_session_player_stats, team='total'), histórico completo. */
+export async function fetchMapKdRows(): Promise<MapKdRow[]> {
+  const out: MapKdRow[] = [];
+  for (let from = 0; ; from += 1000) {
+    const { data, error } = await supabase
+      .from("map_session_player_stats")
+      .select("map_session_id, player_id, kills, deaths, game_sessions(game_date), map_sessions(maps(name, code, dea_name)), players(nickname, display_name, avatar_url, dea_name, dea_start_year, player_avatars(image_url))")
+      .eq("team", "total")
+      .order("id")
+      .range(from, from + 999);
+    if (error) throw new Error(error.message);
+    const rows = (data ?? []) as unknown as RawMapKd[];
+    for (const r of rows) {
+      const m = r.map_sessions?.maps;
+      out.push({
+        map_session_id: r.map_session_id, player_id: r.player_id, kills: r.kills, deaths: r.deaths,
+        identity: resolvePlayerIdentity(r.players),
+        map_name: m ? resolveMapName(m) : "Mapa",
+        game_date: r.game_sessions?.game_date ?? "",
+      });
+    }
+    if (rows.length < 1000) break;
   }
   return out;
 }

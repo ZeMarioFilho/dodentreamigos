@@ -57,7 +57,7 @@ export const RANKINGS: RankingDef[] = [
   M("derrotas-por-mapa", "Quem mais perdeu por mapa", "Derrotas/mapa"),
   M("bandeiras-por-mapa", "Quem mais pegou bandeira por mapa", "Bandeiras/mapa"),
   M("bloqueios-por-mapa", "Quem mais bloqueou por mapa", "Bloqueios/mapa"),
-  M("kd-por-mapa", "Melhor K/D por mapa", "K/D", "kd"),
+  M("kd-por-mapa", "Melhores K/D por Mapa", "K/D", "kd"),
   M("matou-por-mapa", "Quem mais matou por mapa", "Matou/mapa"),
   M("morreu-por-mapa", "Quem mais morreu por mapa", "Morreu/mapa"),
   M("matou-amigo-por-mapa", "Quem mais matou amigo por mapa", "Matou Amigo/mapa"),
@@ -78,6 +78,51 @@ export interface RankingEntry {
   identity: PlayerIdentityView;
   value: number;
   position: number;
+  /** Chave única da linha (ocorrências podem repetir o jogador). */
+  key?: string;
+  /** Informação secundária abaixo do valor (ex.: "Mapa · 12/09/2026"). */
+  detail?: string;
+}
+
+/** Ocorrência de um jogador em um mapa de uma noite (snapshot map_session_player_stats, team='total'). */
+export interface MapKdRow {
+  map_session_id: string;
+  player_id: string;
+  identity: PlayerIdentityView;
+  kills: number;
+  deaths: number;
+  map_name: string;
+  /** YYYY-MM-DD */
+  game_date: string;
+}
+
+export const formatGameDate = (d: string) => (d.length >= 10 ? `${d.slice(8, 10)}/${d.slice(5, 7)}/${d.slice(0, 4)}` : d);
+
+/**
+ * Melhores K/D por Mapa: cada ocorrência jogador×mapa×noite é independente (sem agrupar por jogador).
+ * K/D = periodKd (zero mortes → K/D = eliminações, regra oficial). Empate = mesma posição;
+ * ordem de apresentação entre empatados: nome, data, mapa.
+ */
+export function buildMapKdRanking(rows: MapKdRow[]): RankingEntry[] {
+  const items = rows
+    .filter((r) => r.kills + r.deaths > 0)
+    .map((r) => ({
+      player_id: r.player_id,
+      name: r.identity.name,
+      identity: r.identity,
+      value: periodKd(r.kills, r.deaths),
+      key: `${r.map_session_id}:${r.player_id}`,
+      detail: `${r.map_name} · ${formatGameDate(r.game_date)}`,
+      date: r.game_date,
+      map: r.map_name,
+    }))
+    .filter((i) => i.value > 0)
+    .sort((a, b) => b.value - a.value || a.name.localeCompare(b.name) || a.date.localeCompare(b.date) || a.map.localeCompare(b.map) || a.key.localeCompare(b.key));
+  let pos = 0;
+  return items.map(({ date: _d, map: _m, ...it }, i) => {
+    if (i === 0 || it.value !== items[i - 1]!.value) pos = i + 1;
+    return { ...it, position: pos };
+  });
 }
 
 /** Linha anual (subconjunto de PeriodPlayerRow, já na ordem oficial do Por Ano). */
