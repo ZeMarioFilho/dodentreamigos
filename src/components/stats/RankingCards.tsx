@@ -23,9 +23,10 @@ import { RankingList } from "@/components/stats/RankingList";
 import { PlayerIdentity } from "@/components/stats/PlayerIdentity";
 import { formatMonthKey, MONTH_NAMES_PT } from "@/lib/dea/temporal";
 import { fetchPeriodData, fetchPeriodRefs } from "@/lib/dea/period.queries";
-import { fetchAllHumiliations, fetchHistoryRows, fetchYearRows } from "@/lib/dea/rankings.queries";
+import { fetchAllHumiliations, fetchHistoryRows, fetchMapKdRows, fetchYearRows } from "@/lib/dea/rankings.queries";
 import {
   buildHistoryRanking,
+  buildMapKdRanking,
   buildMonthlyChampions,
   buildYearRanking,
   needsHumiliations,
@@ -57,10 +58,13 @@ const BASE_ICONS: Record<string, LucideIcon> = {
 export const rankingIcon = (slug: string): LucideIcon =>
   BASE_ICONS[slug] ?? BASE_ICONS[slug.replace(/-por-mapa$/, "")] ?? Award;
 
+const MAP_KD = "kd-por-mapa";
+
 /** Consultas compartilhadas (uma por fonte, reaproveitadas por todos os cards). */
 export function useRankingSources(defs: RankingDef[], yearOverride?: string) {
   const needYear = defs.some((d) => d.scope === "year");
-  const needHist = defs.some((d) => d.scope !== "year");
+  const needHist = defs.some((d) => d.scope !== "year" && d.slug !== MAP_KD);
+  const needMapKd = defs.some((d) => d.slug === MAP_KD);
   const needHum = defs.some((d) => needsHumiliations(d.slug));
   const refs = useQuery({
     queryKey: ["dea", "periods", "year"],
@@ -81,12 +85,17 @@ export function useRankingSources(defs: RankingDef[], yearOverride?: string) {
     enabled: needHum,
   });
 
+  const mapKdQ = useQuery({ queryKey: ["dea", "rankings", "map-kd"], queryFn: fetchMapKdRows, enabled: needMapKd });
+
   function state(def: RankingDef): { loading: boolean; failed: boolean; noData: boolean; entries: RankingEntry[] } {
     if (def.scope === "year") {
       const loading = refs.isLoading || (!!year && yearQ.isLoading);
       const failed = refs.isError || yearQ.isError;
       const entries = yearQ.data ? buildYearRanking(def.slug, yearQ.data) : [];
       return { loading, failed, noData: refs.isSuccess && !year, entries };
+    }
+    if (def.slug === MAP_KD) {
+      return { loading: mapKdQ.isLoading, failed: mapKdQ.isError, noData: false, entries: mapKdQ.data ? buildMapKdRanking(mapKdQ.data) : [] };
     }
     const hum = needsHumiliations(def.slug);
     const loading = histQ.isLoading || (hum && humQ.isLoading);
