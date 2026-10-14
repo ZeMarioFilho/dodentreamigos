@@ -45,3 +45,7 @@
 ## Melhores K/D por Mapa
 - [x] Classificação completa limitada às 20 melhores ocorrências (limite após a ordenação; empates preservados) — conferido em 1280 e 390; card principal segue Top 5
 
+
+## Pódio inspirado na referência
+- [x] Cenário dedicado, faixa de período, soldados cadastrados e cartões com estatísticas laterais
+- [x] Dados preservados em Dia/Mês/Ano; visual conferido em 1414, 820 e 390; troca de dia/mês validada; ano disponível apenas 2026; 29 testes passaram
