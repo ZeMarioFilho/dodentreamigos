@@ -190,12 +190,14 @@
 .podium-portrait-placeholder svg { width:40px; height:40px; }
 .podium-name { font:26px/1.05 var(--font-display); color:var(--color-off-white); margin-top:14px; overflow-wrap:anywhere; }
 .podium-nick { font:10px/1.5 var(--font-mono); color:var(--color-sand); margin-top:8px; padding-top:6px; border-top:1px solid var(--color-border); width:100%; overflow-wrap:anywhere; }
+.podium-points { font:26px/1.05 var(--font-display); color:var(--color-off-white); margin-top:8px; overflow-wrap:anywhere; }
 .dea-podium-five .podium-stage { grid-template-columns:repeat(5,minmax(0,1fr)); max-width:none; gap:12px; }
 .dea-podium-five .podium-player-card { grid-template-columns:48px minmax(0,1fr); min-height:225px; }
 .dea-podium-five .podium-soldier { height:240px; }
 .dea-podium-five .podium-first .podium-soldier { height:310px; }
 .dea-podium-five .podium-portrait { width:76px; height:76px; }
 .dea-podium-five .podium-name { font-size:22px; }
+.dea-podium-five .podium-points { font-size:22px; }
 .dea-podium-five .podium-stats dd { font-size:21px; }
 .dea-podium-five .podium-stats dt { font-size:9px; }
 @container podium (max-width: 950px) {

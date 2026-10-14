@@ -23,3 +23,9 @@ export function podiumMonthLabel(key: string) {
   const [y, m] = key.split("-").map(Number);
   return `${MONTH_NAMES_PT[(m ?? 1) - 1]} de ${y}`.toUpperCase();
 }
+
+/** Linha "Pontos - 40" do cartão; sem valor registrado, não mostra nada. */
+export function podiumPointsLabel(points: number | null | undefined): string | null {
+  if (points === null || points === undefined) return null;
+  return `Pontos - ${points.toLocaleString("pt-BR")}`;
+}

@@ -4,7 +4,7 @@ import { User } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import type { PlayerIdentityView } from "@/lib/admin/cadastros";
 import { fmtKd } from "@/components/stats/StatsBlocks";
-import { podiumVisualOrder } from "@/lib/dea/podium";
+import { podiumPointsLabel, podiumVisualOrder } from "@/lib/dea/podium";
 import streetBg from "@/assets/podium-street.jpg";
 import alliesTexture from "@/assets/textura-aliados.png.asset.json";
 import axisTexture from "@/assets/textura-eixo.png.asset.json";
@@ -19,6 +19,8 @@ export interface PodiumPlayer {
   captures: number;
   capblocks: number;
   kd: number;
+  /** Pontos oficiais do período (Mês/Ano); ausente em Por Dia. */
+  points?: number | null;
 }
 
 /** Busca o avatar militar só dos jogadores do pódio (leitura pública). */
@@ -93,6 +95,7 @@ function Place({ position }: { position: number }) {
 
 function Card({ p }: { p: PodiumPlayer }) {
   const [broken, setBroken] = useState(false);
+  const pointsLabel = podiumPointsLabel(p.points);
   const stats = [
     ["Vitórias", p.victory.toLocaleString("pt-BR")],
     ["V. Bônus", p.victory_bonus.toLocaleString("pt-BR")],
@@ -117,6 +120,7 @@ function Card({ p }: { p: PodiumPlayer }) {
         )}
         <p className="podium-name">{p.identity.name}</p>
         {p.identity.secondary && <p className="podium-nick">{p.identity.secondary}</p>}
+        {pointsLabel && <p className="podium-points">{pointsLabel}</p>}
       </div>
     </div>
   );

@@ -154,7 +154,10 @@ function PeriodReport({ data }: { data: PeriodData }) {
       <Podium
         eyebrow={month ? "Estatísticas · Por Mês" : "Estatísticas · Por Ano"}
         label={month ? podiumMonthLabel(data.period.key) : data.period.key}
-        items={podiumTop(data.players, PODIUM_SIZE[data.kind], (_, i) => i + 1)}
+        items={podiumTop(data.players, PODIUM_SIZE[data.kind], (_, i) => i + 1).map(({ row, position }) => ({
+          row: { ...row, points: row.ranking_points },
+          position,
+        }))}
       />
       <section className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 2xl:grid-cols-9 gap-3">
         <StatCard label="Noites" value={data.totals.nights} icon={CalendarDays} />
