@@ -2,7 +2,15 @@ import { describe, it, expect } from "vitest";
 import { readFileSync } from "node:fs";
 import { resolveMapIdentity } from "@/lib/admin/cadastros";
 import {
-  NO_MATCHES_MESSAGE, PUBLIC_LABELS, findByDate, formatDayBR, formatMonthKey, isValidKey, monthKey, neighbors, yearOptions,
+  NO_MATCHES_MESSAGE,
+  PUBLIC_LABELS,
+  findByDate,
+  formatDayBR,
+  formatMonthKey,
+  isValidKey,
+  monthKey,
+  neighbors,
+  yearOptions,
 } from "./temporal";
 
 const sessions = [
@@ -56,14 +64,15 @@ describe("terminologia pública", () => {
     "src/routes/estatisticas/mapas.tsx",
     "src/routes/estatisticas/index.tsx",
   ].map((f) => readFileSync(f, "utf8"));
-  const visibleText = (src: string) => [...src.matchAll(/>([^<>{}]+)</g), ...src.matchAll(/(?:label|name|title)="([^"]+)"/g)].map((m) => m[1]!).join("\n");
+  const visibleText = (src: string) =>
+    [...src.matchAll(/>([^<>{}]+)</g), ...src.matchAll(/(?:label|name|title)="([^"]+)"/g)].map((m) => m[1]!).join("\n");
 
   it("Partida em vez de Round", () => {
     expect(PUBLIC_LABELS.rounds).toBe("Partidas");
     for (const f of files) expect(visibleText(f)).not.toMatch(/\bRounds?\b/);
   });
-  it("M. Amigo em vez de TK", () => {
-    expect(PUBLIC_LABELS.teamKills).toBe("M. Amigo");
+  it("M.Amigo em vez de TK", () => {
+    expect(PUBLIC_LABELS.teamKills).toBe("M.Amigo");
     for (const f of files) expect(visibleText(f)).not.toMatch(/\bTK\b|Team Kills?/);
   });
   it("Matou em vez de Kills", () => {

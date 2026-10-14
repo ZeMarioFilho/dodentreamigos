@@ -68,7 +68,12 @@ function Soldier({ avatar, name }: { avatar?: { url: string; name: string } | un
   return (
     <div className="podium-soldier">
       {avatar && !broken ? (
-        <img src={avatar.url} alt={`Avatar militar de ${name}: ${avatar.name}`} loading="lazy" onError={() => setBroken(true)} />
+        <img
+          src={avatar.url}
+          alt={`Avatar militar de ${name}: ${avatar.name}`}
+          loading="lazy"
+          onError={() => setBroken(true)}
+        />
       ) : (
         <User className="podium-soldier-placeholder" strokeWidth={1} aria-hidden />
       )}
@@ -90,9 +95,15 @@ function Place({ position }: { position: number }) {
             <stop offset="1" className="podium-leaf-dark" />
           </linearGradient>
         </defs>
-        {[false, true].map(mirrored => (
+        {[false, true].map((mirrored) => (
           <g key={String(mirrored)} transform={mirrored ? "translate(180 0) scale(-1 1)" : undefined}>
-            <path d="M61 96C34 93 18 73 19 48C19 31 24 17 31 8" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" />
+            <path
+              d="M61 96C34 93 18 73 19 48C19 31 24 17 31 8"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="1.5"
+              strokeLinecap="round"
+            />
             {[
               [47, 92, -78, 30],
               [36, 85, -65, 27],
@@ -115,7 +126,10 @@ function Place({ position }: { position: number }) {
           </g>
         ))}
       </svg>
-      <span className="podium-position"><b>{position}</b><sup>º</sup></span>
+      <span className="podium-position">
+        <b>{position}</b>
+        <sup>º</sup>
+      </span>
     </div>
   );
 }
@@ -125,7 +139,7 @@ function Card({ p }: { p: PodiumPlayer }) {
   const pointsLabel = podiumPointsLabel(p.points);
   const stats = [
     ["Vitórias", p.victory.toLocaleString("pt-BR")],
-    ["V. Bônus", p.victory_bonus.toLocaleString("pt-BR")],
+    ["V.Bônus", p.victory_bonus.toLocaleString("pt-BR")],
     ["Bandeiras", p.captures.toLocaleString("pt-BR")],
     ["Bloqueios", p.capblocks.toLocaleString("pt-BR")],
     ["K/D", fmtKd(p.kd)],
@@ -133,18 +147,35 @@ function Card({ p }: { p: PodiumPlayer }) {
   return (
     <div className="podium-player-card">
       <dl className="podium-stats">
-        <img src={metalTexture} width={576} height={1152} loading="lazy" alt="" aria-hidden className="podium-stats-texture" />
+        <img
+          src={metalTexture}
+          width={576}
+          height={1152}
+          loading="lazy"
+          alt=""
+          aria-hidden
+          className="podium-stats-texture"
+        />
         {stats.map(([label, value]) => (
-          <div key={label} title={label === "V. Bônus" ? "Vitórias Bônus" : label}>
-            <dd>{value}</dd><dt>{label}</dt>
+          <div key={label} title={label === "V.Bônus" ? "Vitórias Bônus" : label}>
+            <dd>{value}</dd>
+            <dt>{label}</dt>
           </div>
         ))}
       </dl>
       <div className="podium-identity">
         {p.identity.avatarUrl && !broken ? (
-          <img src={p.identity.avatarUrl} alt={p.identity.name} loading="lazy" onError={() => setBroken(true)} className="podium-portrait" />
+          <img
+            src={p.identity.avatarUrl}
+            alt={p.identity.name}
+            loading="lazy"
+            onError={() => setBroken(true)}
+            className="podium-portrait"
+          />
         ) : (
-          <span className="podium-portrait podium-portrait-placeholder"><User aria-hidden /></span>
+          <span className="podium-portrait podium-portrait-placeholder">
+            <User aria-hidden />
+          </span>
         )}
         <p className="podium-name">{p.identity.name}</p>
         {p.identity.secondary && <p className="podium-nick">{p.identity.secondary}</p>}
@@ -154,12 +185,16 @@ function Card({ p }: { p: PodiumPlayer }) {
   );
 }
 
-export function Podium({ eyebrow, label, items }: {
+export function Podium({
+  eyebrow,
+  label,
+  items,
+}: {
   eyebrow: string;
   label: string;
   items: { row: PodiumPlayer; position: number }[];
 }) {
-  const mil = useMilitaryAvatars(items.map(i => i.row.player_id));
+  const mil = useMilitaryAvatars(items.map((i) => i.row.player_id));
   const ordered = podiumVisualOrder(items);
   const five = items.length > 3;
   const orderClasses = ["podium-order-1", "podium-order-2", "podium-order-3", "podium-order-4", "podium-order-5"];
@@ -170,15 +205,27 @@ export function Podium({ eyebrow, label, items }: {
       <div className="podium-content">
         <PeriodBanner eyebrow={eyebrow} label={label} />
         {items.length === 0 ? (
-          <p className="py-16 text-center font-mono text-sm text-muted-foreground">Sem classificação para este período.</p>
+          <p className="py-16 text-center font-mono text-sm text-muted-foreground">
+            Sem classificação para este período.
+          </p>
         ) : (
           <div className="podium-stage">
             {items.map(({ row, position }) => {
               const first = row.player_id === items[0]?.row.player_id;
-              const visual = ordered.findIndex(o => o.row.player_id === row.player_id);
-              const finish = position === 1 ? "podium-gold" : position === 2 ? "podium-silver" : position === 3 ? "podium-bronze" : "podium-neutral";
+              const visual = ordered.findIndex((o) => o.row.player_id === row.player_id);
+              const finish =
+                position === 1
+                  ? "podium-gold"
+                  : position === 2
+                    ? "podium-silver"
+                    : position === 3
+                      ? "podium-bronze"
+                      : "podium-neutral";
               return (
-                <div key={row.player_id} className={`podium-contender ${finish} ${first ? "podium-first" : ""} ${orderClasses[visual] ?? ""}`}>
+                <div
+                  key={row.player_id}
+                  className={`podium-contender ${finish} ${first ? "podium-first" : ""} ${orderClasses[visual] ?? ""}`}
+                >
                   <Soldier avatar={mil.data?.get(row.player_id)} name={row.identity.name} />
                   <Place position={position} />
                   <Card p={row} />

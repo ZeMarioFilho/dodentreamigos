@@ -16,7 +16,13 @@ import {
   Skull,
   LineChart as LineIcon,
 } from "lucide-react";
-import { fetchDayData, fetchDaySessions, type DayData, type DayPlayerRow, type DaySessionRef } from "@/lib/dea/day.queries";
+import {
+  fetchDayData,
+  fetchDaySessions,
+  type DayData,
+  type DayPlayerRow,
+  type DaySessionRef,
+} from "@/lib/dea/day.queries";
 import {
   ConquestsTable,
   EvolutionChart,
@@ -96,8 +102,10 @@ function ResultadosPorDia() {
 
   const requestedDate = isValidKey("day", dateParam) ? dateParam : "";
   const current = requestedDate
-    ? findByDate(consolidated, requestedDate) ?? findByDate(sessions, requestedDate)
-    : consolidated.find((s) => s.id === sessionParam) ?? sessions.find((s) => s.id === sessionParam) ?? consolidated[0];
+    ? (findByDate(consolidated, requestedDate) ?? findByDate(sessions, requestedDate))
+    : (consolidated.find((s) => s.id === sessionParam) ??
+      sessions.find((s) => s.id === sessionParam) ??
+      consolidated[0]);
   const selectedDate = current?.game_date ?? requestedDate;
   const noMatch = Boolean(requestedDate) && !current && !sessionsQuery.isLoading;
 
@@ -114,7 +122,10 @@ function ResultadosPorDia() {
     newer = index > 0 ? consolidated[index - 1] : undefined;
     older = index < consolidated.length - 1 ? consolidated[index + 1] : undefined;
   } else if (selectedDate) {
-    const n = neighbors(consolidated.map((s) => s.game_date), selectedDate);
+    const n = neighbors(
+      consolidated.map((s) => s.game_date),
+      selectedDate,
+    );
     newer = n.newer ? findByDate(consolidated, n.newer) : undefined;
     older = n.older ? findByDate(consolidated, n.older) : undefined;
   }
@@ -123,8 +134,11 @@ function ResultadosPorDia() {
 
   return (
     <div className="min-w-0">
-      <StatsPageHeader eyebrow="Estatísticas" title="Resultados por Dia" subtitle="Uma noite de jogo. Muitas histórias.">
-
+      <StatsPageHeader
+        eyebrow="Estatísticas"
+        title="Resultados por Dia"
+        subtitle="Uma noite de jogo. Muitas histórias."
+      >
         {selectedDate && (
           <TemporalNav
             prevLabel="Noite anterior"
@@ -182,7 +196,7 @@ function EmptyState({ title }: { title: string }) {
 const DAY_COLUMNS: RankColumn<DayPlayerRow>[] = [
   { key: "points", label: "Pontos", value: (p) => p.ranking_points ?? 0, heat: "gold" },
   { key: "victory", label: "Vitória", value: (p) => p.victory },
-  { key: "vb", label: "V. Bônus", value: (p) => p.victory_bonus },
+  { key: "vb", label: "V.Bônus", value: (p) => p.victory_bonus },
   { key: "cap", label: "Bandeiras", value: (p) => p.captures },
   { key: "blk", label: "Bloqueios", value: (p) => p.capblocks },
   { key: "kills", label: L.kills, value: (p) => p.kills },
@@ -218,7 +232,13 @@ function DayReport({ data, date }: { data: DayData; date: string }) {
         <StatCard label={L.rounds} value={data.totals.rounds} icon={Swords} />
         <StatCard label="Jogadores" value={data.players.length} icon={Users} />
         <StatCard label={L.kills} value={data.totals.kills} icon={Target} heat="good" />
-        <StatCard label={L.teamKills} value={data.totals.team_kills} icon={ShieldAlert} heat="bad" tip={L.teamKillsTip} />
+        <StatCard
+          label={L.teamKills}
+          value={data.totals.team_kills}
+          icon={ShieldAlert}
+          heat="bad"
+          tip={L.teamKillsTip}
+        />
         <StatCard label="Bandeiras" value={data.totals.captures} icon={Flag} />
         <StatCard label="Bloqueios" value={data.totals.capblocks} icon={Ban} />
         <StatCard label="Conquistas" value={data.totals.conquests} icon={Crown} heat="gold" />
@@ -272,10 +292,18 @@ function DayReport({ data, date }: { data: DayData; date: string }) {
       </Panel>
 
       <div className={GRID_25_75}>
-        <Panel icon={Swords} title="Vitórias por Equipe" subtitle="Distribuição das partidas vencidas entre Aliados e Eixo.">
+        <Panel
+          icon={Swords}
+          title="Vitórias por Equipe"
+          subtitle="Distribuição das partidas vencidas entre Aliados e Eixo."
+        >
           <TeamWins allies={allies} axis={axis} />
         </Panel>
-        <Panel icon={LineIcon} title={L.roundsWon} subtitle="Quantidade acumulada de partidas vencidas ao longo da noite.">
+        <Panel
+          icon={LineIcon}
+          title={L.roundsWon}
+          subtitle="Quantidade acumulada de partidas vencidas ao longo da noite."
+        >
           {data.winSeries.length > 0 && data.winPlayers.length > 0 ? (
             <EvolutionChart data={data.winSeries} xKey="round" series={data.winPlayers} xFormat={(v) => `P${v}`} />
           ) : (
@@ -285,10 +313,18 @@ function DayReport({ data, date }: { data: DayData; date: string }) {
       </div>
 
       <div className={GRID_75_25}>
-        <Panel icon={Skull} title="Humilhações da Noite" subtitle="Quantas vezes cada jogador humilhou cada adversário (pá, faca e soco).">
+        <Panel
+          icon={Skull}
+          title="Humilhações da Noite"
+          subtitle="Quantas vezes cada jogador humilhou cada adversário (pá, faca e soco)."
+        >
           <HumiliationTable m={data.humiliations} empty="Nenhuma humilhação registrada nesta noite." />
         </Panel>
-        <Panel icon={Crown} title="Conquistas da Noite" subtitle="Vezes em que cada jogador garantiu a vitória do time.">
+        <Panel
+          icon={Crown}
+          title="Conquistas da Noite"
+          subtitle="Vezes em que cada jogador garantiu a vitória do time."
+        >
           <ConquestsTable rows={data.conquerors} empty="Nenhum conquistador nesta noite." />
         </Panel>
       </div>

@@ -35,7 +35,13 @@ import { MapDetailPanel } from "@/components/stats/MapDetailPanel";
 import { Podium } from "@/components/stats/Podium";
 import { PODIUM_SIZE, podiumMonthLabel, podiumTop } from "@/lib/dea/podium";
 import { MonthPickerButton, TemporalNav, YearPickerSelect } from "@/components/stats/TemporalNav";
-import { fetchPeriodData, fetchPeriodRefs, type PeriodData, type PeriodKind, type PeriodPlayerRow } from "@/lib/dea/period.queries";
+import {
+  fetchPeriodData,
+  fetchPeriodRefs,
+  type PeriodData,
+  type PeriodKind,
+  type PeriodPlayerRow,
+} from "@/lib/dea/period.queries";
 import { NO_MATCHES_MESSAGE, PUBLIC_LABELS as L, isValidKey, neighbors } from "@/lib/dea/temporal";
 
 interface PeriodDashboardProps {
@@ -43,7 +49,6 @@ interface PeriodDashboardProps {
   requestedPeriod: string;
   onPeriodChange: (value: string) => void;
 }
-
 
 export function PeriodDashboard({ kind, requestedPeriod, onPeriodChange }: PeriodDashboardProps) {
   const refsQuery = useQuery({ queryKey: ["dea", "periods", kind], queryFn: () => fetchPeriodRefs(kind) });
@@ -62,7 +67,12 @@ export function PeriodDashboard({ kind, requestedPeriod, onPeriodChange }: Perio
 
   return (
     <div className="min-w-0">
-      <StatsPageHeader eyebrow="Arquivo consolidado" icon={CalendarDays} title={title} subtitle="Cada noite conta uma parte da história.">
+      <StatsPageHeader
+        eyebrow="Arquivo consolidado"
+        icon={CalendarDays}
+        title={title}
+        subtitle="Cada noite conta uma parte da história."
+      >
         {selectedKey && (
           <TemporalNav
             prevLabel={`Período ${scope} anterior`}
@@ -110,7 +120,7 @@ function periodColumns(kind: PeriodKind): RankColumn<PeriodPlayerRow>[] {
     { key: "points", label: "Pontos", value: (p) => p.ranking_points, heat: "gold" },
     { key: "nights", label: "Noites", value: (p) => p.nights },
     { key: "victory", label: "Vitória", value: (p) => p.victory },
-    { key: "vb", label: "V. Bônus", value: (p) => p.victory_bonus },
+    { key: "vb", label: "V.Bônus", value: (p) => p.victory_bonus },
     { key: "cap", label: "Bandeiras", value: (p) => p.captures },
     { key: "blk", label: "Bloqueios", value: (p) => p.capblocks },
     { key: "kills", label: L.kills, value: (p) => p.kills },
@@ -161,18 +171,39 @@ function PeriodReport({ data }: { data: PeriodData }) {
       />
       <section className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 2xl:grid-cols-9 gap-3">
         <StatCard label="Noites" value={data.totals.nights} icon={CalendarDays} />
-        <StatCard label="Mapas" value={data.totals.maps} icon={MapIcon} tip={`Total de mapas jogados no ${month ? "mês" : "ano"}, incluindo repetições.`} />
+        <StatCard
+          label="Mapas"
+          value={data.totals.maps}
+          icon={MapIcon}
+          tip={`Total de mapas jogados no ${month ? "mês" : "ano"}, incluindo repetições.`}
+        />
         <StatCard label={L.rounds} value={data.totals.rounds} icon={Swords} />
         <StatCard label="Jogadores" value={data.totals.players} icon={Users} />
         <StatCard label={L.kills} value={data.totals.kills} icon={Target} heat="good" />
-        <StatCard label={L.teamKills} value={data.totals.team_kills} icon={ShieldAlert} heat="bad" tip={L.teamKillsTip} />
+        <StatCard
+          label={L.teamKills}
+          value={data.totals.team_kills}
+          icon={ShieldAlert}
+          heat="bad"
+          tip={L.teamKillsTip}
+        />
         <StatCard label="Bandeiras" value={data.totals.captures} icon={Flag} />
         <StatCard label="Bloqueios" value={data.totals.capblocks} icon={Ban} />
         <StatCard label="Conquistas" value={data.totals.conquests} icon={Crown} heat="gold" />
       </section>
 
-      <Panel icon={Trophy} title={`Ranking ${suffix}`} subtitle="Pontuação, desempenho e consistência ao longo das noites.">
-        <RankingTable rows={data.players} rowKey={(p) => p.player_id} identity={(p) => p.identity} position={(_, i) => i + 1} columns={columns} />
+      <Panel
+        icon={Trophy}
+        title={`Ranking ${suffix}`}
+        subtitle="Pontuação, desempenho e consistência ao longo das noites."
+      >
+        <RankingTable
+          rows={data.players}
+          rowKey={(p) => p.player_id}
+          identity={(p) => p.identity}
+          position={(_, i) => i + 1}
+          columns={columns}
+        />
       </Panel>
 
       <Panel
@@ -211,13 +242,21 @@ function PeriodReport({ data }: { data: PeriodData }) {
       </Panel>
 
       <div className={GRID_25_75}>
-        <Panel icon={Swords} title="Vitórias por Equipe" subtitle="Distribuição das partidas vencidas entre Aliados e Eixo.">
+        <Panel
+          icon={Swords}
+          title="Vitórias por Equipe"
+          subtitle="Distribuição das partidas vencidas entre Aliados e Eixo."
+        >
           <TeamWins allies={allies} axis={axis} />
         </Panel>
         <Panel
           icon={LineIcon}
           title="Evolução de Pontos"
-          subtitle={month ? "Evolução acumulada dos pontos de ranking noite a noite." : "Evolução acumulada dos pontos de ranking mês a mês."}
+          subtitle={
+            month
+              ? "Evolução acumulada dos pontos de ranking noite a noite."
+              : "Evolução acumulada dos pontos de ranking mês a mês."
+          }
         >
           {data.seriesPlayers.length > 0 ? (
             <EvolutionChart data={data.pointsSeries} xKey="label" series={data.seriesPlayers} />
@@ -228,17 +267,31 @@ function PeriodReport({ data }: { data: PeriodData }) {
       </div>
 
       <div className={GRID_75_25}>
-        <Panel icon={Skull} title={`Humilhações ${suffix}`} subtitle="Quantas vezes cada jogador humilhou cada adversário (pá, faca e soco).">
+        <Panel
+          icon={Skull}
+          title={`Humilhações ${suffix}`}
+          subtitle="Quantas vezes cada jogador humilhou cada adversário (pá, faca e soco)."
+        >
           <HumiliationTable m={data.humiliations} empty="Nenhuma humilhação registrada neste período." />
         </Panel>
-        <Panel icon={Crown} title={`Conquistas ${suffix}`} subtitle="Vezes em que cada jogador garantiu a vitória do time.">
+        <Panel
+          icon={Crown}
+          title={`Conquistas ${suffix}`}
+          subtitle="Vezes em que cada jogador garantiu a vitória do time."
+        >
           <ConquestsTable rows={data.conquerors} empty="Nenhum conquistador neste período." />
         </Panel>
       </div>
 
       {month && (
-        <Panel icon={FileText} title="Resenha do Mês" subtitle="Momentos marcantes, histórias e curiosidades deste mês.">
-          <p className="font-mono text-xs text-muted-foreground">A resenha do mês será publicada depois do fechamento mensal.</p>
+        <Panel
+          icon={FileText}
+          title="Resenha do Mês"
+          subtitle="Momentos marcantes, histórias e curiosidades deste mês."
+        >
+          <p className="font-mono text-xs text-muted-foreground">
+            A resenha do mês será publicada depois do fechamento mensal.
+          </p>
         </Panel>
       )}
     </div>

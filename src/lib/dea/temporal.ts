@@ -6,8 +6,18 @@
 export const NO_MATCHES_MESSAGE = "Nenhuma partida registrada neste período.";
 
 export const MONTH_NAMES_PT = [
-  "Janeiro", "Fevereiro", "Março", "Abril", "Maio", "Junho",
-  "Julho", "Agosto", "Setembro", "Outubro", "Novembro", "Dezembro",
+  "Janeiro",
+  "Fevereiro",
+  "Março",
+  "Abril",
+  "Maio",
+  "Junho",
+  "Julho",
+  "Agosto",
+  "Setembro",
+  "Outubro",
+  "Novembro",
+  "Dezembro",
 ];
 
 export type PeriodKindNav = "day" | "month" | "year";
@@ -16,7 +26,10 @@ export type PeriodKindNav = "day" | "month" | "year";
 export function neighbors(keys: string[], key: string) {
   const index = keys.indexOf(key);
   if (index >= 0) {
-    return { newer: index > 0 ? keys[index - 1] : undefined, older: index < keys.length - 1 ? keys[index + 1] : undefined };
+    return {
+      newer: index > 0 ? keys[index - 1] : undefined,
+      older: index < keys.length - 1 ? keys[index + 1] : undefined,
+    };
   }
   // Período selecionado sem partidas: vizinhos pelo valor da chave.
   const newer = [...keys].reverse().find((k) => k > key);
@@ -78,8 +91,8 @@ export const PUBLIC_LABELS = {
   roundsWon: "Partidas Vencidas",
   kills: "Matou",
   deaths: "Morreu",
-  teamKills: "M. Amigo",
-  teamKillsTip: "M. Amigo = quantidade de jogadores do próprio time mortos pelo jogador.",
+  teamKills: "M.Amigo",
+  teamKillsTip: "M.Amigo = quantidade de jogadores do próprio time mortos pelo jogador.",
   score: "Pontuação",
   mapCode: "Código",
 } as const;
