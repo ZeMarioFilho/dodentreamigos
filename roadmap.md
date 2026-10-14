@@ -55,4 +55,4 @@
 
 ## Refinamento visual do pódio
 - [x] Louros abertos, colocação encorpada com ordinal à direita e faixa lateral elevada com topo chanfrado
-- [ ] Conferir Dia/Mês/Ano, dados reais, computador/tablet/celular e testes do pódio
+- [x] Conferir Dia/Mês/Ano em 1492/820/390 px; posições, estatísticas e Pontos correspondem às tabelas reais; sem rolagem horizontal ou erros de console; 5 testes do pódio passaram; build OK
