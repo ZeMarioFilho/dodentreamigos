@@ -69,8 +69,8 @@ function PeriodBanner({ eyebrow, label }: { eyebrow: string; label: string }) {
         <Flag side="us" />
       </div>
       <div className="min-w-0 text-center">
-        <p className="font-mono text-[9px] sm:text-[11px] uppercase tracking-[0.3em] text-sand">{eyebrow}</p>
-        <p className="truncate text-base sm:text-2xl uppercase tracking-wider text-off-white">{label}</p>
+        <p className="font-mono text-[9px] sm:text-[11px] uppercase tracking-[0.15em] sm:tracking-[0.3em] text-sand">{eyebrow}</p>
+        <p className="text-sm sm:text-2xl uppercase tracking-wide sm:tracking-wider text-off-white leading-tight">{label}</p>
       </div>
       <div className="flex items-center gap-1 sm:gap-2">
         <Flag side="de" />
@@ -101,14 +101,14 @@ function Soldier({ avatar, first, name }: { avatar?: { url: string; name: string
   );
 }
 
-function Card({ p, position, first }: { p: PodiumPlayer; position: number; first: boolean }) {
+function Card({ p, position, first, compact }: { p: PodiumPlayer; position: number; first: boolean; compact: boolean }) {
   const [broken, setBroken] = useState(false);
   const stats = [
-    ["Vitórias", p.victory.toLocaleString("pt-BR")],
-    ["V. Bônus", p.victory_bonus.toLocaleString("pt-BR")],
-    ["Bandeiras", p.captures.toLocaleString("pt-BR")],
-    ["Bloqueios", p.capblocks.toLocaleString("pt-BR")],
-    ["K/D", fmtKd(p.kd)],
+    [compact ? "Vit." : "Vitórias", p.victory.toLocaleString("pt-BR"), "Vitórias"],
+    [compact ? "V.B." : "V. Bônus", p.victory_bonus.toLocaleString("pt-BR"), "Vitórias Bônus"],
+    [compact ? "Band." : "Bandeiras", p.captures.toLocaleString("pt-BR"), "Bandeiras"],
+    [compact ? "Bloq." : "Bloqueios", p.capblocks.toLocaleString("pt-BR"), "Bloqueios"],
+    ["K/D", fmtKd(p.kd), "K/D"],
   ];
   return (
     <div className={`relative w-full rounded-sm border bg-coal/90 backdrop-blur-sm p-2 sm:p-3 ${first ? "border-sand shadow-[0_0_24px_rgba(197,184,154,0.25)]" : "border-border"}`}>
@@ -129,8 +129,8 @@ function Card({ p, position, first }: { p: PodiumPlayer; position: number; first
         </span>
       </div>
       <dl className="mt-2 grid grid-cols-5 gap-1 text-center">
-        {stats.map(([k, v]) => (
-          <div key={k} className="min-w-0">
+        {stats.map(([k, v, full]) => (
+          <div key={full} className="min-w-0" title={full}>
             <dt className="truncate font-mono text-[8px] sm:text-[9px] uppercase text-muted-foreground">{k}</dt>
             <dd className="font-mono text-[11px] sm:text-xs text-off-white">{v}</dd>
           </div>
@@ -177,7 +177,7 @@ export function Podium({
                 >
                   <Soldier avatar={mil.data?.get(row.player_id)} first={first} name={row.identity.name} />
                   <div className="-mt-4 w-full">
-                    <Card p={row} position={position} first={first} />
+                    <Card p={row} position={position} first={first} compact={five} />
                   </div>
                 </div>
               );
