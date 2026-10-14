@@ -6,8 +6,14 @@ import { Medal, Star, Flame, History, Award } from "lucide-react";
 export const Route = createFileRoute("/hall-da-historia/")({
   component: HallDaHistoria,
   head: () => ({
-    title: "Hall da História | DEA — DOD Entre Amigos",
-    meta: [{ name: "description", content: "Recordes e momentos memoráveis da comunidade DEA." }],
+    meta: [
+      { title: "Hall da História | DEA — DOD Entre Amigos" },
+      { name: "description", content: "Recordes e momentos memoráveis da comunidade DEA." },
+      { property: "og:title", content: "Hall da História | DEA — DOD Entre Amigos" },
+      { property: "og:description", content: "Recordes e momentos memoráveis da comunidade DEA." },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary_large_image" },
+    ],
   }),
 });
 

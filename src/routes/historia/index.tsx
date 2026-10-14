@@ -5,9 +5,13 @@ import { Footer } from "@/components/layout/Footer";
 export const Route = createFileRoute("/historia/")({
   component: Historia,
   head: () => ({
-    title: "Nossa História | DEA — DOD Entre Amigos",
     meta: [
+      { title: "Nossa História | DEA — DOD Entre Amigos" },
       { name: "description", content: "A jornada do grupo DEA desde 2006 até os dias de hoje." },
+      { property: "og:title", content: "Nossa História | DEA — DOD Entre Amigos" },
+      { property: "og:description", content: "A jornada do grupo DEA desde 2006 até os dias de hoje." },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary_large_image" },
     ],
   }),
 });

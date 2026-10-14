@@ -6,8 +6,14 @@ import { Map as MapIcon, Target } from "lucide-react";
 export const Route = createFileRoute("/mapas/")({
   component: Mapas,
   head: () => ({
-    title: "Mapas | DEA — DOD Entre Amigos",
-    meta: [{ name: "description", content: "Biblioteca histórica dos mapas do DEA." }],
+    meta: [
+      { title: "Mapas | DEA — DOD Entre Amigos" },
+      { name: "description", content: "Biblioteca histórica dos mapas do DEA." },
+      { property: "og:title", content: "Mapas | DEA — DOD Entre Amigos" },
+      { property: "og:description", content: "Biblioteca histórica dos mapas do DEA." },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary_large_image" },
+    ],
   }),
 });
 
