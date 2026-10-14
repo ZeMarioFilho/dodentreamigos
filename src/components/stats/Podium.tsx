@@ -60,7 +60,7 @@ function PeriodBanner({ eyebrow, label }: { eyebrow: string; label: string }) {
   );
 }
 
-function Soldier({ avatar, name }: { avatar?: { url: string; name: string }; name: string }) {
+function Soldier({ avatar, name }: { avatar?: { url: string; name: string } | undefined; name: string }) {
   const [broken, setBroken] = useState(false);
   return (
     <div className="podium-soldier">
