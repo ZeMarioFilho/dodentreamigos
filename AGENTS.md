@@ -15,3 +15,4 @@
 - Rankings: seções e lista vêm de RANKINGS/RANKING_SECTIONS em src/lib/dea/rankings.rules.ts; novos rankings entram ali sem mexer no menu. Por quê: uma única fonte para ordem, seção e formato.
 
 - Public podium presentation stays in the shared Podium component; pages supply official ordered rows and period labels. Why: visual updates must not change ranking calculations or data sources.
+- Podium metallic gradients derive their tokens on each contender, and SVG finishes use unique IDs. Why: inherited variables must resolve to each placement's metal without cross-podium collisions.

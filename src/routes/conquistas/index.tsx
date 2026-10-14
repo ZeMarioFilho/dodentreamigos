@@ -6,8 +6,14 @@ import { Trophy, Lock } from "lucide-react";
 export const Route = createFileRoute("/conquistas/")({
   component: Conquistas,
   head: () => ({
-    title: "Conquistas | DEA — DOD Entre Amigos",
-    meta: [{ name: "description", content: "Sala de troféus e conquistas da comunidade DEA." }],
+    meta: [
+      { title: "Conquistas | DEA — DOD Entre Amigos" },
+      { name: "description", content: "Sala de troféus e conquistas da comunidade DEA." },
+      { property: "og:title", content: "Conquistas | DEA — DOD Entre Amigos" },
+      { property: "og:description", content: "Sala de troféus e conquistas da comunidade DEA." },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary_large_image" },
+    ],
   }),
 });
 

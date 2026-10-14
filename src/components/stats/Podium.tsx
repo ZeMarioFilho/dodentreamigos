@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useId, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { User } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
@@ -6,6 +6,7 @@ import type { PlayerIdentityView } from "@/lib/admin/cadastros";
 import { fmtKd } from "@/components/stats/StatsBlocks";
 import { podiumPointsLabel, podiumVisualOrder } from "@/lib/dea/podium";
 import streetBg from "@/assets/podium-street.jpg";
+import metalTexture from "@/assets/podium-metal.jpg";
 import alliesTexture from "@/assets/textura-aliados.png.asset.json";
 import axisTexture from "@/assets/textura-eixo.png.asset.json";
 import alliesMedal from "@/assets/icone-vitoria-aliados.png.asset.json";
@@ -76,9 +77,19 @@ function Soldier({ avatar, name }: { avatar?: { url: string; name: string } | un
 }
 
 function Place({ position }: { position: number }) {
+  const finishId = `podium-leaf-${useId().replace(/:/g, "")}`;
   return (
     <div className="podium-place" aria-label={`${position}º lugar`}>
       <svg viewBox="0 0 180 100" aria-hidden>
+        <defs>
+          <linearGradient id={finishId} x1="0" y1="0" x2="1" y2="0.8">
+            <stop offset="0" className="podium-leaf-light" />
+            <stop offset="0.32" className="podium-leaf-metal" />
+            <stop offset="0.49" className="podium-leaf-light" />
+            <stop offset="0.56" className="podium-leaf-metal" />
+            <stop offset="1" className="podium-leaf-dark" />
+          </linearGradient>
+        </defs>
         {[false, true].map(mirrored => (
           <g key={String(mirrored)} transform={mirrored ? "translate(180 0) scale(-1 1)" : undefined}>
             <path d="M61 96C34 93 18 73 19 48C19 31 24 17 31 8" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" />
@@ -93,11 +104,14 @@ function Place({ position }: { position: number }) {
             ].map(([x, y, outer, inner], index) => (
               <g key={index}>
                 {[outer, inner].map((angle, side) => (
-                  <path key={side} d="M0 0C-5-3-7-11 0-18C7-11 5-3 0 0Z" transform={`translate(${x} ${y}) rotate(${angle})`} />
+                  <g key={side} transform={`translate(${x} ${y}) rotate(${angle})`}>
+                    <path d="M0 0C-5-3-7-11 0-18C7-11 5-3 0 0Z" fill={`url(#${finishId})`} className="podium-leaf" />
+                    <path d="M0 -2L0 -15" className="podium-leaf-vein" fill="none" />
+                  </g>
                 ))}
               </g>
             ))}
-            <path d="M27 20C25 13 30 5 37 2C38 10 33 17 27 20Z" />
+            <path d="M27 20C25 13 30 5 37 2C38 10 33 17 27 20Z" fill={`url(#${finishId})`} />
           </g>
         ))}
       </svg>
@@ -119,6 +133,7 @@ function Card({ p }: { p: PodiumPlayer }) {
   return (
     <div className="podium-player-card">
       <dl className="podium-stats">
+        <img src={metalTexture} width={576} height={1152} loading="lazy" alt="" aria-hidden className="podium-stats-texture" />
         {stats.map(([label, value]) => (
           <div key={label} title={label === "V. Bônus" ? "Vitórias Bônus" : label}>
             <dd>{value}</dd><dt>{label}</dt>
