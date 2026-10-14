@@ -49,3 +49,6 @@
 ## Pódio inspirado na referência
 - [x] Cenário dedicado, faixa de período, soldados cadastrados e cartões com estatísticas laterais
 - [x] Dados preservados em Dia/Mês/Ano; visual conferido em 1414, 820 e 390; troca de dia/mês validada; ano disponível apenas 2026; 29 testes passaram
+
+## Pontos no pódio de Mês e Ano
+- [x] Linha "Pontos - N" abaixo do nick, com a mesma letra do nome (22 px); valores conferidos contra a coluna Pontos do ranking (Mês 40/28/24/17/16, Ano 156/148/108/106/94); Dia sem a linha; 5 testes passaram
