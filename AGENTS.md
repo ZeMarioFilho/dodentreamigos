@@ -16,3 +16,4 @@
 
 - Public podium presentation stays in the shared Podium component; pages supply official ordered rows and period labels. Why: visual updates must not change ranking calculations or data sources.
 - Podium metallic gradients derive their tokens on each contender, and SVG finishes use unique IDs. Why: inherited variables must resolve to each placement's metal without cross-podium collisions.
+- Podium soldier images remain uncropped in a lower stacking layer beneath opaque player cards. Why: the card, not an image crop, hides the lower body.
