@@ -59,4 +59,4 @@
 
 ## Pódio — legibilidade e imponência
 - [x] Fonte leve nos indicadores, metal texturizado, louros iluminados, posições alongadas, avatares enquadrados e cartões em degraus
-- [ ] Conferir as três telas com dados reais, computador/tablet/celular e testes
+- [x] Dia/Mês/Ano conferidos com dados reais em 1492/820/390 px; posições, estatísticas e Pontos preservados; sem rolagem lateral ou erros de página; 5 testes passaram e compilação OK
