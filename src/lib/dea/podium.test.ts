@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { PODIUM_SIZE, podiumDayLabel, podiumMonthLabel, podiumTop, podiumVisualOrder } from "./podium";
+import { PODIUM_SIZE, podiumDayLabel, podiumMonthLabel, podiumPointsLabel, podiumTop, podiumVisualOrder } from "./podium";
 
 describe("Pódio", () => {
   const rows = ["a", "b", "c", "d", "e", "f"];
@@ -20,5 +20,12 @@ describe("Pódio", () => {
   it("rótulos do período", () => {
     expect(podiumDayLabel("2026-10-07")).toBe("07 DE OUTUBRO DE 2026");
     expect(podiumMonthLabel("2026-09")).toBe("SETEMBRO DE 2026");
+  });
+  it("linha de pontos do cartão", () => {
+    expect(podiumPointsLabel(40)).toBe("Pontos - 40");
+    expect(podiumPointsLabel(1234)).toBe("Pontos - 1.234");
+    expect(podiumPointsLabel(0)).toBe("Pontos - 0");
+    expect(podiumPointsLabel(null)).toBeNull();
+    expect(podiumPointsLabel(undefined)).toBeNull();
   });
 });
