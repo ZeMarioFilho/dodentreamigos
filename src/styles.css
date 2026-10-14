@@ -153,11 +153,7 @@
   --podium-soldier-shadow: drop-shadow(0 10px 9px color-mix(in oklab, var(--color-coal) 55%, transparent));
   --podium-number-font: "Oswald", "Bebas Neue", sans-serif;
   --podium-stats-font: "Barlow Semi Condensed", ui-sans-serif, system-ui, sans-serif;
-  --podium-leaf-highlight: color-mix(in oklab, var(--podium-metal) 45%, var(--color-off-white));
-  --podium-leaf-shade: color-mix(in oklab, var(--podium-metal) 58%, var(--color-coal));
   --podium-leaf-shadow: drop-shadow(0 1px 1px color-mix(in oklab, var(--color-coal) 65%, transparent));
-  --podium-panel-light: color-mix(in oklab, var(--podium-metal) 62%, var(--color-coal));
-  --podium-panel-dark: color-mix(in oklab, var(--podium-metal) 22%, var(--color-coal));
   --podium-number-shadow: 0 3px 5px color-mix(in oklab, var(--color-coal) 65%, transparent);
 }
 .dea-podium { position: relative; overflow: hidden; container: podium / inline-size; border: 1px solid var(--color-border); border-radius: 3px; }
@@ -174,7 +170,13 @@
 .podium-eyebrow { font-family:var(--font-mono); font-size:11px; color:var(--color-off-white); line-height:1.5; text-transform:uppercase; }
 .podium-period-label { font-family:var(--font-display); font-size:38px; line-height:1.12; text-transform:uppercase; color:var(--color-off-white); border-top:1px solid color-mix(in oklab, var(--color-sand) 45%, transparent); margin-top:4px; padding-top:4px; }
 .podium-stage { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); align-items:end; gap:22px; max-width:950px; margin:14px auto 0; }
-.podium-contender { position:relative; min-width:0; color:var(--podium-metal); }
+.podium-contender {
+  position:relative; min-width:0; color:var(--podium-metal);
+  --podium-leaf-highlight: color-mix(in oklab, var(--podium-metal) 45%, var(--color-off-white));
+  --podium-leaf-shade: color-mix(in oklab, var(--podium-metal) 58%, var(--color-coal));
+  --podium-panel-light: color-mix(in oklab, var(--podium-metal) 62%, var(--color-coal));
+  --podium-panel-dark: color-mix(in oklab, var(--podium-metal) 22%, var(--color-coal));
+}
 .podium-gold { --podium-metal:var(--podium-gold); }
 .podium-silver { --podium-metal:var(--podium-silver); }
 .podium-bronze { --podium-metal:var(--podium-bronze); }
