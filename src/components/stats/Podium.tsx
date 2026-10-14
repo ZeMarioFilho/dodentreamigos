@@ -172,7 +172,8 @@ export function Podium({
               const first = row.player_id === items[0]!.row.player_id;
               const visual = ordered.findIndex((o) => o.row.player_id === row.player_id);
               const ORDER = ["sm:order-1", "sm:order-2", "sm:order-3", "sm:order-4", "sm:order-5"];
-              const cls = five ? ORDER[visual]!.replace("sm:", "lg:") : ORDER[visual]!;
+              const LG = ["lg:order-1", "lg:order-2", "lg:order-3", "lg:order-4", "lg:order-5"];
+              const cls = five ? LG[visual]! : ORDER[visual]!;
               return (
                 <div
                   key={row.player_id}
