@@ -79,14 +79,27 @@ function Place({ position }: { position: number }) {
   return (
     <div className="podium-place" aria-label={`${position}º lugar`}>
       <svg viewBox="0 0 140 100" aria-hidden>
-        <defs><path id={`podium-leaf-${position}`} d="M0 0C-10-4-12-14-6-22C2-17 5-8 0 0Z" /></defs>
-        {[0,1,2,3,4,5].map(i => (
-          <g key={i}>
-            <use href={`#podium-leaf-${position}`} transform={`translate(${43-i*3} ${91-i*11}) rotate(${-50+i*12})`} />
-            <use href={`#podium-leaf-${position}`} transform={`translate(${97+i*3} ${91-i*11}) scale(-1 1) rotate(${-50+i*12})`} />
+        {[false, true].map(mirrored => (
+          <g key={String(mirrored)} transform={mirrored ? "translate(140 0) scale(-1 1)" : undefined}>
+            <path d="M61 96C34 93 18 73 19 48C19 31 24 17 31 8" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" />
+            {[
+              [47, 92, -78, 30],
+              [36, 85, -65, 27],
+              [28, 76, -53, 30],
+              [22, 65, -42, 35],
+              [19, 53, -31, 42],
+              [20, 41, -22, 48],
+              [23, 29, -13, 53],
+            ].map(([x, y, outer, inner], index) => (
+              <g key={index}>
+                {[outer, inner].map((angle, side) => (
+                  <path key={side} d="M0 0C-5-3-7-11 0-18C7-11 5-3 0 0Z" transform={`translate(${x} ${y}) rotate(${angle})`} />
+                ))}
+              </g>
+            ))}
+            <path d="M27 20C25 13 30 5 37 2C38 10 33 17 27 20Z" />
           </g>
         ))}
-        <path d="M43 93Q14 66 28 25M97 93Q126 66 112 25" fill="none" stroke="currentColor" strokeWidth="2" />
       </svg>
       <span>{position}<sup>º</sup></span>
     </div>
