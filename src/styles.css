@@ -135,3 +135,10 @@
     pointer-events: none;
   }
 }
+
+@utility podium-banner {
+  background: linear-gradient(90deg,
+    color-mix(in oklab, var(--color-military-green) 85%, black) 0%,
+    color-mix(in oklab, var(--color-coal) 80%, transparent) 50%,
+    color-mix(in oklab, var(--color-burnt-red) 75%, black) 100%);
+}

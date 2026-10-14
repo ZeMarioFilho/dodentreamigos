@@ -46,17 +46,17 @@ function Flag({ side }: { side: "us" | "de" }) {
     return (
       <svg viewBox="0 0 38 20" className="h-6 w-11 sm:h-8 sm:w-14 opacity-80" aria-hidden>
         {Array.from({ length: 7 }).map((_, i) => (
-          <rect key={i} y={i * (20 / 6.5)} width="38" height={20 / 13} fill="var(--burnt-red)" />
+          <rect key={i} y={i * (20 / 6.5)} width="38" height={20 / 13} fill="var(--color-burnt-red)" />
         ))}
-        <rect width="16" height="11" fill="var(--olive-drab)" />
+        <rect width="16" height="11" fill="var(--color-olive-drab)" />
       </svg>
     );
   }
   return (
     <svg viewBox="0 0 38 20" className="h-6 w-11 sm:h-8 sm:w-14 opacity-80" aria-hidden>
-      <rect width="38" height="6.67" fill="var(--coal)" />
-      <rect y="6.67" width="38" height="6.67" fill="var(--burnt-red)" />
-      <rect y="13.33" width="38" height="6.67" fill="var(--sand)" />
+      <rect width="38" height="6.67" fill="var(--color-coal)" />
+      <rect y="6.67" width="38" height="6.67" fill="var(--color-burnt-red)" />
+      <rect y="13.33" width="38" height="6.67" fill="var(--color-sand)" />
     </svg>
   );
 }
