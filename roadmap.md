@@ -52,3 +52,7 @@
 
 ## Pontos no pódio de Mês e Ano
 - [x] Linha "Pontos - N" abaixo do nick, com a mesma letra do nome (22 px); valores conferidos contra a coluna Pontos do ranking (Mês 40/28/24/17/16, Ano 156/148/108/106/94); Dia sem a linha; 5 testes passaram
+
+## Refinamento visual do pódio
+- [x] Louros abertos, colocação encorpada com ordinal à direita e faixa lateral elevada com topo chanfrado
+- [x] Conferir Dia/Mês/Ano em 1492/820/390 px; posições, estatísticas e Pontos correspondem às tabelas reais; sem rolagem horizontal ou erros de console; 5 testes do pódio passaram; build OK
