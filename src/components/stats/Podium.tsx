@@ -44,7 +44,7 @@ function useMilitaryAvatars(ids: string[]) {
 function Flag({ side }: { side: "us" | "de" }) {
   if (side === "us") {
     return (
-      <svg viewBox="0 0 38 20" className="h-6 w-11 sm:h-8 sm:w-14 opacity-80" aria-hidden>
+      <svg viewBox="0 0 38 20" className="hidden sm:block h-8 w-14 opacity-80" aria-hidden>
         {Array.from({ length: 7 }).map((_, i) => (
           <rect key={i} y={i * (20 / 6.5)} width="38" height={20 / 13} fill="var(--color-burnt-red)" />
         ))}
@@ -53,7 +53,7 @@ function Flag({ side }: { side: "us" | "de" }) {
     );
   }
   return (
-    <svg viewBox="0 0 38 20" className="h-6 w-11 sm:h-8 sm:w-14 opacity-80" aria-hidden>
+    <svg viewBox="0 0 38 20" className="hidden sm:block h-8 w-14 opacity-80" aria-hidden>
       <rect width="38" height="6.67" fill="var(--color-coal)" />
       <rect y="6.67" width="38" height="6.67" fill="var(--color-burnt-red)" />
       <rect y="13.33" width="38" height="6.67" fill="var(--color-sand)" />
@@ -128,7 +128,7 @@ function Card({ p, position, first, compact }: { p: PodiumPlayer; position: numb
           {p.identity.secondary && <span className="block truncate font-mono text-[10px] text-muted-foreground">{p.identity.secondary}</span>}
         </span>
       </div>
-      <dl className="mt-2 grid grid-cols-5 gap-1 text-center">
+      <dl className={`mt-2 grid gap-x-1 gap-y-1.5 text-center ${compact ? "grid-cols-3" : "grid-cols-5"}`}>
         {stats.map(([k, v, full]) => (
           <div key={full} className="min-w-0" title={full}>
             <dt className="truncate font-mono text-[8px] sm:text-[9px] uppercase text-muted-foreground">{k}</dt>
@@ -168,12 +168,15 @@ export function Podium({
               five ? "grid-cols-2 sm:grid-cols-3 lg:grid-cols-5" : "grid-cols-1 sm:grid-cols-3"
             }`}
           >
-            {ordered.map(({ row, position }) => {
+            {items.map(({ row, position }) => {
               const first = row.player_id === items[0]!.row.player_id;
+              const visual = ordered.findIndex((o) => o.row.player_id === row.player_id);
+              const ORDER = ["sm:order-1", "sm:order-2", "sm:order-3", "sm:order-4", "sm:order-5"];
+              const cls = five ? ORDER[visual]!.replace("sm:", "lg:") : ORDER[visual]!;
               return (
                 <div
                   key={row.player_id}
-                  className={`flex flex-col items-center ${first ? "order-first sm:order-none col-span-full sm:col-span-1" : ""} ${first ? "" : "sm:pt-10"}`}
+                  className={`flex flex-col items-center ${cls} ${first ? (five ? "col-span-full sm:col-span-1" : "") : five ? "lg:pt-10" : "sm:pt-10"}`}
                 >
                   <Soldier avatar={mil.data?.get(row.player_id)} first={first} name={row.identity.name} />
                   <div className="-mt-4 w-full">
