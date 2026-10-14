@@ -78,9 +78,9 @@ function Soldier({ avatar, name }: { avatar?: { url: string; name: string } | un
 function Place({ position }: { position: number }) {
   return (
     <div className="podium-place" aria-label={`${position}º lugar`}>
-      <svg viewBox="0 0 140 100" aria-hidden>
+      <svg viewBox="0 0 180 100" aria-hidden>
         {[false, true].map(mirrored => (
-          <g key={String(mirrored)} transform={mirrored ? "translate(140 0) scale(-1 1)" : undefined}>
+          <g key={String(mirrored)} transform={mirrored ? "translate(180 0) scale(-1 1)" : undefined}>
             <path d="M61 96C34 93 18 73 19 48C19 31 24 17 31 8" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" />
             {[
               [47, 92, -78, 30],
@@ -101,7 +101,7 @@ function Place({ position }: { position: number }) {
           </g>
         ))}
       </svg>
-      <span>{position}<sup>º</sup></span>
+      <span className="podium-position"><b>{position}</b><sup>º</sup></span>
     </div>
   );
 }

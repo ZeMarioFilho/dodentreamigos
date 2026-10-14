@@ -52,3 +52,7 @@
 
 ## Pontos no pódio de Mês e Ano
 - [x] Linha "Pontos - N" abaixo do nick, com a mesma letra do nome (22 px); valores conferidos contra a coluna Pontos do ranking (Mês 40/28/24/17/16, Ano 156/148/108/106/94); Dia sem a linha; 5 testes passaram
+
+## Refinamento visual do pódio
+- [x] Louros abertos, colocação encorpada com ordinal à direita e faixa lateral elevada com topo chanfrado
+- [ ] Conferir Dia/Mês/Ano, dados reais, computador/tablet/celular e testes do pódio
