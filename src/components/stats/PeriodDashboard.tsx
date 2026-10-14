@@ -32,6 +32,8 @@ import {
   type RankColumn,
 } from "@/components/stats/StatsBlocks";
 import { MapDetailPanel } from "@/components/stats/MapDetailPanel";
+import { Podium } from "@/components/stats/Podium";
+import { PODIUM_SIZE, podiumMonthLabel, podiumTop } from "@/lib/dea/podium";
 import { MonthPickerButton, TemporalNav, YearPickerSelect } from "@/components/stats/TemporalNav";
 import { fetchPeriodData, fetchPeriodRefs, type PeriodData, type PeriodKind, type PeriodPlayerRow } from "@/lib/dea/period.queries";
 import { NO_MATCHES_MESSAGE, PUBLIC_LABELS as L, isValidKey, neighbors } from "@/lib/dea/temporal";
@@ -149,6 +151,11 @@ function PeriodReport({ data }: { data: PeriodData }) {
 
   return (
     <div className="space-y-6">
+      <Podium
+        eyebrow={month ? "Estatísticas · Por Mês" : "Estatísticas · Por Ano"}
+        label={month ? podiumMonthLabel(data.period.key) : data.period.key}
+        items={podiumTop(data.players, PODIUM_SIZE[data.kind], (_, i) => i + 1)}
+      />
       <section className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 2xl:grid-cols-9 gap-3">
         <StatCard label="Noites" value={data.totals.nights} icon={CalendarDays} />
         <StatCard label="Mapas" value={data.totals.maps} icon={MapIcon} tip={`Total de mapas jogados no ${month ? "mês" : "ano"}, incluindo repetições.`} />
