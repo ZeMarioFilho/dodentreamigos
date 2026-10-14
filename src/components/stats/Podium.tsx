@@ -5,7 +5,9 @@ import { supabase } from "@/integrations/supabase/client";
 import type { PlayerIdentityView } from "@/lib/admin/cadastros";
 import { fmtKd } from "@/components/stats/StatsBlocks";
 import { podiumVisualOrder } from "@/lib/dea/podium";
-import heroBg from "@/assets/hero_background.png.asset.json";
+import streetBg from "@/assets/podium-street.jpg";
+import alliesTexture from "@/assets/textura-aliados.png.asset.json";
+import axisTexture from "@/assets/textura-eixo.png.asset.json";
 import alliesMedal from "@/assets/icone-vitoria-aliados.png.asset.json";
 import axisMedal from "@/assets/icone-vitoria-alemaes.png.asset.json";
 
@@ -41,148 +43,113 @@ function useMilitaryAvatars(ids: string[]) {
   });
 }
 
-function Flag({ side }: { side: "us" | "de" }) {
-  if (side === "us") {
-    return (
-      <svg viewBox="0 0 38 20" className="hidden sm:block h-8 w-14 opacity-80" aria-hidden>
-        {Array.from({ length: 7 }).map((_, i) => (
-          <rect key={i} y={i * (20 / 6.5)} width="38" height={20 / 13} fill="var(--color-burnt-red)" />
-        ))}
-        <rect width="16" height="11" fill="var(--color-olive-drab)" />
-      </svg>
-    );
-  }
-  return (
-    <svg viewBox="0 0 38 20" className="hidden sm:block h-8 w-14 opacity-80" aria-hidden>
-      <rect width="38" height="6.67" fill="var(--color-coal)" />
-      <rect y="6.67" width="38" height="6.67" fill="var(--color-burnt-red)" />
-      <rect y="13.33" width="38" height="6.67" fill="var(--color-sand)" />
-    </svg>
-  );
-}
-
 function PeriodBanner({ eyebrow, label }: { eyebrow: string; label: string }) {
   return (
-    <div className="relative z-20 mx-auto flex w-full max-w-3xl items-center justify-between gap-2 rounded-sm border border-sand/30 px-2 py-2 sm:px-4 shadow-lg podium-banner">
-      <div className="flex items-center gap-1 sm:gap-2">
-        <img src={alliesMedal.url} alt="Símbolo dos Aliados" className="h-9 w-9 sm:h-12 sm:w-12 object-contain" />
-        <Flag side="us" />
+    <div className="podium-period">
+      <div className="podium-period-textures" aria-hidden>
+        <img src={alliesTexture.url} alt="" />
+        <img src={axisTexture.url} alt="" />
       </div>
-      <div className="min-w-0 text-center">
-        <p className="font-mono text-[9px] sm:text-[11px] uppercase tracking-[0.15em] sm:tracking-[0.3em] text-sand">{eyebrow}</p>
-        <p className="text-sm sm:text-2xl uppercase tracking-wide sm:tracking-wider text-off-white leading-tight">{label}</p>
+      <img src={alliesMedal.url} alt="Símbolo dos Aliados" className="podium-emblem" />
+      <div className="podium-period-copy">
+        <p className="podium-eyebrow">{eyebrow}</p>
+        <p className="podium-period-label">{label}</p>
       </div>
-      <div className="flex items-center gap-1 sm:gap-2">
-        <Flag side="de" />
-        <img src={axisMedal.url} alt="Símbolo do Eixo" className="h-9 w-9 sm:h-12 sm:w-12 object-contain" />
-      </div>
+      <img src={axisMedal.url} alt="Símbolo do Eixo" className="podium-emblem" />
     </div>
   );
 }
 
-function Soldier({ avatar, first, name }: { avatar?: { url: string; name: string } | undefined; first: boolean; name: string }) {
+function Soldier({ avatar, name }: { avatar?: { url: string; name: string }; name: string }) {
   const [broken, setBroken] = useState(false);
-  const h = first ? "h-32 sm:h-48" : "h-24 sm:h-36";
-  if (avatar && !broken) {
-    return (
-      <img
-        src={avatar.url}
-        alt={`Avatar militar de ${name}: ${avatar.name}`}
-        loading="lazy"
-        onError={() => setBroken(true)}
-        className={`${h} w-auto max-w-full object-contain object-bottom drop-shadow-[0_8px_12px_rgba(0,0,0,0.6)]`}
-      />
-    );
-  }
   return (
-    <div className={`${h} flex items-end justify-center`} aria-hidden>
-      <User className={`${first ? "h-28 w-28 sm:h-40 sm:w-40" : "h-20 w-20 sm:h-28 sm:w-28"} text-off-white/15`} strokeWidth={1} />
+    <div className="podium-soldier">
+      {avatar && !broken ? (
+        <img src={avatar.url} alt={`Avatar militar de ${name}: ${avatar.name}`} loading="lazy" onError={() => setBroken(true)} />
+      ) : (
+        <User className="podium-soldier-placeholder" strokeWidth={1} aria-hidden />
+      )}
     </div>
   );
 }
 
-function Card({ p, position, first, compact }: { p: PodiumPlayer; position: number; first: boolean; compact: boolean }) {
+function Place({ position }: { position: number }) {
+  return (
+    <div className="podium-place" aria-label={`${position}º lugar`}>
+      <svg viewBox="0 0 140 100" aria-hidden>
+        <defs><path id={`podium-leaf-${position}`} d="M0 0C-10-4-12-14-6-22C2-17 5-8 0 0Z" /></defs>
+        {[0,1,2,3,4,5].map(i => (
+          <g key={i}>
+            <use href={`#podium-leaf-${position}`} transform={`translate(${43-i*3} ${91-i*11}) rotate(${-50+i*12})`} />
+            <use href={`#podium-leaf-${position}`} transform={`translate(${97+i*3} ${91-i*11}) scale(-1 1) rotate(${-50+i*12})`} />
+          </g>
+        ))}
+        <path d="M43 93Q14 66 28 25M97 93Q126 66 112 25" fill="none" stroke="currentColor" strokeWidth="2" />
+      </svg>
+      <span>{position}<sup>º</sup></span>
+    </div>
+  );
+}
+
+function Card({ p }: { p: PodiumPlayer }) {
   const [broken, setBroken] = useState(false);
   const stats = [
-    [compact ? "Vit." : "Vitórias", p.victory.toLocaleString("pt-BR"), "Vitórias"],
-    [compact ? "V.B." : "V. Bônus", p.victory_bonus.toLocaleString("pt-BR"), "Vitórias Bônus"],
-    [compact ? "Band." : "Bandeiras", p.captures.toLocaleString("pt-BR"), "Bandeiras"],
-    [compact ? "Bloq." : "Bloqueios", p.capblocks.toLocaleString("pt-BR"), "Bloqueios"],
-    ["K/D", fmtKd(p.kd), "K/D"],
+    ["Vitórias", p.victory.toLocaleString("pt-BR")],
+    ["V. Bônus", p.victory_bonus.toLocaleString("pt-BR")],
+    ["Bandeiras", p.captures.toLocaleString("pt-BR")],
+    ["Bloqueios", p.capblocks.toLocaleString("pt-BR")],
+    ["K/D", fmtKd(p.kd)],
   ];
   return (
-    <div className={`relative w-full rounded-sm border bg-coal/90 backdrop-blur-sm p-2 sm:p-3 ${first ? "border-sand shadow-[0_0_24px_rgba(197,184,154,0.25)]" : "border-border"}`}>
-      <span className={`absolute -top-3 left-1/2 -translate-x-1/2 rounded-sm px-2 font-mono text-xs font-bold ${first ? "bg-sand text-coal" : "bg-military-green text-off-white"}`}>
-        {position}º
-      </span>
-      <div className="mt-1 flex items-center gap-2 min-w-0">
-        {p.identity.avatarUrl && !broken ? (
-          <img src={p.identity.avatarUrl} alt={p.identity.name} loading="lazy" onError={() => setBroken(true)} className="h-9 w-9 sm:h-10 sm:w-10 shrink-0 rounded-sm border border-border object-cover" />
-        ) : (
-          <span className="h-9 w-9 sm:h-10 sm:w-10 shrink-0 grid place-items-center rounded-sm border border-border bg-military-green/20">
-            <User className="h-4 w-4 text-military-green/70" />
-          </span>
-        )}
-        <span className="min-w-0 leading-tight">
-          <span className={`block truncate text-sm ${first ? "text-sand" : "text-off-white"}`}>{p.identity.name}</span>
-          {p.identity.secondary && <span className="block truncate font-mono text-[10px] text-muted-foreground">{p.identity.secondary}</span>}
-        </span>
-      </div>
-      <dl className={`mt-2 grid gap-x-1 gap-y-1.5 text-center ${compact ? "grid-cols-3" : "grid-cols-5"}`}>
-        {stats.map(([k, v, full]) => (
-          <div key={full} className="min-w-0" title={full}>
-            <dt className="truncate font-mono text-[8px] sm:text-[9px] uppercase text-muted-foreground">{k}</dt>
-            <dd className="font-mono text-[11px] sm:text-xs text-off-white">{v}</dd>
+    <div className="podium-player-card">
+      <dl className="podium-stats">
+        {stats.map(([label, value]) => (
+          <div key={label} title={label === "V. Bônus" ? "Vitórias Bônus" : label}>
+            <dd>{value}</dd><dt>{label}</dt>
           </div>
         ))}
       </dl>
+      <div className="podium-identity">
+        {p.identity.avatarUrl && !broken ? (
+          <img src={p.identity.avatarUrl} alt={p.identity.name} loading="lazy" onError={() => setBroken(true)} className="podium-portrait" />
+        ) : (
+          <span className="podium-portrait podium-portrait-placeholder"><User aria-hidden /></span>
+        )}
+        <p className="podium-name">{p.identity.name}</p>
+        {p.identity.secondary && <p className="podium-nick">{p.identity.secondary}</p>}
+      </div>
     </div>
   );
 }
 
-export function Podium({
-  eyebrow,
-  label,
-  items,
-}: {
+export function Podium({ eyebrow, label, items }: {
   eyebrow: string;
   label: string;
   items: { row: PodiumPlayer; position: number }[];
 }) {
-  const ids = items.map((i) => i.row.player_id);
-  const mil = useMilitaryAvatars(ids);
+  const mil = useMilitaryAvatars(items.map(i => i.row.player_id));
   const ordered = podiumVisualOrder(items);
   const five = items.length > 3;
-
+  const orderClasses = ["podium-order-1", "podium-order-2", "podium-order-3", "podium-order-4", "podium-order-5"];
   return (
-    <section aria-label={`Pódio — ${label}`} className="relative overflow-hidden rounded-sm border border-border">
-      <img src={heroBg.url} alt="" aria-hidden className="absolute inset-0 h-full w-full object-cover opacity-50" />
-      <div className="absolute inset-0 bg-gradient-to-b from-coal/40 via-coal/50 to-coal/95" aria-hidden />
-      <div className="relative px-3 pt-4 pb-4 sm:px-6 sm:pt-6">
+    <section aria-label={`Pódio — ${label}`} className={`dea-podium ${five ? "dea-podium-five" : "dea-podium-three"}`}>
+      <img src={streetBg} alt="" aria-hidden className="podium-scenery" />
+      <div className="podium-scene-shade" aria-hidden />
+      <div className="podium-content">
         <PeriodBanner eyebrow={eyebrow} label={label} />
         {items.length === 0 ? (
           <p className="py-16 text-center font-mono text-sm text-muted-foreground">Sem classificação para este período.</p>
         ) : (
-          <div
-            className={`mt-4 grid gap-x-2 gap-y-6 sm:gap-x-4 items-end ${
-              five ? "grid-cols-2 sm:grid-cols-3 lg:grid-cols-5" : "grid-cols-1 sm:grid-cols-3"
-            }`}
-          >
+          <div className="podium-stage">
             {items.map(({ row, position }) => {
-              const first = row.player_id === items[0]!.row.player_id;
-              const visual = ordered.findIndex((o) => o.row.player_id === row.player_id);
-              const ORDER = ["sm:order-1", "sm:order-2", "sm:order-3", "sm:order-4", "sm:order-5"];
-              const LG = ["lg:order-1", "lg:order-2", "lg:order-3", "lg:order-4", "lg:order-5"];
-              const cls = five ? LG[visual]! : ORDER[visual]!;
+              const first = row.player_id === items[0]?.row.player_id;
+              const visual = ordered.findIndex(o => o.row.player_id === row.player_id);
+              const finish = position === 1 ? "podium-gold" : position === 2 ? "podium-silver" : position === 3 ? "podium-bronze" : "podium-neutral";
               return (
-                <div
-                  key={row.player_id}
-                  className={`flex flex-col items-center ${cls} ${first ? (five ? "col-span-full sm:col-span-1" : "") : five ? "lg:pt-10" : "sm:pt-10"}`}
-                >
-                  <Soldier avatar={mil.data?.get(row.player_id)} first={first} name={row.identity.name} />
-                  <div className="-mt-4 w-full">
-                    <Card p={row} position={position} first={first} compact={five} />
-                  </div>
+                <div key={row.player_id} className={`podium-contender ${finish} ${first ? "podium-first" : ""} ${orderClasses[visual] ?? ""}`}>
+                  <Soldier avatar={mil.data?.get(row.player_id)} name={row.identity.name} />
+                  <Place position={position} />
+                  <Card p={row} />
                 </div>
               );
             })}
