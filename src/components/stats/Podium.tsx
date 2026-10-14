@@ -80,7 +80,7 @@ function PeriodBanner({ eyebrow, label }: { eyebrow: string; label: string }) {
   );
 }
 
-function Soldier({ avatar, first, name }: { avatar?: { url: string; name: string }; first: boolean; name: string }) {
+function Soldier({ avatar, first, name }: { avatar?: { url: string; name: string } | undefined; first: boolean; name: string }) {
   const [broken, setBroken] = useState(false);
   const h = first ? "h-32 sm:h-48" : "h-24 sm:h-36";
   if (avatar && !broken) {
