@@ -33,6 +33,8 @@ import {
   type RankColumn,
 } from "@/components/stats/StatsBlocks";
 import { MapDetailPanel } from "@/components/stats/MapDetailPanel";
+import { Podium } from "@/components/stats/Podium";
+import { PODIUM_SIZE, podiumDayLabel, podiumTop } from "@/lib/dea/podium";
 import { dailyScore } from "@/lib/dea/period.rules";
 import { fetchDayRecap } from "@/lib/dea/recap.queries";
 import { DayPickerButton, TemporalNav } from "@/components/stats/TemporalNav";
@@ -163,7 +165,7 @@ function ResultadosPorDia() {
         <EmptyState title="Estatísticas desta noite ainda estão sendo reconstruídas." />
       )}
 
-      {dayQuery.data && current?.has_snapshot && <DayReport data={dayQuery.data} />}
+      {dayQuery.data && current?.has_snapshot && <DayReport data={dayQuery.data} date={current.game_date} />}
     </div>
   );
 }
@@ -198,7 +200,7 @@ const DAY_COLUMNS: RankColumn<DayPlayerRow>[] = [
   },
 ];
 
-function DayReport({ data }: { data: DayData }) {
+function DayReport({ data, date }: { data: DayData; date: string }) {
   const [selectedMap, setSelectedMap] = useState<string | null>(null);
   const allies = data.teams.find((t) => t.team === "allies")?.rounds_won ?? 0;
   const axis = data.teams.find((t) => t.team === "axis")?.rounds_won ?? 0;
@@ -206,6 +208,11 @@ function DayReport({ data }: { data: DayData }) {
 
   return (
     <div className="space-y-6">
+      <Podium
+        eyebrow="Estatísticas · Por Dia"
+        label={podiumDayLabel(date)}
+        items={podiumTop(data.players, PODIUM_SIZE.day, (p, i) => p.ranking_position ?? i + 1)}
+      />
       <section className="grid grid-cols-2 sm:grid-cols-4 2xl:grid-cols-8 gap-3">
         <StatCard label="Mapas" value={data.totals.maps} icon={MapIcon} />
         <StatCard label={L.rounds} value={data.totals.rounds} icon={Swords} />
