@@ -48,4 +48,4 @@
 
 ## Pódio inspirado na referência
 - [x] Cenário dedicado, faixa de período, soldados cadastrados e cartões com estatísticas laterais
-- [ ] Conferir dados preservados e aparência em Dia/Mês/Ano e telas menores
+- [x] Dados preservados em Dia/Mês/Ano; visual conferido em 1414, 820 e 390; troca de dia/mês validada; ano disponível apenas 2026; 29 testes passaram
