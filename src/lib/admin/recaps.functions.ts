@@ -9,6 +9,7 @@ import {
   RECAP_VERSION,
   buildRecapFacts,
   buildRecapPrompt,
+  resolveWeaponName,
   type RecapDomination,
   type RecapFacts,
   type RecapHumiliation,
@@ -145,6 +146,11 @@ export async function collectRecapFacts(
     domMap.set(key, current);
   }
 
+  const { data: weaponRows } = await supabaseAdmin
+    .from("weapons")
+    .select("dod_name, dea_name, is_active");
+  const weapons = (weaponRows ?? []) as any[];
+
   const humiliations: RecapHumiliation[] = [];
   for (const row of meleeRows) {
     const attacker = row.player_id ? nickByPlayerId.get(row.player_id) : undefined;
@@ -153,7 +159,9 @@ export async function collectRecapFacts(
     humiliations.push({
       attacker,
       victim,
-      weapon: row.metadata?.weapon ?? "corpo a corpo",
+      weapon: row.metadata?.weapon
+        ? resolveWeaponName(String(row.metadata.weapon), weapons)
+        : "corpo a corpo",
       map: mapNameBySessionId.get(roundMapSession.get(row.round_id) ?? "") ?? null,
     });
   }

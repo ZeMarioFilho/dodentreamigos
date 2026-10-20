@@ -255,3 +255,13 @@ ESTRUTURA (markdown, use apenas as seções que tiverem dados):
 ### 🎬 E ASSIM TERMINOU A NOITE
 
 Selecione apenas os fatos que ajudam a contar a história da noite.`;
+
+/** Nome público da arma: "Nome DEA" do cadastro ativo; senão, o nome técnico do log. */
+export function resolveWeaponName(
+  technical: string,
+  weapons: { dod_name: string; dea_name: string | null; is_active: boolean }[],
+): string {
+  const key = technical.trim().toLowerCase();
+  const w = weapons.find((x) => x.is_active && x.dod_name.trim().toLowerCase() === key);
+  return w?.dea_name?.trim() || technical;
+}

@@ -135,3 +135,16 @@ describe("resenha — fatos da noite", () => {
     expect(prompt).toContain("2 mapas, 7 partidas");
   });
 });
+
+import { resolveWeaponName } from "./recap";
+describe("resolveWeaponName", () => {
+  it("usa Nome DEA da arma ativa", () => {
+    expect(resolveWeaponName("punch", [{ dod_name: "punch", dea_name: "Soquinho", is_active: true }])).toBe("Soquinho");
+  });
+  it("mantém nome técnico sem cadastro", () => {
+    expect(resolveWeaponName("punch", [])).toBe("punch");
+  });
+  it("mantém nome técnico se inativa", () => {
+    expect(resolveWeaponName("punch", [{ dod_name: "punch", dea_name: "Soquinho", is_active: false }])).toBe("punch");
+  });
+});
