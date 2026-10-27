@@ -139,14 +139,6 @@ function periodColumns(kind: PeriodKind): RankColumn<PeriodPlayerRow>[] {
       heat: "gold",
     });
   }
-  cols.push({
-    key: "score",
-    label: L.score,
-    tip: `Pontuação =\n(Pontos × 100000)\n+ ((Vitórias + Vitórias Bônus) × 1000)\n+ Bandeiras + Bloqueios${kind === "month" ? `\n\nPontos = soma dos pontos oficiais conquistados nas noites do ${scope}.` : ""}`,
-    value: (p) => p.period_score,
-    heat: "gold",
-    strong: true,
-  });
   return cols;
 }
 
