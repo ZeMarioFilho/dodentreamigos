@@ -127,7 +127,7 @@ export const rebuildGameSession = createServerFn({ method: "POST" })
       .parse(data),
   )
   .handler(async ({ data, context }) => {
-    await assertAdmin(context);
+    const actorId = await assertAdmin(context);
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
 
     const t0 = Date.now();
@@ -146,6 +146,10 @@ export const rebuildGameSession = createServerFn({ method: "POST" })
     if (scope.eventCount === 0)
       return { status: "error" as const, error: "A sessão não possui round_events.", durationMs: Date.now() - t0 };
 
+    const { beginNightOperation, finishNightOperation } = await import("./integrity.server");
+    const operationId = await beginNightOperation(supabaseAdmin, data.gameSessionId, actorId, "rebuild");
+    let succeeded = false;
+    try {
     const before = {
       mapSessions: scope.mapSessionIds.length,
       files: scope.fileIds.length,
@@ -185,6 +189,7 @@ export const rebuildGameSession = createServerFn({ method: "POST" })
       conquerors: await countBy(supabaseAdmin, "map_round_conquerors", "round_id", afterRoundIds),
     };
 
+    succeeded = true;
     return {
       status: "success" as const,
       gameSessionId: data.gameSessionId,
@@ -199,6 +204,7 @@ export const rebuildGameSession = createServerFn({ method: "POST" })
       after,
       durationMs: Date.now() - t0,
     };
+    } finally { await finishNightOperation(supabaseAdmin, operationId, succeeded); }
   });
 
 async function roundIds(supabaseAdmin: AdminClient, mapSessionIds: string[]): Promise<string[]> {

@@ -23,18 +23,21 @@ export interface MapDetailRow {
 
 const FIELDS = ["rounds_played", "victory", "victory_bonus", "captures", "capblocks", "kills", "deaths", "team_kills"] as const;
 
-export async function fetchMapDetail(mapSessionIds: string[]): Promise<MapDetailRow[]> {
+export async function fetchMapDetail(mapSessionIds: string[], client: any = supabase): Promise<MapDetailRow[]> {
   const raw: any[] = [];
   for (let i = 0; i < mapSessionIds.length; i += 100) {
-    const { data, error } = await supabase
+    for (let from = 0; ; from += 1000) {
+    const { data, error } = await client
       .from("map_session_player_stats")
       .select(
         "map_session_id, player_id, team, rounds_played, victory, victory_bonus, captures, capblocks, kills, deaths, team_kills, players(nickname, display_name, avatar_url, dea_name, dea_start_year, player_avatars(image_url))",
       )
       .in("map_session_id", mapSessionIds.slice(i, i + 100))
-      .range(0, 9999);
+      .order("id").range(from, from + 999);
     if (error) throw new Error(error.message);
     raw.push(...(data ?? []));
+    if ((data ?? []).length < 1000) break;
+    }
   }
   // Usa a linha "total" da sessão de mapa; se não existir, soma as linhas por equipe.
   const withTotal = new Set(raw.filter((r) => r.team === "total").map((r) => `${r.map_session_id}:${r.player_id}`));

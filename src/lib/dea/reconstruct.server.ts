@@ -49,6 +49,9 @@ export async function rebuildMapSession(mapSessionId: string): Promise<RebuildRe
     .single();
   if (msErr || !mapSession) throw new Error(`map_session não encontrada: ${msErr?.message}`);
 
+  const { assertNightMutable } = await import("./integrity.server");
+  await assertNightMutable(supabaseAdmin, mapSession.game_session_id);
+
   // Arquivos na ordem explícita do par: file_number ASC (fallback: created_at, id)
   const { data: files, error: filesErr } = await supabaseAdmin
     .from("source_files")

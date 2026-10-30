@@ -14,6 +14,80 @@ export type Database = {
   }
   public: {
     Tables: {
+      dea_night_operations: {
+        Row: {
+          actor_user_id: string
+          created_at: string
+          game_session_id: string
+          id: string
+          operation: string
+          status: string
+          updated_at: string
+        }
+        Insert: {
+          actor_user_id: string
+          created_at?: string
+          game_session_id: string
+          id?: string
+          operation: string
+          status?: string
+          updated_at?: string
+        }
+        Update: {
+          actor_user_id?: string
+          created_at?: string
+          game_session_id?: string
+          id?: string
+          operation?: string
+          status?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "dea_night_operations_game_session_id_fkey"
+            columns: ["game_session_id"]
+            isOneToOne: false
+            referencedRelation: "game_sessions"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      dea_operation_history: {
+        Row: {
+          actor_user_id: string
+          created_at: string
+          game_session_id: string
+          id: string
+          new_status: string | null
+          old_status: string | null
+          operation: string
+          reason: string | null
+          source_revision: number | null
+        }
+        Insert: {
+          actor_user_id: string
+          created_at?: string
+          game_session_id: string
+          id?: string
+          new_status?: string | null
+          old_status?: string | null
+          operation: string
+          reason?: string | null
+          source_revision?: number | null
+        }
+        Update: {
+          actor_user_id?: string
+          created_at?: string
+          game_session_id?: string
+          id?: string
+          new_status?: string | null
+          old_status?: string | null
+          operation?: string
+          reason?: string | null
+          source_revision?: number | null
+        }
+        Relationships: []
+      }
       game_session_closures: {
         Row: {
           closed_at: string | null
@@ -21,6 +95,7 @@ export type Database = {
           created_at: string
           game_session_id: string
           id: string
+          reopen_reason: string | null
           reopened_at: string | null
           reopened_by: string | null
           stats_version: string | null
@@ -33,6 +108,7 @@ export type Database = {
           created_at?: string
           game_session_id: string
           id?: string
+          reopen_reason?: string | null
           reopened_at?: string | null
           reopened_by?: string | null
           stats_version?: string | null
@@ -45,6 +121,7 @@ export type Database = {
           created_at?: string
           game_session_id?: string
           id?: string
+          reopen_reason?: string | null
           reopened_at?: string | null
           reopened_by?: string | null
           stats_version?: string | null
@@ -274,6 +351,8 @@ export type Database = {
           id: string
           map_count: number | null
           notes: string | null
+          snapshot_source_revision: number
+          source_revision: number
           started_at: string | null
           status: Database["public"]["Enums"]["game_session_status"]
           updated_at: string | null
@@ -285,6 +364,8 @@ export type Database = {
           id?: string
           map_count?: number | null
           notes?: string | null
+          snapshot_source_revision?: number
+          source_revision?: number
           started_at?: string | null
           status?: Database["public"]["Enums"]["game_session_status"]
           updated_at?: string | null
@@ -296,6 +377,8 @@ export type Database = {
           id?: string
           map_count?: number | null
           notes?: string | null
+          snapshot_source_revision?: number
+          source_revision?: number
           started_at?: string | null
           status?: Database["public"]["Enums"]["game_session_status"]
           updated_at?: string | null
@@ -1592,6 +1675,32 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
+      dea_assert_night_mutable: {
+        Args: { p_session: string }
+        Returns: undefined
+      }
+      dea_begin_night_operation: {
+        Args: { p_actor: string; p_operation: string; p_session: string }
+        Returns: string
+      }
+      dea_finish_night_operation: {
+        Args: { p_operation: string; p_succeeded: boolean }
+        Returns: undefined
+      }
+      dea_lock_month: { Args: { p_date: string }; Returns: undefined }
+      dea_replace_daily_snapshots: {
+        Args: {
+          p_actor: string
+          p_payload: Json
+          p_revisions: Json
+          p_sessions: string[]
+        }
+        Returns: undefined
+      }
+      dea_row_session: {
+        Args: { p_row: Json; p_table: string }
+        Returns: string
+      }
       has_role: {
         Args: {
           _role: Database["public"]["Enums"]["app_role"]

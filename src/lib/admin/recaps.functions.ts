@@ -275,6 +275,8 @@ export const generateSessionRecap = createServerFn({ method: "POST" })
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
 
     const facts = await collectRecapFacts(supabaseAdmin, data.gameSessionId);
+    const { assertNightMutable } = await import("@/lib/dea/integrity.server");
+    await assertNightMutable(supabaseAdmin, data.gameSessionId);
     if (facts.ranking.length === 0)
       throw new Error("A noite ainda não possui estatísticas consolidadas.");
 

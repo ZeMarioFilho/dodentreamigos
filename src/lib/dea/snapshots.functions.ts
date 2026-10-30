@@ -34,7 +34,8 @@ const scopeSchema = z
 
 async function resolveScope(supabase: any, data: z.infer<typeof scopeSchema>): Promise<string[]> {
   if (data.gameSessionId) return [data.gameSessionId];
-  const ids = await findGameSessionIdsByDate(supabase, data.gameDate!);
+  if (!data.gameDate) throw new Error("Data obrigatória.");
+  const ids = await findGameSessionIdsByDate(supabase, data.gameDate);
   return ids;
 }
 
@@ -43,17 +44,21 @@ export const rebuildSessionSnapshots = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .inputValidator((data: unknown) => scopeSchema.parse(data))
   .handler(async ({ data, context }) => {
-    await assertAdmin(context);
+    const actorId = await assertAdmin(context);
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
 
     const sessionIds = await resolveScope(supabaseAdmin, data);
     if (sessionIds.length === 0) throw new Error("Nenhuma game_session encontrada para o escopo.");
 
+    const { assertNightMutable, sourceRevision } = await import("./integrity.server");
+    for (const id of sessionIds) await assertNightMutable(supabaseAdmin, id);
+    const revisions = await sourceRevision(supabaseAdmin, sessionIds);
+
     const { input, counts } = await loadSnapshotInput(supabaseAdmin, sessionIds);
     if (input.gameSessions.length === 0) throw new Error("Sessão inexistente.");
 
     const result = buildSnapshots(input, STATS_VERSION);
-    const persisted = await persistSnapshots(supabaseAdmin, sessionIds, result);
+    const persisted = await persistSnapshots(supabaseAdmin, sessionIds, result, revisions, actorId);
 
     return {
       stats_version: STATS_VERSION,

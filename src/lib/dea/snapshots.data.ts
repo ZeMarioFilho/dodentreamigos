@@ -26,7 +26,6 @@ type Client = any;
 
 const PAGE = 1000;
 const CHUNK = 100;
-const INSERT_CHUNK = 500;
 
 function chunk<T>(values: T[], size = CHUNK): T[][] {
   const out: T[][] = [];
@@ -166,25 +165,6 @@ const SNAPSHOT_TABLES = [
   "game_session_team_stats",
 ] as const;
 
-/** Apaga os snapshots das day sessions informadas (escopo completo). */
-export async function deleteSnapshots(supabase: Client, gameSessionIds: string[]): Promise<void> {
-  if (gameSessionIds.length === 0) return;
-  for (const table of SNAPSHOT_TABLES) {
-    for (const part of chunk(gameSessionIds)) {
-      const { error } = await supabase.from(table).delete().in("game_session_id", part);
-      if (error) throw new Error(`Falha ao limpar ${table}: ${error.message}`);
-    }
-  }
-}
-
-async function insertRows(supabase: Client, table: string, rows: unknown[], calculatedAt: string) {
-  for (const part of chunk(rows, INSERT_CHUNK)) {
-    const payload = part.map((r) => ({ ...(r as object), calculated_at: calculatedAt }));
-    const { error } = await supabase.from(table).insert(payload);
-    if (error) throw new Error(`Falha ao gravar ${table}: ${error.message}`);
-  }
-}
-
 export interface PersistedCounts {
   round_player_stats: number;
   round_team_stats: number;
@@ -202,16 +182,13 @@ export async function persistSnapshots(
   supabase: Client,
   gameSessionIds: string[],
   result: SnapshotResult,
-  calculatedAt = new Date().toISOString(),
+  revisions: Record<string, number>,
+  actorId: string,
 ): Promise<PersistedCounts> {
-  await deleteSnapshots(supabase, gameSessionIds);
-
-  await insertRows(supabase, "round_player_stats", result.roundPlayer, calculatedAt);
-  await insertRows(supabase, "round_team_stats", result.roundTeam, calculatedAt);
-  await insertRows(supabase, "map_session_player_stats", result.mapPlayer, calculatedAt);
-  await insertRows(supabase, "map_session_team_stats", result.mapTeam, calculatedAt);
-  await insertRows(supabase, "game_session_player_stats", result.gamePlayer, calculatedAt);
-  await insertRows(supabase, "game_session_team_stats", result.gameTeam, calculatedAt);
+  const { error } = await supabase.rpc("dea_replace_daily_snapshots", {
+    p_sessions: gameSessionIds, p_payload: result, p_revisions: revisions, p_actor: actorId,
+  });
+  if (error) throw new Error(`Falha ao publicar snapshots atomicamente: ${error.message}`);
 
   return {
     round_player_stats: result.roundPlayer.length,

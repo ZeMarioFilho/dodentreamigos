@@ -76,7 +76,7 @@ export interface HumiliationMatrix {
 
 /** Matriz "quem humilhou quem" a partir dos Kills corpo a corpo oficiais. */
 export function buildHumiliationMatrix(
-  rows: { player_id: string | null; target_player_id: string | null }[],
+  rows: { player_id: string | null; target_player_id: string | null; quantity?: number }[],
   nameById: Map<string, string>,
 ): HumiliationMatrix {
   const matrix: Record<string, Record<string, number>> = {};
@@ -87,11 +87,13 @@ export function buildHumiliationMatrix(
     const a = row.player_id ? nameById.get(row.player_id) : undefined;
     const v = row.target_player_id ? nameById.get(row.target_player_id) : undefined;
     if (!a || !v || a === v) continue;
+    const quantity = row.quantity ?? 1;
+    if (!Number.isInteger(quantity) || quantity <= 0) continue;
     matrix[v] ??= {};
-    matrix[v][a] = (matrix[v][a] ?? 0) + 1;
-    totalsByVictim[v] = (totalsByVictim[v] ?? 0) + 1;
-    totalsByAttacker[a] = (totalsByAttacker[a] ?? 0) + 1;
-    total += 1;
+    matrix[v][a] = (matrix[v][a] ?? 0) + quantity;
+    totalsByVictim[v] = (totalsByVictim[v] ?? 0) + quantity;
+    totalsByAttacker[a] = (totalsByAttacker[a] ?? 0) + quantity;
+    total += quantity;
   }
   const order = (t: Record<string, number>) => Object.keys(t).sort((x, y) => t[y]! - t[x]! || x.localeCompare(y));
   return { victims: order(totalsByVictim), attackers: order(totalsByAttacker), matrix, totalsByVictim, totalsByAttacker, total };
