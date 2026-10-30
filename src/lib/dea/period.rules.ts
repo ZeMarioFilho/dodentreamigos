@@ -100,6 +100,51 @@ export function buildHumiliationMatrix(
 }
 
 /**
+ * Comparador OFICIAL da classificação de Mês/Ano (Etapa 2.1 — centralizado).
+ * Expressão preservada exatamente como aprovada: period_score DESC,
+ * ranking_points DESC, score DESC, captures DESC, kd DESC, nickname
+ * localeCompare ASC. Sem locale, opções ou normalização explícitos.
+ * Retorna zero SOMENTE em empate absoluto (os cinco critérios numéricos
+ * iguais e localeCompare zero); nesse caso o Array.sort estável preserva a
+ * ordem de entrada do montador.
+ */
+export interface OfficialRankingRow {
+  period_score: number;
+  ranking_points: number;
+  score: number;
+  captures: number;
+  kd: number;
+  nickname: string;
+}
+
+export function compareOfficialRanking(a: OfficialRankingRow, b: OfficialRankingRow): number {
+  return (
+    b.period_score - a.period_score ||
+    b.ranking_points - a.ranking_points ||
+    b.score - a.score ||
+    b.captures - a.captures ||
+    b.kd - a.kd ||
+    a.nickname.localeCompare(b.nickname)
+  );
+}
+
+/**
+ * Identifica EMPATES ABSOLUTOS na classificação já ordenada: linhas cuja
+ * comparação oficial com um vizinho retorna zero. Usado apenas para
+ * apresentação (selo informativo); nunca altera a ordem.
+ */
+export function findAbsoluteTies<T extends OfficialRankingRow & { player_id: string }>(rows: T[]): Set<string> {
+  const ties = new Set<string>();
+  for (let i = 1; i < rows.length; i++) {
+    if (compareOfficialRanking(rows[i - 1]!, rows[i]!) === 0) {
+      ties.add(rows[i - 1]!.player_id);
+      ties.add(rows[i]!.player_id);
+    }
+  }
+  return ties;
+}
+
+/**
  * Heatmap DEA: intensidade relativa (0..1) do valor dentro da própria coluna.
  * Retorna null quando o valor é o piso/zero (exibido em tom neutro).
  */
