@@ -24,3 +24,5 @@
 - Monthly preview/approval/publication default to denied unless an explicitly authorized staging project is identified separately from production in server configuration. Why: the preview can share production and must never become an implicit testing target.
 - Monthly deployment authorization uses a reviewed server-only registry and pinned production identity, never environment declarations alone. Why: mislabeling production as staging must not authorize publication.
 - Monthly pagination uses reviewed unique keys, including composite snapshot keys, and deduplicates scope batches. Why: offset pages must not silently omit or duplicate facts.
+
+- Monthly provider tests use the installed official Start compiler and real authentication middleware, with external services simulated; run them with tests/monthly-functions.vitest.config.ts separately. Why: raw Vitest imports do not represent transformed server functions.

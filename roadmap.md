@@ -1,12 +1,14 @@
 # DEA — Roadmap
 
 ## Etapa 2 — correções e validação (30/10, 19:12 UTC)
-- [ ] Paginação determinística e testes acima de 1.000 registros/lotes
-- [ ] Identidade autorizada independente e HTTPS; manter homologação bloqueada
-- [ ] Comprovar ranking/desempates existentes sem fórmula paralela; avaliar SQL sem alterá-la
-- [ ] Investigar/testar caminho real das Server Functions e documentar limitações de autenticação
-- [ ] Leitura oficial após publicação exclusivamente artificial e revertida
-- [ ] Relatório de encerramento e nova revisão; nenhuma operação real/Etapa 3
+- [x] Paginação determinística e testes acima de 1.000 registros/lotes
+- [x] Identidade autorizada independente e HTTPS; manter homologação bloqueada
+- [x] Comprovar ranking/desempates existentes sem fórmula paralela; avaliar SQL sem alterá-la
+- [x] Investigar/testar caminho real das Server Functions e documentar limitações de autenticação
+- [x] Leitura oficial após publicação exclusivamente artificial e revertida
+- [x] Relatório de encerramento e nova revisão; nenhuma operação real/Etapa 3
+
+- [ ] Bloqueado: autenticação hospedada, HTTP/UI completo e prévias reais dependem de homologação isolada autorizada; SQL adicional exige nova revisão.
 
 ## Etapa 2 — Server Functions mensais (30/10, 18:29 UTC)
 - [x] Diagnosticar arquitetura, contrato v6 e dependências de homologação antes do código
