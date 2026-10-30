@@ -81,6 +81,7 @@
 - [x] Pausar migração mensal; segurança das noites já aplicada com sucesso.
 - [x] Revisar SQL conforme 6 pontos do usuário (proteção integral, exposição admin, fingerprint, completude, imutabilidade de fatos, dependências).
 - [x] Testar versão revisada em PostgreSQL isolado (EXIT=0).
-- [ ] Apresentar SQL revisado e aguardar aprovação antes de aplicar migração mensal.
+- [x] v4: stats_version IS DISTINCT FROM nos seis conjuntos; resultado mensal preso à prévia (hash) e reconciliado com noites oficiais; 73 verificações isoladas.
+- [ ] Aguardar confirmação final do usuário antes de aplicar a migração mensal.
 - [ ] Após aprovação: aplicar migração mensal, integrar leitura pública (snapshot oficial vs provisório), fechamento admin, validação com contas reais.
 - [ ] NÃO autorizado: snapshots mensais reais, fechar meses, capturar fatos históricos de humilhações, alterar datas/reconstruir noites.
