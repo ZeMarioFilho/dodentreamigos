@@ -37,8 +37,9 @@ def full_payload():
  h=dict(period_label='AGOSTO 2026',total_nights=1,total_maps=1,total_rounds=0,total_players=3,total_kills=0,total_team_kills=0,total_captures=0,total_capblocks=0,total_conquests=0)
  return h,r
 def lj(v): return "'"+json.dumps(v).replace("'","''")+"'::jsonb"
-def v5_publish(mo,actor,fingerprint,h,r):
- return f"SELECT dea_publish_month('{mo}',{actor},(SELECT dea_approve_month_preview('{mo}',{actor},'{fingerprint}',dea_month_payload_hash({lj(h)},{lj(r)}),{lj(h)},{lj(r)})),{lj(h)},{lj(r)})"
+def v5_publish(mo,actor,fingerprint,h,r,raw_fp=None):
+ fpx=raw_fp or f"'{fingerprint}'"
+ return f"SELECT dea_publish_month('{mo}',{actor},(SELECT dea_approve_month_preview('{mo}',{actor},{fpx},dea_month_payload_hash({lj(h)},{lj(r)}),{lj(h)},{lj(r)})),{lj(h)},{lj(r)})"
 sql(f"INSERT INTO user_roles VALUES('{a}','admin'); INSERT INTO players(id) VALUES('{p1}'),('{p2}'),('{p3}'); INSERT INTO maps(id) VALUES('{uid(9)}'); INSERT INTO game_sessions(id,game_date) VALUES('{s}','2026-08-10'); INSERT INTO map_sessions(id,game_session_id,map_id) VALUES('{m}','{s}','{uid(9)}'); INSERT INTO rounds(id,map_session_id,winner_team) VALUES('{r1}','{m}','allies'),('{r2}','{m}','axis');")
 # Three players; p3 ends spectator even though initial team is allies; p1 switches armies.
 for i,(r,p,team,end) in enumerate([(r1,p1,'allies','allies'),(r1,p2,'axis','axis'),(r1,p3,'allies','spectator'),(r2,p1,'allies','axis'),(r2,p2,'axis','allies')]):

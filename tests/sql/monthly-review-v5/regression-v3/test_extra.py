@@ -12,7 +12,7 @@ check('arbitrary custom flag cannot bypass control',"SET ROLE service_role; SET 
 sql(f"SET ROLE service_role; SELECT dea_monthly_reopen('{month}','{a}','coverage verification')")
 header,rows=full_payload()
 for t in ['round_player_stats','round_team_stats','map_session_player_stats','map_session_team_stats','game_session_player_stats','game_session_team_stats']:
- check('publisher rejects missing '+t,f"BEGIN; ALTER TABLE {t} DISABLE TRIGGER USER; DELETE FROM {t} WHERE id=(SELECT id FROM {t} LIMIT 1); ALTER TABLE {t} ENABLE TRIGGER USER; {v5_publish(month,"'"+a+"'",sql(f"SELECT dea_month_fingerprint('{month}')"),header,rows)}; COMMIT",fail='Cobertura diária incompleta')
+ check('publisher rejects missing '+t,f"BEGIN; ALTER TABLE {t} DISABLE TRIGGER USER; DELETE FROM {t} WHERE id=(SELECT id FROM {t} LIMIT 1); ALTER TABLE {t} ENABLE TRIGGER USER; {v5_publish(month,"'"+a+"'",None,header,rows,raw_fp=f"dea_month_fingerprint('{month}')")}; COMMIT",fail='Cobertura diária incompleta')
 check('rejected six publications preserve two versions',"SELECT count(*) FROM monthly_snapshots",2)
 # Opposite race ordering: an open-night fact INSERT owns the shared month lock first.
 ss=uid(200)
