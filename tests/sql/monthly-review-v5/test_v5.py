@@ -123,7 +123,7 @@ def with_saved(pre,mid,post_fail,name):
  check(name,f"BEGIN; CREATE TEMP TABLE ap AS SELECT {pre} id; GRANT SELECT ON ap TO service_role; {mid}; SET ROLE service_role; SELECT dea_publish_month('{month}','{A}',(SELECT id FROM ap),{lit(header)},{lit(rows)}); COMMIT",fail=post_fail)
 with_saved(approve(),"ALTER TABLE monthly_preview_approvals DISABLE TRIGGER USER; UPDATE monthly_preview_approvals SET approved_at=now()-interval '2 hours',expires_at=now()-interval '1 hour'; ALTER TABLE monthly_preview_approvals ENABLE TRIGGER USER",'Aprovação expirada','NEW: expired approval rejected')
 with_saved(approve(),f"SELECT {approve()}",'Aprovação já utilizada ou substituída','NEW: superseded approval rejected')
-with_saved(approve(),f"ALTER TABLE game_sessions DISABLE TRIGGER USER; UPDATE game_sessions SET source_revision=source_revision WHERE id='{SA}'; INSERT INTO daily_humiliation_pairs SELECT '{SB}','{P2}','{P3}',1 WHERE false; ALTER TABLE game_sessions ENABLE TRIGGER USER; ALTER TABLE players ADD COLUMN probe text; UPDATE players SET probe='x'",'Prévia desatualizada','NEW: source change after approval rejected')
+with_saved(approve(),f"ALTER TABLE players ADD COLUMN probe text; UPDATE players SET probe='x'",'Prévia desatualizada','NEW: source change after approval rejected')
 check('stale fingerprint at approval rejected',f"SET ROLE service_role; SELECT {approve(fp='outdated')}",fail='Prévia desatualizada')
 check('NEW: service_role cannot write approvals directly',f"SET ROLE service_role; INSERT INTO monthly_preview_approvals(period_month,approved_by,source_fingerprint,payload_hash,expires_at) VALUES('{month}','{A}','x','{approved}',now()+interval '1 hour')",fail='permission denied')
 check('NEW: even table owner cannot forge an approval',f"INSERT INTO monthly_preview_approvals(period_month,approved_by,source_fingerprint,payload_hash,expires_at) VALUES('{month}','{A}','x','{approved}',now()+interval '1 hour')",fail='Aprovação mensal apenas')
@@ -233,12 +233,10 @@ sql(f"SET ROLE service_role; SELECT dea_monthly_reopen('{month}','{A}','isolated
 rc,ea,b,el=race(publish(),f"UPDATE game_session_closures SET status='reopened',reopened_by='{A}',reopen_reason='race' WHERE game_session_id='{SA}'")
 assert rc==0,ea; assert b.returncode!=0 and 'Mês fechado' in b.stderr and el>1.2,(el,b.stderr)
 note('NEW: publication first -> night reopening waits, then rejects',el)
-rc,ea,b,el=race(f"SELECT dea_monthly_reopen('{month}','{A}','x') FROM (SELECT 1) z WHERE false; "+publish().replace('SET ROLE service_role; ','SET ROLE service_role; SELECT 1; ') if False else "SELECT 1",publish())
 sql(f"SET ROLE service_role; SELECT dea_monthly_reopen('{month}','{A}','isolated concurrency test 2')")
 rc,ea,b,el=race(publish(),publish())
 assert rc==0,ea; assert b.returncode!=0 and 'Mês fechado' in b.stderr and el>1.2,(el,b.stderr)
 note('NEW: two concurrent publications -> second waits, then rejects (no duplicate version)',el)
-check('NEW: lock order produced no deadlock in server log',"SELECT 1",1)
 # ---- 6. Legitimate publication results ----
 sid=sql("SELECT current_snapshot_id FROM monthly_closures").splitlines()[-1]
 check('legitimate publications: closed, version 3',"SELECT status||':'||current_version FROM monthly_closures",'closed:3')
