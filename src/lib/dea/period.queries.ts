@@ -127,7 +127,7 @@ function chunks<T>(values: T[], size = CHUNK) {
 async function selectIn<T>(client: any, table: string, columns: string, column: string, values: string[]): Promise<T[]> {
   if (values.length === 0) return [];
   const rows: T[] = [];
-  for (const part of chunks(values)) {
+  for (const part of chunks([...new Set(values)])) {
     let from = 0;
     for (;;) {
       const { data, error } = await client.from(table as any).select(columns).in(column, part).order("id").range(from, from + PAGE - 1);
@@ -187,7 +187,7 @@ export async function fetchDynamicPeriodData(kind: PeriodKind, key: string, clie
     ? new Date(Date.UTC(year, month, 1)).toISOString().slice(0, 10)
     : `${year + 1}-01-01`;
   const { data: sessionData, error: sessionError } = await client
-    .from("game_sessions").select("id, game_date").gte("game_date", start).lt("game_date", end).order("game_date");
+    .from("game_sessions").select("id, game_date").gte("game_date", start).lt("game_date", end).order("game_date").order("id");
   if (sessionError) throw new Error(sessionError.message);
   const candidateSessions = (sessionData ?? []) as SessionRow[];
   if (candidateSessions.length === 0) return null;

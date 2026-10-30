@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { allowsMonthlyWrites, approvalInput, monthBounds, monthInput, monthState, publicationInput, verifyApproval } from "./monthly.contracts";
 const staging = { environment: "staging", enabled: "true", projectId: "isolated", stagingProjectId: "isolated", productionProjectId: "production", url: "https://isolated.supabase.co" };
+const policy = { productionProjectId: "production", authorizedStagingProjectIds: ["isolated"] };
 const approval = { approved_by: "admin-a", period_month: "2026-09-01", expires_at: "2026-10-30T18:30:00Z", consumed_at: null, superseded_at: null };
 describe("monthly administrative contract", () => {
   it("denies unconfigured publication", () => expect(allowsMonthlyWrites({})).toBe(false));
@@ -8,7 +9,7 @@ describe("monthly administrative contract", () => {
   it("requires a known production identity", () => expect(allowsMonthlyWrites({ ...staging, productionProjectId: undefined })).toBe(false));
   it("denies a mismatched URL", () => expect(allowsMonthlyWrites({ ...staging, url: "https://production.supabase.co" })).toBe(false));
   it("denies a browser/environment-only toggle", () => expect(allowsMonthlyWrites({ environment: "staging", enabled: "true" })).toBe(false));
-  it("accepts explicitly isolated staging only", () => expect(allowsMonthlyWrites(staging)).toBe(true));
+  it("accepts independently authorized staging only", () => expect(allowsMonthlyWrites(staging, policy)).toBe(true));
   it("rejects actor and totals from browser", () => expect(() => monthInput.parse({ month: "2026-09", userId: "admin", total_kills: 99 })).toThrow());
   it("rejects official payload during approval", () => expect(() => approvalInput.parse({ month: "2026-09", fingerprint: "a".repeat(64), seenHash: "b".repeat(64), rows: [] })).toThrow());
   it("publication accepts only approval ID", () => expect(() => publicationInput.parse({ approvalId: "00000000-0000-4000-8000-000000000001", month: "2026-09", hash: "a".repeat(64) })).toThrow());

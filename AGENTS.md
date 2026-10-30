@@ -22,3 +22,7 @@
 - Monthly state changes run only through a no-login definer role, and month guards cover every source link before night guards. Why: privileged callers must not forge versions or bypass closed months through reopened nights.
 - Monthly preview assembly reuses period/map assemblers; approval accepts only month and comparison tokens, and publication accepts only an approval ID. Why: browser input must never determine official results or the approval actor.
 - Monthly preview/approval/publication default to denied unless an explicitly authorized staging project is identified separately from production in server configuration. Why: the preview can share production and must never become an implicit testing target.
+- Monthly deployment authorization uses a reviewed server-only registry and pinned production identity, never environment declarations alone. Why: mislabeling production as staging must not authorize publication.
+- Monthly pagination uses reviewed unique keys, including composite snapshot keys, and deduplicates scope batches. Why: offset pages must not silently omit or duplicate facts.
+
+- Monthly provider tests use the installed official Start compiler and real authentication middleware, with external services simulated; run them with tests/monthly-functions.vitest.config.ts separately. Why: raw Vitest imports do not represent transformed server functions.

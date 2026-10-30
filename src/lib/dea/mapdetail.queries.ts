@@ -25,14 +25,15 @@ const FIELDS = ["rounds_played", "victory", "victory_bonus", "captures", "capblo
 
 export async function fetchMapDetail(mapSessionIds: string[], client: any = supabase): Promise<MapDetailRow[]> {
   const raw: any[] = [];
-  for (let i = 0; i < mapSessionIds.length; i += 100) {
+  const uniqueIds = [...new Set(mapSessionIds)];
+  for (let i = 0; i < uniqueIds.length; i += 100) {
     for (let from = 0; ; from += 1000) {
     const { data, error } = await client
       .from("map_session_player_stats")
       .select(
         "map_session_id, player_id, team, rounds_played, victory, victory_bonus, captures, capblocks, kills, deaths, team_kills, players(nickname, display_name, avatar_url, dea_name, dea_start_year, player_avatars(image_url))",
       )
-      .in("map_session_id", mapSessionIds.slice(i, i + 100))
+      .in("map_session_id", uniqueIds.slice(i, i + 100))
       .order("id").range(from, from + 999);
     if (error) throw new Error(error.message);
     raw.push(...(data ?? []));

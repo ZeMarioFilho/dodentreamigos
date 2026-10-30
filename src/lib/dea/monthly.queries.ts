@@ -1,12 +1,13 @@
 import type { PeriodData } from "./period.queries";
 import type { MapDetailRow } from "./mapdetail.queries";
 import { buildHumiliationMatrix } from "./period.rules";
+import { orderMonthlyQuery } from "./monthly.pagination";
 
 type Client = any;
 export async function monthlyRows(client: Client, table: string, snapshotId: string) {
   const rows: any[] = [];
   for (let from = 0; ; from += 1000) {
-    const { data, error } = await client.from(table).select("*").eq("snapshot_id", snapshotId).range(from, from + 999);
+    const { data, error } = await orderMonthlyQuery(client.from(table).select("*").eq("snapshot_id", snapshotId), table).range(from, from + 999);
     if (error) throw new Error(error.message);
     rows.push(...(data ?? []));
     if ((data ?? []).length < 1000) return rows;

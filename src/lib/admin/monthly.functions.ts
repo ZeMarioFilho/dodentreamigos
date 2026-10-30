@@ -2,14 +2,15 @@ import { createServerFn } from "@tanstack/react-start";
 import { setResponseHeader } from "@tanstack/react-start/server";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 import { assertAdmin } from "./auth.functions";
-import { allowsMonthlyWrites, approvalInput, monthInput, publicationInput, verifyApproval } from "./monthly.contracts";
+import { approvalInput, monthInput, publicationInput, verifyApproval } from "./monthly.contracts";
 
 function environment() {
   // Called exclusively inside authenticated handlers; never returned to the browser.
   return { environment: process.env["DEA_MONTHLY_ENVIRONMENT"], enabled: process.env["DEA_MONTHLY_PUBLICATION_ENABLED"], projectId: process.env["SUPABASE_PROJECT_ID"], stagingProjectId: process.env["DEA_MONTHLY_STAGING_PROJECT_ID"], productionProjectId: process.env["DEA_MONTHLY_PRODUCTION_PROJECT_ID"], url: process.env["SUPABASE_URL"] };
 }
-function requireStaging() {
-  if (!allowsMonthlyWrites(environment())) throw new Error("Aprovação e publicação bloqueadas: homologação isolada não autorizada ou não configurada.");
+async function requireStaging() {
+  const { requireMonthlyStaging } = await import("./monthly.environment.server");
+  requireMonthlyStaging(environment());
 }
 
 export const getMonthlySituation = createServerFn({ method: "POST" })
@@ -19,7 +20,8 @@ export const getMonthlySituation = createServerFn({ method: "POST" })
     setResponseHeader("Cache-Control", "private, no-store");
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
     const { consultMonth, MonthlyError } = await import("./monthly.server");
-    const writesEnabled = allowsMonthlyWrites(environment());
+    const { monthlyWritesEnabled } = await import("./monthly.environment.server");
+    const writesEnabled = monthlyWritesEnabled(environment());
     try {
       const { sources, ...situation } = await consultMonth(supabaseAdmin, data.month);
       return { available: true as const, writesEnabled, situation, dependency: null };
@@ -35,7 +37,7 @@ export const generateMonthlyPreview = createServerFn({ method: "POST" })
     await assertAdmin(context);
     setResponseHeader("Cache-Control", "private, no-store");
     // Historical previews are permitted only on the explicitly isolated target.
-    requireStaging();
+    await requireStaging();
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
     const { buildMonthlyPreview } = await import("./monthly.server");
     try {
@@ -53,7 +55,7 @@ export const approveMonthlyPreview = createServerFn({ method: "POST" })
   .handler(async ({ data, context }) => {
     const actor = await assertAdmin(context);
     setResponseHeader("Cache-Control", "private, no-store");
-    requireStaging();
+    await requireStaging();
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
     const { buildMonthlyPreview, rpc } = await import("./monthly.server");
     const p = await buildMonthlyPreview(supabaseAdmin, data.month);
@@ -70,7 +72,7 @@ export const publishMonthlyClosure = createServerFn({ method: "POST" })
   .handler(async ({ data, context }) => {
     const actor = await assertAdmin(context);
     setResponseHeader("Cache-Control", "private, no-store");
-    requireStaging();
+    await requireStaging();
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
     const { buildMonthlyPreview, rpc } = await import("./monthly.server");
     const { data: approval, error } = await (supabaseAdmin as any).from("monthly_preview_approvals").select("*").eq("id", data.approvalId).single();

@@ -3,6 +3,7 @@ import { fetchMapDetail } from "@/lib/dea/mapdetail.queries";
 import { buildHumiliationMatrix } from "@/lib/dea/period.rules";
 import { STATS_VERSION } from "@/lib/dea/snapshots";
 import { monthBounds, monthState, SNAPSHOT_SETS } from "./monthly.contracts";
+import { orderMonthlyQuery } from "@/lib/dea/monthly.pagination";
 
 type Client = any;
 // Explicit fields keep the reviewed (not yet generated) schema local to this adapter.
@@ -24,7 +25,8 @@ async function rows(query: () => any): Promise<Row[]> {
 }
 export async function scopedRows(client: Client, table: string, column: string, ids: string[]) {
   const out: Row[] = [];
-  for (let i = 0; i < ids.length; i += 100) out.push(...await rows(() => client.from(table).select("*").in(column, ids.slice(i, i + 100)).order(column)));
+  const uniqueIds = [...new Set(ids)];
+  for (let i = 0; i < uniqueIds.length; i += 100) out.push(...await rows(() => orderMonthlyQuery(client.from(table).select("*").in(column, uniqueIds.slice(i, i + 100)), table, column)));
   return out;
 }
 export async function consultMonth(client: Client, month: string) {
@@ -41,8 +43,8 @@ export async function consultMonth(client: Client, month: string) {
     scopedRows(client, "daily_humiliation_manifests", "game_session_id", ids),
     scopedRows(client, "daily_humiliation_pairs", "game_session_id", ids),
     rows(() => client.from("monthly_closures").select("*").eq("period_month", start).order("id")),
-    rows(() => client.from("monthly_snapshots").select("id,version,stats_version,approved_at,total_nights").eq("period_month", start).order("version")),
-    rows(() => client.from("monthly_closure_history").select("operation,created_at,reason,snapshot_id").eq("period_month", start).order("created_at")),
+    rows(() => client.from("monthly_snapshots").select("id,version,stats_version,approved_at,total_nights").eq("period_month", start).order("version").order("id")),
+    rows(() => client.from("monthly_closure_history").select("operation,created_at,reason,snapshot_id").eq("period_month", start).order("created_at").order("id")),
     ...SNAPSHOT_SETS.map(t => scopedRows(client, t, "game_session_id", ids)),
   ]);
   const issues: string[] = [];
