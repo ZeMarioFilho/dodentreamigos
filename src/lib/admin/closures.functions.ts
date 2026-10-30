@@ -3,6 +3,7 @@ import { z } from "zod";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 import { assertAdmin } from "@/lib/admin/auth.functions";
 import { STATS_VERSION } from "@/lib/dea/snapshots";
+import { requireClosedNight } from "@/lib/dea/integrity";
 
 /**
  * DEA Admin — Fechamento das noites.
@@ -234,7 +235,7 @@ export const getClosureSummary = createServerFn({ method: "POST" })
 export const closeGameSession = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .inputValidator((data) =>
-    z.object({ gameSessionId: z.string().uuid(), confirm: z.literal(true) }).parse(data),
+    z.object({ gameSessionId: z.string().uuid(), confirm: z.literal(true), reason: z.string().trim().min(1).max(2000) }).parse(data),
   )
   .handler(async ({ data, context }) => {
     const adminId = await assertAdmin(context);
@@ -296,7 +297,7 @@ export const reopenGameSession = createServerFn({ method: "POST" })
       .select("id, status")
       .eq("game_session_id", data.gameSessionId)
       .maybeSingle();
-    if (!existing) throw new Error("Esta noite não está fechada.");
+    requireClosedNight(existing?.status);
 
     const { data: row, error } = await supabaseAdmin
       .from("game_session_closures")
@@ -304,8 +305,10 @@ export const reopenGameSession = createServerFn({ method: "POST" })
         status: "reopened",
         reopened_at: new Date().toISOString(),
         reopened_by: adminId,
+        reopen_reason: data.reason,
       })
       .eq("game_session_id", data.gameSessionId)
+      .eq("status", "closed")
       .select()
       .maybeSingle();
     if (error) throw new Error(`Falha ao reabrir a noite: ${error.message}`);
