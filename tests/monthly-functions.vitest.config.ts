@@ -19,6 +19,7 @@ export default defineConfig(async () => {
       async transform(_code: string, id: string) {
         if (!id.endsWith("/monthly.functions.ts") && !id.endsWith("/auth.functions.ts")) return;
         const result = await compiler.compile({ code: await readFile(id, "utf8"), id: `${id}?tss-serverfn-split` });
+        if (id.endsWith("/auth.functions.ts")) return result?.code + "\nexport { assertAdmin };";
         return result?.code;
       },
     }],
