@@ -77,7 +77,7 @@
 - [x] Bebas Neue nos destaques e Roboto Mono nas estatísticas e nicks; Dia/Mês/Ano conferidos em 1492/1155/390 px, sem rolagem lateral ou erros de página; 5 testes passaram e compilação OK
 
 ## Etapa 2 — revisão do usuário (30/10)
-- [ ] Revisão adicional: proteger todos os caminhos mensais e INSERT de fatos; fingerprint completo; comprovar seis coberturas e transições em PostgreSQL isolado; entregar SQL integral v3 sem aplicação em produção.
+- [x] Revisão adicional: proteger todos os caminhos mensais e INSERT de fatos; fingerprint completo; comprovar seis coberturas e transições em PostgreSQL isolado; entregar SQL integral v3 sem aplicação em produção (145 verificações isoladas).
 - [x] Pausar migração mensal; segurança das noites já aplicada com sucesso.
 - [x] Revisar SQL conforme 6 pontos do usuário (proteção integral, exposição admin, fingerprint, completude, imutabilidade de fatos, dependências).
 - [x] Testar versão revisada em PostgreSQL isolado (EXIT=0).
