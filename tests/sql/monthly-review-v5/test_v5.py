@@ -158,7 +158,7 @@ tamper('night order',lambda h,r:r['monthly_snapshot_sessions'][0].update(positio
 for k,lab in [('total_maps','mapas'),('total_rounds','partidas'),('total_kills','matou'),('total_team_kills','matou amigo'),('total_captures','capturas'),('total_capblocks','bloqueios'),('total_conquests','conquistas')]:
  tamper('header '+k,lambda h,r,k=k:h.update({k:h[k]+1}),'cabeçalho: '+lab)
 tamper('header label',lambda h,r:h.update(period_label='OUTUBRO 2026'),'cabeçalho: rótulo')
-tamper('NEW: header total_players NULL',lambda h,r:h.update(total_players=None),'Totais mensais divergentes')
+tamper('NEW: header total_players NULL',lambda h,r:h.update(total_players=None),'violates not-null constraint')
 tamper('conquerors total',lambda h,r:r['monthly_snapshot_conquerors'][0].update(quantity=9),'conquistadores: jogador ou quantidade')
 tamper('humiliations total',lambda h,r:r['monthly_snapshot_humiliations'][0].update(quantity=9),'humilhações: pares')
 tamper('trend kills',lambda h,r:r['monthly_snapshot_trend'][0].update(kills=1),'tendência: noites e indicadores')
