@@ -99,7 +99,7 @@ export const reprocessSourceFile = createServerFn({ method: "POST" })
     z.object({ sourceFileId: z.string().uuid(), confirm: z.literal(true) }).parse(data),
   )
   .handler(async ({ data, context }) => {
-    await assertAdmin(context);
+    const actorId = await assertAdmin(context);
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
 
     const t0 = Date.now();
@@ -115,6 +115,11 @@ export const reprocessSourceFile = createServerFn({ method: "POST" })
     if (!file.storage_path)
       return { status: "error" as const, error: "Arquivo sem log original preservado no Storage.", finishedAt: finishedAt() };
 
+    if (!file.game_session_id) throw new Error("Arquivo sem noite associada.");
+    const { beginNightOperation, finishNightOperation } = await import("./integrity.server");
+    const operationId = await beginNightOperation(supabaseAdmin, file.game_session_id, actorId, "reprocess");
+    let succeeded = false;
+    try {
     // 1. Ler o objeto original (somente leitura, sem alterar o Storage).
     let content: string;
     try {
@@ -235,6 +240,7 @@ export const reprocessSourceFile = createServerFn({ method: "POST" })
       }
     }
 
+    succeeded = !rebuildError;
     return {
       status: (rebuildError ? "partial" : "success") as "partial" | "success",
       sourceFileId: file.id,
@@ -251,4 +257,5 @@ export const reprocessSourceFile = createServerFn({ method: "POST" })
       finishedAt: finishedAt(),
       durationMs: Date.now() - t0,
     };
+    } finally { await finishNightOperation(supabaseAdmin, operationId, succeeded); }
   });

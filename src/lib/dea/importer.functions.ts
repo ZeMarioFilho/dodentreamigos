@@ -349,7 +349,7 @@ export const importLogPair = createServerFn({ method: "POST" })
     fileB: fileInput,
   }).parse(data))
   .handler(async ({ data, context }) => {
-    await assertAdmin(context);
+    const actorId = await assertAdmin(context);
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
 
     const t0 = Date.now();
@@ -386,6 +386,10 @@ export const importLogPair = createServerFn({ method: "POST" })
 
     const ctxBase = { gameSessionId: resolved.gameSessionId, mapSessionId: resolved.mapSessionId };
 
+    const { beginNightOperation, finishNightOperation } = await import("./integrity.server");
+    const operationId = await beginNightOperation(supabaseAdmin, resolved.gameSessionId, actorId, "import");
+    let succeeded = false;
+    try {
     // 2. Ingestão A → 3. Ingestão B
     const resultA = await ingestFile(supabaseAdmin, data.fileA, { ...ctxBase, fileNumber: 1, role: 'A' });
     steps.push({ step: 'ingestao_A', status: resultA.status, detail: resultA.error });
@@ -423,6 +427,7 @@ export const importLogPair = createServerFn({ method: "POST" })
           ? 'success'
           : 'duplicate';
 
+    succeeded = pairStatus === "success" || pairStatus === "duplicate";
     return {
       status: pairStatus,
       mapCode: resolved.mapCode,
@@ -441,6 +446,7 @@ export const importLogPair = createServerFn({ method: "POST" })
       steps,
       totalMs: Date.now() - t0,
     };
+    } finally { await finishNightOperation(supabaseAdmin, operationId, succeeded); }
   });
 
 /**
