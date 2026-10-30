@@ -20,3 +20,4 @@
 - Daily snapshot publication uses a single database transaction with source revision checks; closed-night guards apply in the database even to service-role writes. Why: partial publication and silent historical mutation must be impossible.
 - Monthly integration must reuse the existing period/map assemblers and visual components with relational immutable versions. Why: official monthly snapshots must reproduce current calculations without a parallel scoring engine.
 - Monthly state changes run only through a no-login definer role, and month guards cover every source link before night guards. Why: privileged callers must not forge versions or bypass closed months through reopened nights.
+- Monthly publication payloads are built on the server, bound to the approved preview hash, and reconciled in the database against closed nights; the browser sends only month, fingerprint and preview hash. Why: browser input must never become an official result.
