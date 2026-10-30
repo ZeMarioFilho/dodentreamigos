@@ -22,6 +22,6 @@ export default defineConfig(async () => {
         return result?.code;
       },
     }],
-    test: { environment: "node", include: ["src/lib/admin/monthly.functions.test.ts"], server: { deps: { inline: [/@tanstack\//] } } },
+    test: { environment: "node", include: ["src/lib/admin/monthly.functions.provider.ts"], server: { deps: { inline: [/@tanstack\//] } } },
   };
 });
