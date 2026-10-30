@@ -18,8 +18,7 @@ export default defineConfig(async () => {
     plugins: [{ name: "monthly-official-start-provider", enforce: "pre" as const,
       async transform(_code: string, id: string) {
         if (!id.endsWith("/monthly.functions.ts") && !id.endsWith("/auth.functions.ts")) return;
-        const result = await compiler.compile({ code: await readFile(id, "utf8"), id: `${id}?tss-serverfn-split` });
-        if (id.endsWith("/auth.functions.ts")) return result?.code + "\nexport { assertAdmin };";
+        const result = await compiler.compile({ code: await readFile(id, "utf8"), id: id.endsWith("/monthly.functions.ts") ? `${id}?tss-serverfn-split` : id });
         return result?.code;
       },
     }],
