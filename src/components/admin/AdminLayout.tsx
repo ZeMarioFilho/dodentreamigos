@@ -14,6 +14,7 @@ import {
 
   BarChart3,
   Lock,
+  CalendarDays,
   Users,
   Crosshair,
   Map as MapIcon,
@@ -31,6 +32,7 @@ type AdminRoute =
   | "/admin/reprocessamento"
   | "/admin/snapshots"
   | "/admin/fechamento"
+  | "/admin/fechamento-mensal"
   | "/admin/jogadores"
   | "/admin/armas"
   | "/admin/avatares-militares"
@@ -55,6 +57,7 @@ const GROUPS: { title: string; items: { to: AdminRoute; label: string; icon: typ
     items: [
       { to: "/admin/snapshots", label: "Consolidação", icon: BarChart3 },
       { to: "/admin/fechamento", label: "Fechamento das Noites", icon: Lock },
+      { to: "/admin/fechamento-mensal", label: "Fechamento Mensal", icon: CalendarDays },
     ],
   },
   {
