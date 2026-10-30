@@ -235,7 +235,7 @@ export const getClosureSummary = createServerFn({ method: "POST" })
 export const closeGameSession = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .inputValidator((data) =>
-    z.object({ gameSessionId: z.string().uuid(), confirm: z.literal(true), reason: z.string().trim().min(1).max(2000) }).parse(data),
+    z.object({ gameSessionId: z.string().uuid(), confirm: z.literal(true) }).parse(data),
   )
   .handler(async ({ data, context }) => {
     const adminId = await assertAdmin(context);
@@ -286,7 +286,7 @@ export const closeGameSession = createServerFn({ method: "POST" })
 export const reopenGameSession = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .inputValidator((data) =>
-    z.object({ gameSessionId: z.string().uuid(), confirm: z.literal(true) }).parse(data),
+    z.object({ gameSessionId: z.string().uuid(), confirm: z.literal(true), reason: z.string().trim().min(1).max(2000) }).parse(data),
   )
   .handler(async ({ data, context }) => {
     const adminId = await assertAdmin(context);

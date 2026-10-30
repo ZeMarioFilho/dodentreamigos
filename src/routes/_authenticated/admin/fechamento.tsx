@@ -19,6 +19,11 @@ import { Button } from "@/components/ui/button";
 
 export const Route = createFileRoute("/_authenticated/admin/fechamento")({
   component: AdminClosurePage,
+  head: () => ({ meta: [
+    { title: "Fechamento das Noites | DEA" }, { name: "description", content: "Revisão e fechamento administrativo das noites DEA." },
+    { property: "og:title", content: "Fechamento das Noites | DEA" }, { property: "og:description", content: "Revisão e fechamento administrativo das noites DEA." },
+    { property: "og:type", content: "website" }, { name: "twitter:card", content: "summary_large_image" },
+  ] }),
 });
 
 const STATUS_LABEL: Record<ClosureStatus, { label: string; tone: AdminTone }> = {
@@ -41,6 +46,7 @@ function AdminClosurePage() {
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const [checked, setChecked] = useState(false);
   const [reopenOpen, setReopenOpen] = useState(false);
+  const [reopenReason, setReopenReason] = useState("");
   const [running, setRunning] = useState(false);
   const [generating, setGenerating] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -105,7 +111,7 @@ function AdminClosurePage() {
     setRunning(true);
     setError(null);
     try {
-      await reopenFn({ data: { gameSessionId: selectedId, confirm: true } });
+      await reopenFn({ data: { gameSessionId: selectedId, confirm: true, reason: reopenReason } });
       setReopenOpen(false);
       await refresh();
     } catch (err: any) {
@@ -241,7 +247,7 @@ function AdminClosurePage() {
                 <div className="max-h-72 overflow-y-auto whitespace-pre-wrap rounded border border-slate-800 bg-slate-950/60 p-3 text-xs leading-relaxed text-slate-200">
                   {recap.data.recap.content}
                 </div>
-                <Button variant="outline" onClick={handleGenerateRecap} disabled={generating}>
+                <Button variant="outline" onClick={handleGenerateRecap} disabled={generating || s.status === "closed"}>
                   {generating ? "Gerando..." : "Regenerar Resenha"}
                 </Button>
               </div>
@@ -282,8 +288,11 @@ function AdminClosurePage() {
                       Esta noite já foi fechada e seus resultados são considerados oficiais. Reabrir permitirá
                       reconstruir e recalcular seus dados.
                     </p>
+                    <label className="block text-sm text-muted-foreground">Justificativa
+                      <textarea aria-label="Justificativa da reabertura" value={reopenReason} onChange={(e) => setReopenReason(e.target.value)} className="mt-1 block w-full rounded border border-border bg-background p-2 text-foreground" />
+                    </label>
                     <div className="flex gap-2">
-                      <Button onClick={handleReopen} disabled={running}>
+                      <Button onClick={handleReopen} disabled={running || !reopenReason.trim()}>
                         {running ? "Reabrindo..." : "Confirmar reabertura"}
                       </Button>
                       <Button variant="ghost" onClick={() => setReopenOpen(false)} disabled={running}>
