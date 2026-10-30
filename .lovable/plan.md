@@ -1,70 +1,37 @@
-# Etapa 2 — Fechamento mensal e proteção dos resultados DEA
+# Etapa 2 — Server Functions do Fechamento Mensal
 
-## Objetivo e limites
-Implementar o fechamento mensal versionado, proteger noites fechadas e preservar a página mensal existente, sem mudar pontuação ou desempates.
+## Diagnóstico da arquitetura encontrada
+- As operações administrativas usam `createServerFn`, `requireSupabaseAuth` e `assertAdmin(context)`; este último consulta `has_role` com o usuário da sessão validada. O cliente privilegiado é importado somente dentro do servidor, após a autorização.
+- Rotas administrativas ficam em `src/routes/_authenticated/admin/`. A proteção visual de administrador está em `admin/route.tsx`; cada operação também precisa validar o administrador no servidor.
+- `src/start.ts` já anexa o token da sessão, protege chamadas contra CSRF e trata falhas inesperadas. As páginas usam TanStack Query e invalidam consultas após confirmação das operações.
+- Reutilização estatística: `src/lib/dea/period.queries.ts` contém `fetchPeriodData` e `fetchDynamicPeriodData`; `mapdetail.queries.ts` contém `fetchMapDetail`; `period.rules.ts` contém `buildHumiliationMatrix`, `cumulativePoints`, K/D, médias e pontuação. `STATS_VERSION` está em `snapshots.ts`.
+- `closures.functions.ts` e `recaps.functions.ts`, em `src/lib/admin/`, são os padrões operacionais existentes. `recap.queries.ts` apenas lê a resenha diária; não será transformado em gerador mensal.
+- `monthly.queries.ts` já contém um leitor de versões mensais oficiais, mas não um montador de payload, aprovação ou publicação. `PeriodDashboard.tsx` permanece a apresentação compartilhada, sem novo motor ou redesenho público nesta tarefa.
 
-Não publicar, não reclassificar datas históricas, não reconstruir/consolidar noites reais e não fechar agosto, setembro ou outubro sem aprovação específica de cada prévia. Não iniciar a Etapa 3.
+## Dependências e diferenças identificadas
+1. A v6 continua proposta não aplicada em produção. Não executar migrations nem capturar fatos nesta tarefa. Sem suas tabelas e funções em homologação, exibir dependência explícita e bloquear ações indisponíveis.
+2. Não foi encontrada configuração explícita de homologação mensal no código ou nas variáveis verificadas. A existência de um ambiente externo separado ainda precisa ser confirmada; não tratar a pré-visualização como homologação segura, pois o diagnóstico anterior a vinculou à produção.
+3. O item 4.2 do documento menciona registrar aprovação durante geração; o item 4.4 exige aprovação independente. Seguir a separação explícita: gerar prévia não grava aprovação; somente a ação Aprovar chama `dea_approve_month_preview`. A v6 não possui tabela de prévias não aprovadas. A conferência usa fingerprint/hash recalculados no servidor e comparados pelo banco, sem nova tabela.
+4. O montador dinâmico seleciona noites pela existência de estatísticas de jogadores; a v6 exige noites com partidas e ocorrências de mapa com partidas. Não alterar critérios silenciosamente: conferir conjuntos antes da montagem e bloquear com diagnóstico se divergirem. A resolução de uma divergência real que exija alterar montador ou SQL será apresentada para autorização.
+5. O rótulo atual é “Outubro de 2026”, enquanto a v6 exige “OUTUBRO 2026”. Converter somente o rótulo de transporte, preservando cálculos e apresentação pública.
+6. Evolução e matriz atuais usam nomes; a v6 exige IDs de jogadores. Mapear resultados aos IDs oficiais sem recalcular valores; detectar nomes ambíguos e bloquear em vez de atribuir dados por suposição. Usar pares auxiliares oficiais para a matriz, nunca capturar eventos brutos nesta tarefa.
+7. O hash SQL usa a representação JSONB do PostgreSQL. Obter o hash pela função SQL aprovada, não por `JSON.stringify` no navegador ou algoritmo paralelo.
 
-## Situação confirmada por leitura
-- A pré-visualização utiliza o Supabase externo de produção.
-- `game_sessions` tem a política permissiva “Auth All” para usuários autenticados; as leituras públicas serão preservadas.
-- Agosto/2026 tem 9 noites; setembro e outubro têm 8 cada. Todas possuem partidas, fechamento e estatísticas consolidadas. A conferência completa dos dados ainda será executada.
-- A reconstrução dos seis snapshots usa operações separadas. O fechamento atual não impede alterações posteriores e a reabertura não exige estado realmente fechado.
-- A matriz mensal de humilhações ainda consulta eventos, em vez de fatos diários consolidados.
+## Implementação proposta
+- Criar módulos pequenos de contratos/validação, montagem e operações mensais, reutilizando os padrões existentes.
+- **Consultar situação:** retornar noites elegíveis e sem partidas, fechamento, operações, cobertura dos seis snapshots, versão, revisões, fatos auxiliares, pendências e histórico. Apresentar `ready` apenas após todas as verificações; erros ou estruturas ausentes nunca viram prontidão.
+- **Gerar prévia:** validar administrador, estado e fontes; montar os dez conjuntos com o montador real e detalhes de mapas; consultar fingerprint antes/depois e hash no banco; retornar a prévia provisória sem aprovar, consumir aprovação ou publicar.
+- **Aprovar prévia:** receber somente mês e valores de conferência; reconstruir no servidor, validar estabilidade e chamar a RPC v6 com ator exclusivamente da sessão. Retornar aprovação e validade de 30 minutos confirmadas pelo banco.
+- **Publicar:** receber somente identificador da aprovação; buscar mês e vínculo do aprovador no servidor, reconstruir e revalidar; chamar `dea_publish_month` com os dados montados. Não executar com meses reais.
+- Manter publicação bloqueada também no servidor por padrão. Exigir ambiente isolado explicitamente configurado e autorizado, com identidade de projeto diferente da produção; não usar apenas `NODE_ENV` ou hostname do navegador como proteção.
+- Preservar a v6 integralmente: locks, transação, auditoria, versões imutáveis e consumo da aprovação permanecem nas funções SQL. A aplicação não cria transações alternativas nem grava diretamente nas tabelas mensais.
 
-## 1. Segurança e atomicidade, primeiro
-- Substituir a escrita permissiva de `game_sessions` por autorização administrativa validada no banco, mantendo leituras compatíveis.
-- Proteger no banco e no servidor os caminhos de importação, reprocessamento, reconstrução, estatísticas e resenha que possam alterar uma noite fechada. Validar vínculos antigos e novos, inclusive arquivos duplicados, e impedir fechamento durante operações incompletas.
-- Substituir a gravação separada dos seis snapshots por uma operação transacional: todos os registros são publicados juntos ou nada muda. Manter o motor estatístico existente.
-- Registrar geração/revisão de origem para detectar alterações concorrentes entre leitura, cálculo e gravação.
-- Tornar fechamento e reabertura diários transições atômicas e auditáveis; reabertura exige estado fechado, confirmação e motivo. Mês fechado bloqueia reabertura da noite.
+## Administração e testes
+- Adicionar **Fechamento Mensal** ao menu Estatísticas e uma página com mês, situação, noites, pendências, prévia e versões; separar Consultar, Gerar, Aprovar e Publicar, com confirmação do servidor antes de marcar sucesso.
+- Não criar reabertura real ou novas funcionalidades públicas da Etapa 3. Preservar meses dinâmicos provisórios, leitura oficial dos fechados e exclusões públicas já aprovadas.
+- Criar testes direcionados para contratos estritos, autorização, elegibilidade, versões nulas/incompatíveis, fontes instáveis, aprovação e bloqueio de produção. Separar testes unitários com substitutos de validação real de segurança.
+- Executar testes de integração em PostgreSQL isolado quando disponível, com dados artificiais e a v6 inalterada. Conferir igualdade do montador com a reconciliação SQL; documentar cenários que dependerem de homologação e contas reais.
+- Entregar relatório A–G com resultados, limitações, arquivos e declaração explícita de que nenhuma operação proibida ocorreu. As prévias de agosto/setembro/outubro dependem de fontes validadas e estrutura em homologação; não inventar valores ou importar produção automaticamente.
 
-## 2. Estruturas mensais relacionais
-- Criar `monthly_closures`, com período único, estado, versão vigente e referências de fechamento/reabertura.
-- Criar `monthly_snapshots`, com versões imutáveis, versão estatística, autoria, geração e aprovação.
-- Criar tabelas relacionais para jogadores, equipes, mapas, detalhes por mapa, evolução e humilhações.
-- Acrescentar vínculos das noites/gerações incluídas, ocorrências de mapas, eixo da evolução e auditoria append-only. Justificativa: esses dados são necessários para reproduzir os gráficos e detalhes atuais sem consultar resultados mutáveis.
-- Preservar todas as versões anteriores, sem exclusão em cascata a partir de jogadores, mapas ou noites.
-- Manter leitura pública apenas dos resultados publicados e escrita exclusivamente por operações administrativas autorizadas.
-
-## 3. Uma única consolidação mensal
-- Reutilizar a agregação de `fetchPeriodData`, `fetchMapDetail`, `buildHumiliationMatrix`, `period.rules.ts` e `STATS_VERSION`, separando leitura de montagem sem criar fórmulas paralelas.
-- Determinar elegibilidade pelas noites com partidas, independentemente da existência de snapshots; mostrar cada pendência em vez de escondê-la.
-- Validar completude dos seis conjuntos, versões, fechamentos, integridade e estabilidade das origens.
-- Congelar também identidades, ordem, mapas e seus detalhes, para que a versão publicada não dependa de consultas mutáveis.
-- Registrar fatos diários de humilhações em estrutura auxiliar, sem recalcular ou alterar os seis snapshots históricos. A captura inicial dos fatos existentes será comparada com a matriz atual e apresentada antes de qualquer gravação histórica necessária. Enquanto esses fatos oficiais não existirem, bloquear o fechamento mensal correspondente; nunca consultar eventos brutos durante a consolidação mensal.
-
-## 4. Administração e página pública
-- Criar “Fechamento Mensal” no menu administrativo: períodos, noites elegíveis/fechadas/pendentes, validações, versão e último fechamento.
-- Estados: Aberto, Aguardando fechamento, Pronto para fechamento, Fechado e Reaberto.
-- Exibir prévia completa usando os componentes existentes: indicadores, pódio, ranking, estatísticas, mapas/detalhes, equipes, evolução, humilhações e conquistas.
-- Confirmação explícita publica uma versão completa, revalidando as origens sob bloqueio e registrando aprovação/auditoria na mesma transação.
-- Reabertura exige administrador e justificativa; preserva a versão anterior e permite novo fechamento com nova versão.
-- Mês aberto/reaberto usa o cálculo dinâmico atual identificado como provisório; mês fechado lê exclusivamente o snapshot vigente, inclusive ao abrir o detalhe de um mapa.
-- Excluir fevereiro/2025 somente da classificação histórica de campeões, contagem de títulos e sequências, preservando dados internos e sem justificativa pública. Junho/julho de 2026 continuam aguardando Power BI, sem inventar resultados.
-
-## 5. Horário operacional
-- O parser atual interpreta horários com `-03:00`. O arquivo B mantém a noite do A, mas um novo par iniciado após meia-noite pode criar outra noite.
-- Auditar datas e continuidade dos pares em leitura, usando America/Sao_Paulo.
-- Para novas importações, permitir identificação explícita da noite operacional e manter essa associação entre pares, sem mover sessões existentes automaticamente.
-- Apresentar riscos e exceções históricos antes de qualquer mudança na interpretação temporal.
-
-## 6. Validação e aplicação controlada
-- Validar o SQL e testar autorização, rollback, concorrência, transições, imutabilidade e versionamento em PostgreSQL isolado, nunca criando dados artificiais em produção.
-- Aplicar migrations em etapas após essas verificações; conferir permissões, políticas e estrutura reais por leitura.
-- Executar regressões automatizadas e comparar a prévia completa e cada detalhe de mapa com os resultados reais atuais.
-- Conferir a página mensal e navegação no navegador, sem executar fechamento real.
-- Separar no relatório: testes automatizados, testes SQL isolados, verificações reais somente leitura e verificações visuais.
-- **Limitação:** este Supabase externo não permite injetar sessão administrativa nos testes. Fluxos com administrador e usuário autenticado não administrador precisam de validação acompanhada pelo usuário; não serão declarados testados aqui.
-
-## 7. Entrega e aprovações pendentes
-Entregar relatório de segurança, permissões, atomicidade, estruturas, fechamento/versionamento, integração, testes e riscos; apresentar separadamente as prévias de agosto, setembro e outubro.
-
-O fechamento oficial de cada mês e qualquer captura histórica auxiliar apresentada ficam pendentes de aprovação; não serão executados automaticamente.
-
-## Detalhes técnicos essenciais
-- Operações internas em TanStack Server Functions, com sessão validada e `assertAdmin` antes do cliente privilegiado.
-- Gravações completas via funções transacionais do banco; privilégios explícitos, RLS e triggers também protegem operações com service role.
-- Protocolo de bloqueio consistente: mês, depois noites em ordem estável; revisões impedem publicação de cálculos com origem desatualizada.
-- JSON pode ser transporte transitório de uma chamada, mas os resultados persistidos ficam em tabelas relacionais.
-- Cache inclui identificador da versão oficial; página mensal e prévia compartilham os mesmos componentes e cálculos.
+## Limites operacionais
+Não aplicar SQL v6 em produção; não criar snapshots mensais reais; não fechar/reabrir meses reais; não capturar humilhações históricas; não alterar/reprocessar noites ou os seis snapshots diários; preservar migração de segurança diária; não publicar o site; não iniciar Etapa 3.
