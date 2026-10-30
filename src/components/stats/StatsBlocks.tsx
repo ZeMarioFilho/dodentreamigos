@@ -134,12 +134,15 @@ export function RankingTable<T>({
   identity,
   position,
   columns,
+  annotation,
 }: {
   rows: T[];
   rowKey: (row: T) => string;
   identity: (row: T) => PlayerIdentityView;
   position: (row: T, index: number) => number;
   columns: RankColumn<T>[];
+  /** Anotação opcional abaixo do nome do jogador (ex.: selo de empate absoluto). */
+  annotation?: (row: T) => React.ReactNode;
 }) {
   const colValues = Object.fromEntries(columns.map((c) => [c.key, rows.map(c.value)]));
   const cell = (c: RankColumn<T>, row: T) => {
@@ -182,6 +185,7 @@ export function RankingTable<T>({
                 <td className={`py-2 text-center font-mono ${pos === 1 ? "text-heat-gold" : "text-muted-foreground"}`}>{pos}</td>
                 <td className="py-2 pl-1 min-w-0">
                   <PlayerIdentity identity={identity(row)} highlight={pos === 1} />
+                  {annotation?.(row)}
                 </td>
                 {columns.map((c) => {
                   const { text, style } = cell(c, row);
@@ -208,6 +212,7 @@ export function RankingTable<T>({
                 <span className={`font-display text-2xl w-6 text-center ${pos === 1 ? "text-heat-gold" : "text-muted-foreground"}`}>{pos}</span>
                 <div className="min-w-0 flex-1">
                   <PlayerIdentity identity={identity(row)} highlight={pos === 1} />
+                  {annotation?.(row)}
                 </div>
                 {strong.map((c) => {
                   const { text, style } = cell(c, row);
