@@ -38,6 +38,7 @@ import { Route as AuthenticatedAdminIndexRouteImport } from './routes/_authentic
 import { Route as AuthenticatedAdminArmasRouteImport } from './routes/_authenticated/admin/armas'
 import { Route as AuthenticatedAdminAvataresMilitaresRouteImport } from './routes/_authenticated/admin/avatares-militares'
 import { Route as AuthenticatedAdminFechamentoRouteImport } from './routes/_authenticated/admin/fechamento'
+import { Route as AuthenticatedAdminFechamentoMensalRouteImport } from './routes/_authenticated/admin/fechamento-mensal'
 import { Route as AuthenticatedAdminImportRouteImport } from './routes/_authenticated/admin/import'
 import { Route as AuthenticatedAdminImportacaoLoteRouteImport } from './routes/_authenticated/admin/importacao-lote'
 import { Route as AuthenticatedAdminJogadoresRouteImport } from './routes/_authenticated/admin/jogadores'
@@ -194,6 +195,12 @@ const AuthenticatedAdminFechamentoRoute =
     path: '/fechamento',
     getParentRoute: () => AuthenticatedAdminRouteRoute,
   } as any)
+const AuthenticatedAdminFechamentoMensalRoute =
+  AuthenticatedAdminFechamentoMensalRouteImport.update({
+    id: '/fechamento-mensal',
+    path: '/fechamento-mensal',
+    getParentRoute: () => AuthenticatedAdminRouteRoute,
+  } as any)
 const AuthenticatedAdminImportRoute =
   AuthenticatedAdminImportRouteImport.update({
     id: '/import',
@@ -276,6 +283,7 @@ export interface FileRoutesByFullPath {
   '/admin/armas': typeof AuthenticatedAdminArmasRoute
   '/admin/avatares-militares': typeof AuthenticatedAdminAvataresMilitaresRoute
   '/admin/fechamento': typeof AuthenticatedAdminFechamentoRoute
+  '/admin/fechamento-mensal': typeof AuthenticatedAdminFechamentoMensalRoute
   '/admin/import': typeof AuthenticatedAdminImportRoute
   '/admin/importacao-lote': typeof AuthenticatedAdminImportacaoLoteRoute
   '/admin/jogadores': typeof AuthenticatedAdminJogadoresRoute
@@ -312,6 +320,7 @@ export interface FileRoutesByTo {
   '/admin/armas': typeof AuthenticatedAdminArmasRoute
   '/admin/avatares-militares': typeof AuthenticatedAdminAvataresMilitaresRoute
   '/admin/fechamento': typeof AuthenticatedAdminFechamentoRoute
+  '/admin/fechamento-mensal': typeof AuthenticatedAdminFechamentoMensalRoute
   '/admin/import': typeof AuthenticatedAdminImportRoute
   '/admin/importacao-lote': typeof AuthenticatedAdminImportacaoLoteRoute
   '/admin/jogadores': typeof AuthenticatedAdminJogadoresRoute
@@ -353,6 +362,7 @@ export interface FileRoutesById {
   '/_authenticated/admin/armas': typeof AuthenticatedAdminArmasRoute
   '/_authenticated/admin/avatares-militares': typeof AuthenticatedAdminAvataresMilitaresRoute
   '/_authenticated/admin/fechamento': typeof AuthenticatedAdminFechamentoRoute
+  '/_authenticated/admin/fechamento-mensal': typeof AuthenticatedAdminFechamentoMensalRoute
   '/_authenticated/admin/import': typeof AuthenticatedAdminImportRoute
   '/_authenticated/admin/importacao-lote': typeof AuthenticatedAdminImportacaoLoteRoute
   '/_authenticated/admin/jogadores': typeof AuthenticatedAdminJogadoresRoute
@@ -394,6 +404,7 @@ export interface FileRouteTypes {
     | '/admin/armas'
     | '/admin/avatares-militares'
     | '/admin/fechamento'
+    | '/admin/fechamento-mensal'
     | '/admin/import'
     | '/admin/importacao-lote'
     | '/admin/jogadores'
@@ -430,6 +441,7 @@ export interface FileRouteTypes {
     | '/admin/armas'
     | '/admin/avatares-militares'
     | '/admin/fechamento'
+    | '/admin/fechamento-mensal'
     | '/admin/import'
     | '/admin/importacao-lote'
     | '/admin/jogadores'
@@ -470,6 +482,7 @@ export interface FileRouteTypes {
     | '/_authenticated/admin/armas'
     | '/_authenticated/admin/avatares-militares'
     | '/_authenticated/admin/fechamento'
+    | '/_authenticated/admin/fechamento-mensal'
     | '/_authenticated/admin/import'
     | '/_authenticated/admin/importacao-lote'
     | '/_authenticated/admin/jogadores'
@@ -699,6 +712,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedAdminFechamentoRouteImport
       parentRoute: typeof AuthenticatedAdminRouteRoute
     }
+    '/_authenticated/admin/fechamento-mensal': {
+      id: '/_authenticated/admin/fechamento-mensal'
+      path: '/fechamento-mensal'
+      fullPath: '/admin/fechamento-mensal'
+      preLoaderRoute: typeof AuthenticatedAdminFechamentoMensalRouteImport
+      parentRoute: typeof AuthenticatedAdminRouteRoute
+    }
     '/_authenticated/admin/import': {
       id: '/_authenticated/admin/import'
       path: '/import'
@@ -769,6 +789,7 @@ interface AuthenticatedAdminRouteRouteChildren {
   AuthenticatedAdminArmasRoute: typeof AuthenticatedAdminArmasRoute
   AuthenticatedAdminAvataresMilitaresRoute: typeof AuthenticatedAdminAvataresMilitaresRoute
   AuthenticatedAdminFechamentoRoute: typeof AuthenticatedAdminFechamentoRoute
+  AuthenticatedAdminFechamentoMensalRoute: typeof AuthenticatedAdminFechamentoMensalRoute
   AuthenticatedAdminImportRoute: typeof AuthenticatedAdminImportRoute
   AuthenticatedAdminImportacaoLoteRoute: typeof AuthenticatedAdminImportacaoLoteRoute
   AuthenticatedAdminJogadoresRoute: typeof AuthenticatedAdminJogadoresRoute
@@ -787,6 +808,8 @@ const AuthenticatedAdminRouteRouteChildren: AuthenticatedAdminRouteRouteChildren
     AuthenticatedAdminAvataresMilitaresRoute:
       AuthenticatedAdminAvataresMilitaresRoute,
     AuthenticatedAdminFechamentoRoute: AuthenticatedAdminFechamentoRoute,
+    AuthenticatedAdminFechamentoMensalRoute:
+      AuthenticatedAdminFechamentoMensalRoute,
     AuthenticatedAdminImportRoute: AuthenticatedAdminImportRoute,
     AuthenticatedAdminImportacaoLoteRoute:
       AuthenticatedAdminImportacaoLoteRoute,
