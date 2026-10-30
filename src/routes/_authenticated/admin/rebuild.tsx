@@ -3,6 +3,7 @@ import { useMemo, useState } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
 import { listRebuildSessions, rebuildGameSession } from "@/lib/dea/rebuild.functions";
+import { invalidatePublicPeriodQueries } from "@/lib/dea/period.cache";
 import { AdminPageHeader } from "@/components/admin/AdminPageHeader";
 import { AdminCard } from "@/components/admin/AdminCard";
 import { AdminTable, Td, Th, Tr, formatDateBR } from "@/components/admin/AdminTable";
@@ -72,6 +73,7 @@ function AdminRebuildPage() {
       setChecked(false);
       await queryClient.invalidateQueries({ queryKey: ["admin-rebuild-sessions"] });
       await queryClient.invalidateQueries({ queryKey: ["admin-overview"] });
+      await invalidatePublicPeriodQueries(queryClient);
     } catch (err: any) {
       setError(err?.message || "Erro desconhecido no rebuild.");
     } finally {

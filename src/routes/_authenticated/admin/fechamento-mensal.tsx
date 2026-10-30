@@ -4,6 +4,7 @@ import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
 import { CalendarDays, CheckCheck, Eye, Lock, RefreshCw } from "lucide-react";
 import { getMonthlySituation, generateMonthlyPreview, approveMonthlyPreview, publishMonthlyClosure } from "@/lib/admin/monthly.functions";
+import { invalidatePublicPeriodQueries } from "@/lib/dea/period.cache";
 import { AdminPageHeader } from "@/components/admin/AdminPageHeader";
 import { Button } from "@/components/ui/button";
 
@@ -48,6 +49,7 @@ function MonthlyClosurePage() {
         await publish({ data: { approvalId: approval.id } });
         setPublished(true); setApproval(null);
         await queryClient.invalidateQueries({ queryKey: ["admin-monthly", selected] });
+        await invalidatePublicPeriodQueries(queryClient);
       }
     } catch (e) { setError(e instanceof Error ? e.message : "Operação não confirmada."); }
     finally { setBusy(false); }

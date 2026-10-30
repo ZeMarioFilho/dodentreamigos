@@ -16,7 +16,12 @@ export async function monthlyRows(client: Client, table: string, snapshotId: str
 const identity = (r: any) => ({ name: r.name, secondary: r.secondary, avatarUrl: r.avatar_url, since: r.since_label });
 export async function readMonthlySnapshot(client: Client, key: string): Promise<PeriodData | null> {
   const { data: control, error } = await client.from("monthly_closures").select("status,current_snapshot_id").eq("period_month", `${key}-01`).maybeSingle();
-  if (error) throw new Error(error.message);
+  if (error) {
+    // Estrutura mensal (SQL v6) ainda não aplicada neste ambiente: o período
+    // segue no regime dinâmico até a migration ser autorizada e aplicada.
+    if (error.code === "PGRST205" || String(error.message).includes("schema cache")) return null;
+    throw new Error(error.message);
+  }
   if (control?.status !== "closed" || !control.current_snapshot_id) return null;
   const id = control.current_snapshot_id;
   const { data: header, error: headerError } = await client.from("monthly_snapshots").select("*").eq("id", id).single();

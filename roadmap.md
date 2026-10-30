@@ -103,3 +103,13 @@
 - [ ] Aguardar confirmação final do usuário antes de aplicar a migração mensal.
 - [ ] Após aprovação: aplicar migração mensal, integrar leitura pública (snapshot oficial vs provisório), fechamento admin, validação com contas reais.
 - [ ] NÃO autorizado: snapshots mensais reais, fechar meses, capturar fatos históricos de humilhações, alterar datas/reconstruir noites.
+
+## Etapa 2.1 — Centralização do ranking oficial no servidor (30/10, 21:40 UTC)
+- [x] Server Function pública somente leitura (cliente publishable/RLS, sem supabaseAdmin)
+- [x] Telas Mês/Ano/Rankings/Visão Geral migradas para o cálculo no servidor
+- [x] Comparador oficial centralizado em period.rules.ts sem alterar semântica
+- [x] Selo de empate absoluto na classificação pública
+- [x] Invalidação de cache público após consolidação, rebuild, reprocessamento, fechamento/reabertura e publicação
+- [x] Fallback dinâmico quando a estrutura mensal (SQL v6) não existe no ambiente
+- [x] 24 testes novos; suíte 283/300 (17 pulados condicionais); typecheck limpo; telas verificadas no navegador
+- [ ] Bloqueado: testes com contas reais admin/não-admin e prévias reais aguardam homologação autorizada

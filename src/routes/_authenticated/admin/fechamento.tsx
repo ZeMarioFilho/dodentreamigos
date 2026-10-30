@@ -11,6 +11,7 @@ import {
   type ClosureStatus,
 } from "@/lib/admin/closures.functions";
 import { generateSessionRecap, getSessionRecap } from "@/lib/admin/recaps.functions";
+import { invalidatePublicPeriodQueries } from "@/lib/dea/period.cache";
 import { AdminPageHeader } from "@/components/admin/AdminPageHeader";
 import { AdminCard } from "@/components/admin/AdminCard";
 import { StatusBadge, type AdminTone } from "@/components/admin/StatusBadge";
@@ -89,6 +90,7 @@ function AdminClosurePage() {
     await queryClient.invalidateQueries({ queryKey: ["admin-closures"] });
     await queryClient.invalidateQueries({ queryKey: ["admin-closure-summary", selectedId] });
     await queryClient.invalidateQueries({ queryKey: ["admin-overview"] });
+    await invalidatePublicPeriodQueries(queryClient);
   }
 
   async function handleClose() {

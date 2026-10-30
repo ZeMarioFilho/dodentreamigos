@@ -4,7 +4,8 @@ import { useState, type ReactNode } from "react";
 import { Users, CalendarDays, Swords, Map as MapIcon, Crosshair, Crown, Flag, Trophy, ArrowRight } from "lucide-react";
 import { fetchOverview, type OverviewPlayer } from "@/lib/dea/overview.queries";
 import { pickLeaders, topBy } from "@/lib/dea/overview";
-import { fetchPeriodData, fetchPeriodRefs } from "@/lib/dea/period.queries";
+import { getPublicPeriodData, getPublicPeriodRefs } from "@/lib/dea/period.functions";
+import { periodQueryKeys } from "@/lib/dea/period.cache";
 import type { DayPlayerRow } from "@/lib/dea/day.queries";
 import { Panel as StatsPanel, StatCard, StatsPageHeader } from "@/components/stats/StatsBlocks";
 import { PlayerIdentity } from "@/components/stats/PlayerIdentity";
@@ -154,10 +155,17 @@ function Pos({ n }: { n: number }) {
 }
 
 function YearRanking() {
-  const refs = useQuery({ queryKey: ["period-refs", "year"], queryFn: () => fetchPeriodRefs("year") });
+  const refs = useQuery({
+    queryKey: periodQueryKeys.refs("year"),
+    queryFn: () => getPublicPeriodRefs({ data: { kind: "year" } }),
+  });
   const [picked, setPicked] = useState("");
   const year = picked || refs.data?.[0]?.key || "";
-  const ranking = useQuery({ queryKey: ["period-data", "year", year], queryFn: () => fetchPeriodData("year", year), enabled: !!year });
+  const ranking = useQuery({
+    queryKey: periodQueryKeys.data("year", year),
+    queryFn: () => getPublicPeriodData({ data: { kind: "year", key: year } }),
+    enabled: !!year,
+  });
   const top = (ranking.data?.players ?? []).slice(0, 5);
 
   return (

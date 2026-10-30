@@ -3,7 +3,7 @@
  * Pontos são somados das classificações já fechadas de cada noite.
  */
 import { supabase } from "@/integrations/supabase/client";
-import { cumulativePoints, periodKd, periodScore, pointsPerNight, yearAxis, type HumiliationMatrix } from "./period.rules";
+import { compareOfficialRanking, cumulativePoints, periodKd, periodScore, pointsPerNight, yearAxis, type HumiliationMatrix } from "./period.rules";
 import { fetchHumiliations } from "./humiliations.queries";
 import { resolveMapIdentity, resolvePlayerIdentity, type MapIdentitySource, type PlayerIdentitySource, type PlayerIdentityView } from "@/lib/admin/cadastros";
 
@@ -141,17 +141,17 @@ async function selectIn<T>(client: any, table: string, columns: string, column: 
   return rows;
 }
 
-export async function fetchPeriodRefs(kind: PeriodKind): Promise<PeriodRef[]> {
+export async function fetchPeriodRefs(kind: PeriodKind, client: any = supabase): Promise<PeriodRef[]> {
   const [{ data: sessions, error }, { data: snapshots, error: snapshotError }] = await Promise.all([
-    supabase.from("game_sessions").select("id, game_date").order("game_date", { ascending: false }),
-    supabase.from("game_session_player_stats").select("game_session_id").eq("team", "total"),
+    client.from("game_sessions").select("id, game_date").order("game_date", { ascending: false }),
+    client.from("game_session_player_stats").select("game_session_id").eq("team", "total"),
   ]);
   if (error) throw new Error(error.message);
   if (snapshotError) throw new Error(snapshotError.message);
 
-  const consolidated = new Set((snapshots ?? []).map((row) => row.game_session_id));
+  const consolidated = new Set((snapshots ?? []).map((row: { game_session_id: string }) => row.game_session_id));
   const counts = new Map<string, number>();
-  for (const session of sessions ?? []) {
+  for (const session of (sessions ?? []) as SessionRow[]) {
     if (!consolidated.has(session.id)) continue;
     const key = periodKey(session.game_date, kind);
     counts.set(key, (counts.get(key) ?? 0) + 1);
@@ -170,13 +170,13 @@ type TeamSnapshot = Omit<PeriodTeamRow, "team"> & { game_session_id: string; tea
 type MapSession = { id: string; map_id: string; game_session_id: string; maps: MapIdentitySource | null };
 type MapTeamSnapshot = { map_session_id: string; team: "allies" | "axis"; rounds: number; rounds_won: number; rounds_draw: number };
 
-export async function fetchPeriodData(kind: PeriodKind, key: string): Promise<PeriodData | null> {
+export async function fetchPeriodData(kind: PeriodKind, key: string, client: any = supabase): Promise<PeriodData | null> {
   if (kind === "month") {
     const { readMonthlySnapshot } = await import("./monthly.queries");
-    const official = await readMonthlySnapshot(supabase, key);
+    const official = await readMonthlySnapshot(client, key);
     if (official) return official;
   }
-  return fetchDynamicPeriodData(kind, key);
+  return fetchDynamicPeriodData(kind, key, client);
 }
 
 export async function fetchDynamicPeriodData(kind: PeriodKind, key: string, client: any = supabase, monthlyFacts?: (ids: string[], names: Map<string, string>) => Promise<HumiliationMatrix>): Promise<PeriodData | null> {
@@ -243,7 +243,7 @@ export async function fetchDynamicPeriodData(kind: PeriodKind, key: string, clie
     kd: periodKd(player.kills, player.deaths),
     period_score: periodScore(player),
     points_avg: pointsPerNight(player.ranking_points, player.nights),
-  })).sort((a, b) => b.period_score - a.period_score || b.ranking_points - a.ranking_points || b.score - a.score || b.captures - a.captures || b.kd - a.kd || a.nickname.localeCompare(b.nickname));
+  })).sort(compareOfficialRanking);
 
   const emptyTeam = (team: "allies" | "axis"): PeriodTeamRow => ({ team, rounds: 0, rounds_won: 0, rounds_lost: 0, rounds_draw: 0, kills: 0, deaths: 0, team_kills: 0, captures: 0, capblocks: 0, conquests: 0 });
   const teamMap = new Map<"allies" | "axis", PeriodTeamRow>([["allies", emptyTeam("allies")], ["axis", emptyTeam("axis")]]);

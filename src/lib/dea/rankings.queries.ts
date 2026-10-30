@@ -1,12 +1,13 @@
 /** DEA — Leitura pública (somente leitura, RLS atual) para a página de Rankings. */
 import { supabase } from "@/integrations/supabase/client";
-import { fetchPeriodData } from "./period.queries";
+import { getPublicPeriodData } from "./period.functions";
 import { resolveMapName, resolvePlayerIdentity, type PlayerIdentitySource } from "@/lib/admin/cadastros";
 import { MELEE_WEAPONS } from "./humiliations.queries";
 import type { HumRow, MapKdRow, NightRow, YearRow } from "./rankings.rules";
 
+/** Classificação anual oficial, produzida no servidor pela Server Function centralizada (Etapa 2.1). */
 export async function fetchYearRows(year: string): Promise<YearRow[]> {
-  const data = await fetchPeriodData("year", year);
+  const data = await getPublicPeriodData({ data: { kind: "year", key: year } });
   return data?.players ?? [];
 }
 

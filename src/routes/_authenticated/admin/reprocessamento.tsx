@@ -3,6 +3,7 @@ import { useMemo, useState } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
 import { listReprocessableFiles, reprocessSourceFile } from "@/lib/dea/reprocess.functions";
+import { invalidatePublicPeriodQueries } from "@/lib/dea/period.cache";
 import { AdminPageHeader } from "@/components/admin/AdminPageHeader";
 import { AdminCard } from "@/components/admin/AdminCard";
 import { AdminTable, Td, Th, Tr, formatDateBR } from "@/components/admin/AdminTable";
@@ -56,6 +57,7 @@ function AdminReprocessPage() {
       setResult(res);
       if ((res as any)?.status === "error") setError((res as any).error ?? "Falha no reprocessamento.");
       await queryClient.invalidateQueries({ queryKey: ["admin-reprocess-files"] });
+      await invalidatePublicPeriodQueries(queryClient);
     } catch (err: any) {
       setError(err?.message || "Falha no reprocessamento.");
     } finally {

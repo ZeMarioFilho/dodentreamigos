@@ -35,13 +35,10 @@ import { MapDetailPanel } from "@/components/stats/MapDetailPanel";
 import { Podium } from "@/components/stats/Podium";
 import { PODIUM_SIZE, podiumMonthLabel, podiumTop } from "@/lib/dea/podium";
 import { MonthPickerButton, TemporalNav, YearPickerSelect } from "@/components/stats/TemporalNav";
-import {
-  fetchPeriodData,
-  fetchPeriodRefs,
-  type PeriodData,
-  type PeriodKind,
-  type PeriodPlayerRow,
-} from "@/lib/dea/period.queries";
+import type { PeriodData, PeriodKind, PeriodPlayerRow } from "@/lib/dea/period.queries";
+import { getPublicPeriodData, getPublicPeriodRefs } from "@/lib/dea/period.functions";
+import { periodQueryKeys } from "@/lib/dea/period.cache";
+import { findAbsoluteTies } from "@/lib/dea/period.rules";
 import { NO_MATCHES_MESSAGE, PUBLIC_LABELS as L, isValidKey, neighbors } from "@/lib/dea/temporal";
 
 interface PeriodDashboardProps {
@@ -51,14 +48,17 @@ interface PeriodDashboardProps {
 }
 
 export function PeriodDashboard({ kind, requestedPeriod, onPeriodChange }: PeriodDashboardProps) {
-  const refsQuery = useQuery({ queryKey: ["dea", "periods", kind], queryFn: () => fetchPeriodRefs(kind) });
+  const refsQuery = useQuery({
+    queryKey: periodQueryKeys.refs(kind),
+    queryFn: () => getPublicPeriodRefs({ data: { kind } }),
+  });
   const refs = refsQuery.data ?? [];
   const keys = useMemo(() => refs.map((r) => r.key), [refs]);
   const selectedKey = isValidKey(kind, requestedPeriod) ? requestedPeriod : refs[0]?.key;
   const current = useMemo(() => refs.find((item) => item.key === selectedKey), [refs, selectedKey]);
   const dataQuery = useQuery({
-    queryKey: ["dea", "period", kind, current?.key],
-    queryFn: () => fetchPeriodData(kind, current?.key ?? ""),
+    queryKey: periodQueryKeys.data(kind, current?.key),
+    queryFn: () => getPublicPeriodData({ data: { kind, key: current?.key ?? "" } }),
     enabled: Boolean(current),
   });
   const { newer, older } = selectedKey ? neighbors(keys, selectedKey) : { newer: undefined, older: undefined };
@@ -150,6 +150,7 @@ function PeriodReport({ data }: { data: PeriodData }) {
   const axis = data.teams.find((team) => team.team === "axis")?.rounds_won ?? 0;
   const mapSel = data.maps.find((m) => m.map_id === selectedMap);
   const columns = useMemo(() => periodColumns(data.kind), [data.kind]);
+  const absoluteTies = useMemo(() => findAbsoluteTies(data.players), [data.players]);
 
   return (
     <div className="space-y-6">
@@ -195,6 +196,16 @@ function PeriodReport({ data }: { data: PeriodData }) {
           identity={(p) => p.identity}
           position={(_, i) => i + 1}
           columns={columns}
+          annotation={(p) =>
+            absoluteTies.has(p.player_id) ? (
+              <span
+                className="block mt-0.5 text-[9px] font-mono uppercase tracking-widest text-sand"
+                title="Empate absoluto: todos os critérios oficiais iguais. A ordem de apresentação segue a sequência oficial do montador, sem critério adicional."
+              >
+                [Empate absoluto]
+              </span>
+            ) : null
+          }
         />
       </Panel>
 
