@@ -95,7 +95,7 @@ export async function buildMonthlyPreview(client: Client, month: string) {
   const idFor = (name: string) => { const id = names.get(name); if (!id) throw new MonthlyError("Jogador da prévia não encontrado no ranking."); return id; };
   const detailRows = await Promise.all(period.maps.map(async m => ({ mapId: m.map_id, rows: await fetchMapDetail(m.map_session_ids, client) })));
   const months = ["JANEIRO", "FEVEREIRO", "MARÇO", "ABRIL", "MAIO", "JUNHO", "JULHO", "AGOSTO", "SETEMBRO", "OUTUBRO", "NOVEMBRO", "DEZEMBRO"];
-  const header = { period_label: `${months[Number(month.slice(5)) - 1]} ${month.slice(0, 4)}`, ...Object.fromEntries(Object.entries(period.totals).map(([k, v]) => [`total_${k}`, v])) };
+  const header: Record<string, string | number> = { period_label: `${months[Number(month.slice(5)) - 1]} ${month.slice(0, 4)}`, ...Object.fromEntries(Object.entries(period.totals).map(([k, v]) => [`total_${k}`, v])) };
   const payload = {
     monthly_snapshot_sessions: sessions.map((s, i) => ({ game_session_id: s.id, game_date: s.game_date, source_revision: s.source_revision, position: i + 1 })),
     monthly_snapshot_players: period.players.map(({ identity, avatar_url, ...p }, i) => ({ ...p, ...presentation(identity), position: i + 1 })),

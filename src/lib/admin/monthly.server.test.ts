@@ -37,6 +37,7 @@ function fixtureClient(overrides: { versionTable?: string; operation?: string; n
           if (cols.includes("maps(")) data = data.map((r: any) => ({ ...r, maps: { name: `Mapa ${r.map_id.endsWith("21") ? 1 : 2}`, code: `m${r.map_id.endsWith("21") ? 1 : 2}` } }));
           return { data, error: null };
         },
+        then(resolve: (v: unknown) => unknown, reject: (e: unknown) => unknown) { return q.range(0, 999).then(resolve, reject); },
       }; return q;
     },
     async rpc(name: string, args: Record<string, any>) {
