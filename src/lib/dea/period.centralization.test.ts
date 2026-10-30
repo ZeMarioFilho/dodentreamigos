@@ -26,12 +26,13 @@ import { invalidatePublicPeriodQueries, periodQueryKeys } from "./period.cache";
 
 const noHumiliations = async () => buildHumiliationMatrix([], new Map());
 
-/** Cliente falso: registra as tabelas consultadas e devolve linhas fixas. */
-function fakeClient(tables: Record<string, any[]>, calls: string[] = []) {
+/** Cliente falso: registra as tabelas consultadas e devolve linhas fixas (ou erros fixos). */
+function fakeClient(tables: Record<string, any[]>, calls: string[] = [], errors: Record<string, { code: string; message: string }> = {}) {
   return {
     calls,
     from(table: string) {
       calls.push(table);
+      const err = errors[table] ?? null;
       const q: any = {
         select: () => q,
         gte: () => q,
@@ -39,9 +40,9 @@ function fakeClient(tables: Record<string, any[]>, calls: string[] = []) {
         eq: () => q,
         in: () => q,
         order: () => q,
-        range: async () => ({ data: tables[table] ?? [], error: null }),
-        maybeSingle: async () => ({ data: (tables[table] ?? [])[0] ?? null, error: null }),
-        single: async () => ({ data: (tables[table] ?? [])[0] ?? null, error: null }),
+        range: async () => ({ data: err ? null : (tables[table] ?? []), error: err }),
+        maybeSingle: async () => ({ data: err ? null : ((tables[table] ?? [])[0] ?? null), error: err }),
+        single: async () => ({ data: err ? null : ((tables[table] ?? [])[0] ?? null), error: err }),
         then: (resolve: any) => q.range().then(resolve),
       };
       return q;
@@ -153,6 +154,27 @@ describe("4. mês fechado é lido exclusivamente do snapshot oficial", () => {
     // Nenhuma fonte dinâmica foi consultada.
     expect(client.calls).not.toContain("game_sessions");
     expect(client.calls).not.toContain("game_session_player_stats");
+  });
+});
+
+describe("5a. estrutura mensal ausente (SQL v6 não aplicada) cai no dinâmico", () => {
+  it("erro de schema cache em monthly_closures não quebra a consulta pública", async () => {
+    const stats = [{ id: "1", game_session_id: "night", player_id: "a", team: "total", ...base, players: { nickname: "Alfa" } }];
+    const client = fakeClient(openMonthTables(stats), [], {
+      monthly_closures: { code: "PGRST205", message: "Could not find the table 'public.monthly_closures' in the schema cache" },
+    });
+    const data = await fetchPeriodData("month", "2030-01", client as any);
+    expect(data?.officialSnapshotId).toBeUndefined();
+    expect(client.calls).toContain("game_sessions");
+    expect(data?.players.map((p) => p.player_id)).toEqual(["a"]);
+  });
+
+  it("outros erros de leitura continuam sendo propagados", async () => {
+    const stats = [{ id: "1", game_session_id: "night", player_id: "a", team: "total", ...base, players: { nickname: "Alfa" } }];
+    const client = fakeClient(openMonthTables(stats), [], {
+      monthly_closures: { code: "XX000", message: "erro interno qualquer" },
+    });
+    await expect(fetchPeriodData("month", "2030-01", client as any)).rejects.toThrow("erro interno qualquer");
   });
 });
 
