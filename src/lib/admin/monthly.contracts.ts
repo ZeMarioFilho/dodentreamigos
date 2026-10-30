@@ -17,7 +17,7 @@ export function allowsMonthlyWrites(e: MonthlyEnvironment, policy?: MonthlyDeplo
   if (e.projectId !== e.stagingProjectId || e.projectId === e.productionProjectId) return false;
   try {
     const url = new URL(e.url ?? "");
-    return url.protocol === "https:" && url.hostname === `${e.stagingProjectId}.supabase.co"`.slice(0, -1) && !url.port && !url.username && !url.password && url.pathname === "/" && !url.search && !url.hash;
+    return url.protocol === "https:" && url.hostname === `${e.stagingProjectId}.supabase.co` && !url.port && !url.username && !url.password && url.pathname === "/" && !url.search && !url.hash;
   } catch { return false; }
 }
 
