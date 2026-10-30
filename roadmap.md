@@ -75,3 +75,11 @@
 ## Pódio — sobreposição dos avatares e fontes
 - [x] Avatares inteiros em camada atrás dos cartões opacos, sem recortar a imagem
 - [x] Bebas Neue nos destaques e Roboto Mono nas estatísticas e nicks; Dia/Mês/Ano conferidos em 1492/1155/390 px, sem rolagem lateral ou erros de página; 5 testes passaram e compilação OK
+
+## Etapa 2 — revisão do usuário (30/10)
+- [x] Pausar migração mensal; segurança das noites já aplicada com sucesso.
+- [x] Revisar SQL conforme 6 pontos do usuário (proteção integral, exposição admin, fingerprint, completude, imutabilidade de fatos, dependências).
+- [x] Testar versão revisada em PostgreSQL isolado (EXIT=0).
+- [ ] Apresentar SQL revisado e aguardar aprovação antes de aplicar migração mensal.
+- [ ] Após aprovação: aplicar migração mensal, integrar leitura pública (snapshot oficial vs provisório), fechamento admin, validação com contas reais.
+- [ ] NÃO autorizado: snapshots mensais reais, fechar meses, capturar fatos históricos de humilhações, alterar datas/reconstruir noites.
