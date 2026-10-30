@@ -207,14 +207,14 @@ def race(first,second,hold=2.0,delay=.5):
 def note(name,el): passed.append(name);print('PASS',name,f'(waited {el:.2f}s)')
 begin=lambda s,op='rebuild':f"SET ROLE service_role; SELECT dea_begin_night_operation('{s}','{A}','{op}')"
 sql(f"INSERT INTO game_sessions(id,game_date) VALUES('{SC}','2026-09-20')")
-opid=sql(begin(SA)).splitlines()[-1]
-check('NEW: committed running operation blocks publication',publish(),fail='Operação pendente no mês')
+check('NEW: daily guard already refuses operations on closed nights',begin(SA),fail='Noite fechada')
+opid=sql(begin(SC)).splitlines()[-1]
+check('NEW: committed running operation (open night of the month) blocks publication',publish(),fail='Operação pendente no mês')
 sql(f"SET ROLE service_role; SELECT dea_finish_night_operation('{opid}',false)")
 check('NEW: failed operation blocks publication',publish(),fail='Operação pendente no mês')
-sql(f"ALTER TABLE dea_night_operations DISABLE TRIGGER USER; UPDATE dea_night_operations SET status='superseded' WHERE id='{opid}'; ALTER TABLE dea_night_operations ENABLE TRIGGER USER")
-op2=sql(begin(SC)).splitlines()[-1]
-check('NEW: operation on a night without matches also blocks publication',publish(),fail='Operação pendente no mês')
-sql(f"SET ROLE service_role; SELECT dea_finish_night_operation('{op2}',true)")
+sql(f"ALTER TABLE dea_night_operations DISABLE TRIGGER USER; UPDATE dea_night_operations SET status='superseded' WHERE id='{opid}'; INSERT INTO dea_night_operations(game_session_id,actor_user_id,operation,status) VALUES('{SA}','{A}','legacy','running'); ALTER TABLE dea_night_operations ENABLE TRIGGER USER")
+check('NEW: inconsistent running operation on a closed night (forced) blocks publication',publish(),fail='Operação pendente no mês')
+sql("ALTER TABLE dea_night_operations DISABLE TRIGGER USER; UPDATE dea_night_operations SET status='completed' WHERE operation='legacy'; ALTER TABLE dea_night_operations ENABLE TRIGGER USER")
 none_published()
 rc,ea,b,el=race(begin(SC),publish())
 assert rc==0,ea; assert b.returncode!=0 and 'Operação pendente no mês' in b.stderr and el>1.2,(el,b.stderr)
