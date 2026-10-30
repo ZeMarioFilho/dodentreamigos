@@ -122,7 +122,7 @@ tamper('map from another month',lambda h,r:r['monthly_snapshot_map_sessions'].ap
 tamper('map occurrences count',lambda h,r:r['monthly_snapshot_maps'][0].update(sessions=5),'mapas: conjunto ou ocorrências')
 tamper('map missing',lambda h,r:r['monthly_snapshot_maps'].pop(),'mapas: conjunto ou ocorrências')
 tamper('map detail kills',lambda h,r:r['monthly_snapshot_map_players'][0].update(kills=50),'detalhe por mapa: jogadores ou totais')
-tamper('map detail player on wrong map',lambda h,r:r['monthly_snapshot_map_players'][0].update(map_id=M2),'detalhe por mapa: jogadores ou totais')
+tamper('map detail player on wrong map',lambda h,r:r['monthly_snapshot_map_players'][1].update(map_id=M2),'detalhe por mapa: jogadores ou totais')
 tamper('map detail player missing',lambda h,r:r['monthly_snapshot_map_players'].pop(),'detalhe por mapa: jogadores ou totais')
 tamper('night date',lambda h,r:r['monthly_snapshot_sessions'][0].update(game_date='2026-09-06'),'noites: data ou revisão')
 tamper('night revision',lambda h,r:r['monthly_snapshot_sessions'][0].update(source_revision=12345),'noites: data ou revisão')
