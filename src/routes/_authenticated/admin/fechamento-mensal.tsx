@@ -4,6 +4,7 @@ import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
 import { CalendarDays, CheckCheck, Eye, Lock, RefreshCw } from "lucide-react";
 import { getMonthlySituation, generateMonthlyPreview, approveMonthlyPreview, publishMonthlyClosure } from "@/lib/admin/monthly.functions";
+import { invalidatePublicPeriodQueries } from "@/lib/dea/period.cache";
 import { AdminPageHeader } from "@/components/admin/AdminPageHeader";
 import { Button } from "@/components/ui/button";
 
