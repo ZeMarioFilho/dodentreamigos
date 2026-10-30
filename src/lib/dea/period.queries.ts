@@ -78,6 +78,8 @@ export interface PeriodTrendPoint {
 }
 
 export interface PeriodData {
+  officialSnapshotId?: string;
+  officialVersion?: number;
   kind: PeriodKind;
   period: PeriodRef;
   players: PeriodPlayerRow[];
@@ -122,13 +124,13 @@ function chunks<T>(values: T[], size = CHUNK) {
   return result;
 }
 
-async function selectIn<T>(table: string, columns: string, column: string, values: string[]): Promise<T[]> {
+async function selectIn<T>(client: any, table: string, columns: string, column: string, values: string[]): Promise<T[]> {
   if (values.length === 0) return [];
   const rows: T[] = [];
   for (const part of chunks(values)) {
     let from = 0;
     for (;;) {
-      const { data, error } = await supabase.from(table as any).select(columns).in(column, part).range(from, from + PAGE - 1);
+      const { data, error } = await client.from(table as any).select(columns).in(column, part).order("id").range(from, from + PAGE - 1);
       if (error) throw new Error(error.message);
       const page = (data ?? []) as T[];
       rows.push(...page);
@@ -169,13 +171,22 @@ type MapSession = { id: string; map_id: string; game_session_id: string; maps: M
 type MapTeamSnapshot = { map_session_id: string; team: "allies" | "axis"; rounds: number; rounds_won: number; rounds_draw: number };
 
 export async function fetchPeriodData(kind: PeriodKind, key: string): Promise<PeriodData | null> {
+  if (kind === "month") {
+    const { readMonthlySnapshot } = await import("./monthly.queries");
+    const official = await readMonthlySnapshot(supabase, key);
+    if (official) return official;
+  }
+  return fetchDynamicPeriodData(kind, key);
+}
+
+export async function fetchDynamicPeriodData(kind: PeriodKind, key: string, client: any = supabase, monthlyFacts?: (ids: string[], names: Map<string, string>) => Promise<HumiliationMatrix>): Promise<PeriodData | null> {
   const start = kind === "month" ? `${key}-01` : `${key}-01-01`;
   const [year, month = 1] = key.split("-").map(Number);
   if (!year) return null;
   const end = kind === "month"
     ? new Date(Date.UTC(year, month, 1)).toISOString().slice(0, 10)
     : `${year + 1}-01-01`;
-  const { data: sessionData, error: sessionError } = await supabase
+  const { data: sessionData, error: sessionError } = await client
     .from("game_sessions").select("id, game_date").gte("game_date", start).lt("game_date", end).order("game_date");
   if (sessionError) throw new Error(sessionError.message);
   const candidateSessions = (sessionData ?? []) as SessionRow[];
@@ -183,7 +194,7 @@ export async function fetchPeriodData(kind: PeriodKind, key: string): Promise<Pe
 
   const candidateIds = candidateSessions.map((session) => session.id);
   const playerRows = await selectIn<PlayerSnapshot>(
-    "game_session_player_stats",
+    client,    "game_session_player_stats",
     "game_session_id, player_id, team, ranking_points, maps_played, rounds_played, victory, victory_bonus, captures, capblocks, conquests, kills, deaths, team_kills, score, players(nickname, display_name, avatar_url, dea_name, dea_start_year, player_avatars(image_url))",
     "game_session_id",
     candidateIds,
@@ -195,10 +206,10 @@ export async function fetchPeriodData(kind: PeriodKind, key: string): Promise<Pe
   if (sessionIds.length === 0) return null;
 
   const [teamRows, mapSessions] = await Promise.all([
-    selectIn<TeamSnapshot>("game_session_team_stats", "game_session_id, team, rounds, rounds_won, rounds_lost, rounds_draw, kills, deaths, team_kills, captures, capblocks, conquests", "game_session_id", sessionIds),
-    selectIn<MapSession>("map_sessions", "id, map_id, game_session_id, maps(name, code, dea_name, current_image_url, dod_image_url, historical_image_url, map_images(image_url, is_primary, is_active))", "game_session_id", sessionIds),
+    selectIn<TeamSnapshot>(client, "game_session_team_stats", "game_session_id, team, rounds, rounds_won, rounds_lost, rounds_draw, kills, deaths, team_kills, captures, capblocks, conquests", "game_session_id", sessionIds),
+    selectIn<MapSession>(client, "map_sessions", "id, map_id, game_session_id, maps(name, code, dea_name, current_image_url, dod_image_url, historical_image_url, map_images(image_url, is_primary, is_active))", "game_session_id", sessionIds),
   ]);
-  const mapTeamRows = await selectIn<MapTeamSnapshot>("map_session_team_stats", "map_session_id, team, rounds, rounds_won, rounds_draw", "map_session_id", mapSessions.map((map) => map.id));
+  const mapTeamRows = await selectIn<MapTeamSnapshot>(client, "map_session_team_stats", "map_session_id, team, rounds, rounds_won, rounds_draw", "map_session_id", mapSessions.map((map) => map.id));
 
   const playerMap = new Map<string, PeriodPlayerRow>();
   for (const row of totalPlayerRows) {
@@ -301,14 +312,15 @@ export async function fetchPeriodData(kind: PeriodKind, key: string): Promise<Pe
     totalPlayerRows
       .filter((row) => sessionById.has(row.game_session_id))
       .map((row) => {
-        const date = sessionById.get(row.game_session_id)!.game_date;
+        const date = sessionById.get(row.game_session_id)?.game_date ?? "";
         return { key: kind === "month" ? date : date.slice(0, 7), player: nameById.get(row.player_id) ?? "", points: row.ranking_points ?? 0 };
       }),
     seriesPlayers,
   );
 
-  const roundRows = await selectIn<{ id: string }>("rounds", "id", "map_session_id", mapSessions.map((m) => m.id));
-  const humiliations = await fetchHumiliations(roundRows.map((r) => r.id), nameById);
+  const humiliations = monthlyFacts
+    ? await monthlyFacts(sessionIds, nameById)
+    : await fetchHumiliations((await selectIn<{ id: string }>(client, "rounds", "id", "map_session_id", mapSessions.map((m) => m.id))).map((r) => r.id), nameById);
   const conquerors = players
     .filter((p) => p.conquests > 0)
     .map((p) => ({ nickname: p.nickname, qty: p.conquests }))
