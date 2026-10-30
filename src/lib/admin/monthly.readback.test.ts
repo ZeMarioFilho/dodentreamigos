@@ -1,5 +1,9 @@
 import { describe, expect, it, vi } from "vitest";
-import { Client } from "pg";
+import { Client, types } from "pg";
+// Match PostgREST wire types rather than pg Date/numeric conversions.
+types.setTypeParser(1082, value => value);
+types.setTypeParser(1700, value => Number(value));
+types.setTypeParser(20, value => Number(value));
 vi.mock("@/integrations/supabase/client", () => ({ supabase: {} }));
 import { buildMonthlyPreview, consultMonth } from "./monthly.server";
 import { readMonthlySnapshot, readMonthlyMapDetail } from "@/lib/dea/monthly.queries";
@@ -62,7 +66,7 @@ describe.skipIf(process.env["MONTHLY_ISOLATED_SQL"] !== "true")("published snaps
       // Artificial changed source read: official reader must never touch it.
       const changedSource = { ...adapter, from(table: string) { if (!table.startsWith("monthly_")) throw new Error("daily source changed"); return adapter.from(table); } };
       expect(await readMonthlySnapshot(changedSource, "2026-09")).toEqual(official);
-      await adapter.rpc("dea_reopen_month", { p_month: "2026-09-01", p_actor: actor, p_reason: "Teste artificial de preservação de versões" });
+      await adapter.rpc("dea_monthly_reopen", { p_month: "2026-09-01", p_actor: actor, p_reason: "Teste artificial de preservação de versões" });
       expect(await readMonthlySnapshot(adapter, "2026-09")).toBeNull();
       const next = await buildMonthlyPreview(adapter, "2026-09");
       const secondId = await publish(next);
