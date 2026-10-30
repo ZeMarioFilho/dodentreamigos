@@ -6,7 +6,7 @@ export const approvalInput = z.object({ month: monthSchema, fingerprint: z.strin
 export const publicationInput = z.object({ approvalId: z.string().uuid() }).strict();
 export const SNAPSHOT_SETS = ["round_player_stats", "round_team_stats", "map_session_player_stats", "map_session_team_stats", "game_session_player_stats", "game_session_team_stats"] as const;
 export type MonthState = "open" | "waiting" | "ready" | "closed" | "reopened";
-export type MonthlyEnvironment = { environment?: string; enabled?: string; projectId?: string; stagingProjectId?: string; productionProjectId?: string; url?: string };
+export type MonthlyEnvironment = { environment?: string | undefined; enabled?: string | undefined; projectId?: string | undefined; stagingProjectId?: string | undefined; productionProjectId?: string | undefined; url?: string | undefined };
 
 /** Both the active project and the isolated target must be explicitly identified. */
 export function allowsMonthlyWrites(e: MonthlyEnvironment) {

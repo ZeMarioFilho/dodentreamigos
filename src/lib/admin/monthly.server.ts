@@ -5,9 +5,10 @@ import { STATS_VERSION } from "@/lib/dea/snapshots";
 import { monthBounds, monthState, SNAPSHOT_SETS } from "./monthly.contracts";
 
 type Client = any;
-type Row = Record<string, any>;
+// Explicit fields keep the reviewed (not yet generated) schema local to this adapter.
+type Row = { id?: any; game_date?: any; source_revision?: any; snapshot_source_revision?: any; map_session_id?: any; game_session_id?: any; map_id?: any; status?: any; stats_version?: any; team?: any; player_id?: any; target_player_id?: any; quantity?: any; version?: any; total_nights?: any; created_at?: any; operation?: any; reason?: any; snapshot_id?: any };
 export class MonthlyError extends Error {}
-export async function rpc(client: Client, name: string, args: Row) {
+export async function rpc(client: Client, name: string, args: Record<string, unknown>) {
   const { data, error } = await client.rpc(name, args);
   if (error) { console.error("[monthly]", name, error.code); throw new MonthlyError("Operação mensal recusada. Confira fontes, aprovação e disponibilidade da SQL v6."); }
   return data;
