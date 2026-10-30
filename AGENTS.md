@@ -26,3 +26,7 @@
 - Monthly pagination uses reviewed unique keys, including composite snapshot keys, and deduplicates scope batches. Why: offset pages must not silently omit or duplicate facts.
 
 - Monthly provider tests use the installed official Start compiler and real authentication middleware, with external services simulated; run them with tests/monthly-functions.vitest.config.ts separately. Why: raw Vitest imports do not represent transformed server functions.
+- Public period rankings (Mês/Ano/Rankings/Visão Geral) are produced only on the server via src/lib/dea/period.functions.ts using the publishable client; the browser never re-sorts the official classification. Why: one runtime (workerd) owns the localeCompare tie-break, eliminating Chromium/server divergence.
+- The official Mês/Ano comparator lives once in compareOfficialRanking (src/lib/dea/period.rules.ts) and is shared by the public path and the admin preview. Why: a single expression prevents parallel ranking algorithms.
+- readMonthlySnapshot returns null (dynamic fallback) when the monthly structure is absent from the schema cache. Why: environments without the monthly migration must keep serving the provisional dynamic ranking.
+- Admin mutations that change official data (consolidação, rebuild, reprocessamento, fechamento/reabertura, publicação mensal) call invalidatePublicPeriodQueries. Why: public rankings must never serve stale official data.
