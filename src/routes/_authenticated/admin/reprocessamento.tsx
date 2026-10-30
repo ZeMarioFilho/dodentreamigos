@@ -56,6 +56,7 @@ function AdminReprocessPage() {
       setResult(res);
       if ((res as any)?.status === "error") setError((res as any).error ?? "Falha no reprocessamento.");
       await queryClient.invalidateQueries({ queryKey: ["admin-reprocess-files"] });
+      await invalidatePublicPeriodQueries(queryClient);
     } catch (err: any) {
       setError(err?.message || "Falha no reprocessamento.");
     } finally {

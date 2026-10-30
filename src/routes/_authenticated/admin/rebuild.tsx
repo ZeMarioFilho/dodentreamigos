@@ -72,6 +72,7 @@ function AdminRebuildPage() {
       setChecked(false);
       await queryClient.invalidateQueries({ queryKey: ["admin-rebuild-sessions"] });
       await queryClient.invalidateQueries({ queryKey: ["admin-overview"] });
+      await invalidatePublicPeriodQueries(queryClient);
     } catch (err: any) {
       setError(err?.message || "Erro desconhecido no rebuild.");
     } finally {

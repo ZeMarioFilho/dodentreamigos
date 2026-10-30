@@ -43,6 +43,7 @@ function AdminSnapshotsPage() {
       setChecked(false);
       await queryClient.invalidateQueries({ queryKey: ["admin-snapshot-sessions"] });
       await queryClient.invalidateQueries({ queryKey: ["admin-overview"] });
+      await invalidatePublicPeriodQueries(queryClient);
     } catch (err: any) {
       setError(err?.message || "Erro desconhecido na consolidação.");
     } finally {

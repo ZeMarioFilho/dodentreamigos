@@ -48,6 +48,7 @@ function MonthlyClosurePage() {
         await publish({ data: { approvalId: approval.id } });
         setPublished(true); setApproval(null);
         await queryClient.invalidateQueries({ queryKey: ["admin-monthly", selected] });
+        await invalidatePublicPeriodQueries(queryClient);
       }
     } catch (e) { setError(e instanceof Error ? e.message : "Operação não confirmada."); }
     finally { setBusy(false); }

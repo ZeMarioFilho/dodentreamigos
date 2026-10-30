@@ -89,6 +89,7 @@ function AdminClosurePage() {
     await queryClient.invalidateQueries({ queryKey: ["admin-closures"] });
     await queryClient.invalidateQueries({ queryKey: ["admin-closure-summary", selectedId] });
     await queryClient.invalidateQueries({ queryKey: ["admin-overview"] });
+    await invalidatePublicPeriodQueries(queryClient);
   }
 
   async function handleClose() {
