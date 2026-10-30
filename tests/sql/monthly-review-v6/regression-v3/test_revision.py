@@ -1,6 +1,6 @@
 from pathlib import Path
 import subprocess,json,threading,time,uuid
-BASE=['psql','-h','/tmp/dea-etapa2/socket','-p','55439','-U','lovable','-d','dea_v5_reg','-v','ON_ERROR_STOP=1','-Atq']
+BASE=['psql','-h','/tmp/dea-etapa2/socket','-p','55439','-U','lovable','-d','dea_v6_reg','-v','ON_ERROR_STOP=1','-Atq']
 passed=[]
 def sql(q,fail=None):
  p=subprocess.run(BASE+['-c',q],text=True,capture_output=True)
