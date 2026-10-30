@@ -150,6 +150,7 @@ function PeriodReport({ data }: { data: PeriodData }) {
   const axis = data.teams.find((team) => team.team === "axis")?.rounds_won ?? 0;
   const mapSel = data.maps.find((m) => m.map_id === selectedMap);
   const columns = useMemo(() => periodColumns(data.kind), [data.kind]);
+  const absoluteTies = useMemo(() => findAbsoluteTies(data.players), [data.players]);
 
   return (
     <div className="space-y-6">
@@ -195,6 +196,16 @@ function PeriodReport({ data }: { data: PeriodData }) {
           identity={(p) => p.identity}
           position={(_, i) => i + 1}
           columns={columns}
+          annotation={(p) =>
+            absoluteTies.has(p.player_id) ? (
+              <span
+                className="block mt-0.5 text-[9px] font-mono uppercase tracking-widest text-sand"
+                title="Empate absoluto: todos os critérios oficiais iguais. A ordem de apresentação segue a sequência oficial do montador, sem critério adicional."
+              >
+                [Empate absoluto]
+              </span>
+            ) : null
+          }
         />
       </Panel>
 
