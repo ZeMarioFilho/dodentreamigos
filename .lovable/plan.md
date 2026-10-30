@@ -41,7 +41,7 @@ Não publicar, não reclassificar datas históricas, não reconstruir/consolidar
 - Confirmação explícita publica uma versão completa, revalidando as origens sob bloqueio e registrando aprovação/auditoria na mesma transação.
 - Reabertura exige administrador e justificativa; preserva a versão anterior e permite novo fechamento com nova versão.
 - Mês aberto/reaberto usa o cálculo dinâmico atual identificado como provisório; mês fechado lê exclusivamente o snapshot vigente, inclusive ao abrir o detalhe de um mapa.
-- Excluir fevereiro/2025 da classificação pública sem apagar dados internos. Junho/julho de 2026 continuam aguardando Power BI, sem inventar resultados.
+- Excluir fevereiro/2025 somente da classificação histórica de campeões, contagem de títulos e sequências, preservando dados internos e sem justificativa pública. Junho/julho de 2026 continuam aguardando Power BI, sem inventar resultados.
 
 ## 5. Horário operacional
 - O parser atual interpreta horários com `-03:00`. O arquivo B mantém a noite do A, mas um novo par iniciado após meia-noite pode criar outra noite.
