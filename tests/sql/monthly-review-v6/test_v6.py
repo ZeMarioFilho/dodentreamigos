@@ -155,7 +155,7 @@ X1,X2,X3,X4=uid(901),uid(902),uid(903),uid(904)
 def order_issue(sessions):
  ins=','.join(f"('{snap}','{s}','{d}',(SELECT source_revision FROM game_sessions WHERE id='{s}'),{p})" for s,d,p in sessions)
  arr=','.join(f"'{s}'::uuid" for s,_,_ in sessions)
- q=(f"BEGIN; INSERT INTO game_sessions(id,game_date) VALUES('{X1}','2026-11-03'),('{X2}','2026-11-10'),('{X3}','2026-11-17'),('{X4}','2026-11-10');"
+ q=(f"BEGIN; ALTER TABLE game_sessions DROP CONSTRAINT game_sessions_game_date_key; INSERT INTO game_sessions(id,game_date) VALUES('{X1}','2026-11-03'),('{X2}','2026-11-10'),('{X3}','2026-11-17'),('{X4}','2026-11-10');"
     f"ALTER TABLE monthly_snapshots DISABLE TRIGGER USER; ALTER TABLE monthly_snapshot_sessions DISABLE TRIGGER USER;"
     f"INSERT INTO monthly_snapshots(id,period_month,version,stats_version,period_label,source_fingerprint,payload_hash,approval_id,generated_by,approved_by,total_nights,total_maps,total_rounds,total_players,total_kills,total_team_kills,total_captures,total_capblocks,total_conquests) VALUES('{snap}','2026-11-01',1,'DEA-STATS-1.0','t','t','t','{uid(999)}','{A}','{A}',{len(sessions)},0,0,0,0,0,0,0,0);"
     f"INSERT INTO monthly_snapshot_sessions(snapshot_id,game_session_id,game_date,source_revision,position) VALUES{ins};"
