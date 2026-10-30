@@ -13,8 +13,8 @@ vi.mock("@/integrations/supabase/client.server", () => ({ supabaseAdmin: {
 } }));
 // Explicit test policy double; the real authorized registry remains empty.
 vi.mock("./monthly.environment.server", () => ({
-  monthlyWritesEnabled: () => state.allowed && process.env.DEA_MONTHLY_ENVIRONMENT === "staging",
-  requireMonthlyStaging: () => { if (!state.allowed || process.env.DEA_MONTHLY_ENVIRONMENT !== "staging") throw new Error("blocked environment"); },
+  monthlyWritesEnabled: () => state.allowed && process.env["DEA_MONTHLY_ENVIRONMENT"] === "staging",
+  requireMonthlyStaging: () => { if (!state.allowed || process.env["DEA_MONTHLY_ENVIRONMENT"] !== "staging") throw new Error("blocked environment"); },
 }));
 vi.mock("./monthly.server", () => ({
   MonthlyError: class MonthlyError extends Error {},
@@ -40,7 +40,7 @@ async function invoke(name: string, data: unknown, token = "artificial.payload.s
   await requestHandler(async () => {
     output = await runWithStartContext({ request, contextAfterGlobalMiddlewares: {} } as any, () => fn({ data, context: {}, method: "POST" }));
     return new Response("done");
-  })(request);
+  })(request, {});
   if (output?.error) throw output.error;
   return output?.result;
 }
