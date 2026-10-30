@@ -54,7 +54,7 @@ for s,(ms,mp,rounds,pl) in NIGHTS.items():
   insert_record('game_session_team_stats',dict(game_session_id=s,team=t,**ts))
  sql(f"UPDATE game_sessions SET snapshot_source_revision=source_revision WHERE id='{s}'; INSERT INTO daily_humiliation_manifests(game_session_id,source_revision,stats_version,generated_by) SELECT id,source_revision,'DEA-STATS-1.0','{A}' FROM game_sessions WHERE id='{s}'")
 sql(f"INSERT INTO daily_humiliation_pairs VALUES('{SA}','{P1}','{P2}',2),('{SB}','{P3}','{P1}',1)")
-for s in NIGHTS: sql(f"INSERT INTO game_session_closures(game_session_id,status,closed_by,stats_version) VALUES('{s}','closed','{A}','DEA-STATS-1.0')")
+for s in NIGHTS: sql(f"INSERT INTO game_session_recaps(game_session_id,stats_version) VALUES('{s}','DEA-STATS-1.0')"); sql(f"INSERT INTO game_session_closures(game_session_id,status,closed_by,stats_version) VALUES('{s}','closed','{A}','DEA-STATS-1.0')")
 check('fixture: daily coverage complete',f"SELECT count(*) FROM dea_daily_snapshot_coverage(ARRAY['{SA}'::uuid,'{SB}'::uuid])",0)
 # ---- Server-side payload (what the trusted assembler produces from closed nights) ----
 def rev(s): return int(sql(f"SELECT source_revision FROM game_sessions WHERE id='{s}'"))
