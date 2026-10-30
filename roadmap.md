@@ -1,6 +1,8 @@
 # DEA — Roadmap
 
 ## Etapa 2 — Fechamento mensal e integridade
+- [ ] Preservar leitura dinâmica provisória em meses abertos/reabertos; excluir fevereiro/2025 somente de campeões/títulos/sequências, sem justificativa pública
+- [ ] Manter validação administrativa e de não administrador pendente até testes com contas reais
 - [ ] Proteger escritas de game_sessions e noites fechadas no banco, preservando leituras e operações legítimas
 - [ ] Tornar reconstrução dos seis snapshots atômica; corrigir reabertura diária e auditoria
 - [ ] Criar controle mensal, versões imutáveis e estruturas relacionais completas
