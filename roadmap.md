@@ -1,11 +1,11 @@
 # DEA — Roadmap
 
 ## Etapa 2 — Server Functions mensais (30/10, 18:29 UTC)
-- [ ] Diagnosticar arquitetura, contrato v6 e dependências de homologação antes do código
-- [ ] Implementar consulta, prévia, aprovação independente e publicação restrita à homologação
-- [ ] Reutilizar montadores reais e integrar Fechamento Mensal com publicação bloqueada em produção
-- [ ] Executar testes isolados possíveis e entregar relatório com pendências e limitações
-- [ ] Homologar prévias de agosto/setembro/outubro somente com estrutura e fontes disponíveis em ambiente isolado
+- [x] Diagnosticar arquitetura, contrato v6 e dependências de homologação antes do código
+- [x] Implementar consulta, prévia, aprovação independente e publicação restrita à homologação
+- [x] Reutilizar montadores reais e integrar Fechamento Mensal com publicação bloqueada em produção
+- [x] Executar testes isolados possíveis e entregar relatório com pendências e limitações
+- [ ] Bloqueado: homologar prévias de agosto/setembro/outubro somente com estrutura e fontes disponíveis em ambiente isolado
 - [ ] Proibido nesta tarefa: aplicar SQL v6 em produção, criar snapshots reais, fechar/reabrir meses reais, capturar fatos históricos, alterar noites/seis snapshots ou iniciar Etapa 3
 
 ## Etapa 2 — Fechamento mensal e integridade
