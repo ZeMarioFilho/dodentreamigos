@@ -159,7 +159,7 @@ def order_issue(sessions):
     f"ALTER TABLE monthly_snapshots DISABLE TRIGGER USER; ALTER TABLE monthly_snapshot_sessions DISABLE TRIGGER USER;"
     f"INSERT INTO monthly_snapshots(id,period_month,version,stats_version,period_label,source_fingerprint,payload_hash,approval_id,generated_by,approved_by,total_nights,total_maps,total_rounds,total_players,total_kills,total_team_kills,total_captures,total_capblocks,total_conquests) VALUES('{snap}','2026-11-01',1,'DEA-STATS-1.0','t','t','t','{uid(999)}','{A}','{A}',{len(sessions)},0,0,0,0,0,0,0,0);"
     f"INSERT INTO monthly_snapshot_sessions(snapshot_id,game_session_id,game_date,source_revision,position) VALUES{ins};"
-    f"SELECT count(*) FILTER (WHERE c LIKE 'noites:%') FROM dea_monthly_payload_divergences('{snap}',ARRAY[{arr}]) c; ROLLBACK")
+    f"SELECT (count(*) FILTER (WHERE c LIKE 'noites:%')>0)::int FROM dea_monthly_payload_divergences('{snap}',ARRAY[{arr}]) c; ROLLBACK")
  return sql(q).splitlines()[-1]
 snap=uid(998)
 def order_check(name,sessions,expect):
