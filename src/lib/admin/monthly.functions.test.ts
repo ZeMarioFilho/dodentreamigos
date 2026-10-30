@@ -32,7 +32,7 @@ vi.mock("./monthly.server", () => ({
 import * as monthly from "./monthly.functions";
 const ID = "00000000-0000-4000-8000-000000000001";
 // The compiler exports the actual provider symbols; no handler extraction by text matching.
-async function invoke(name: string, data: unknown, token = "artificial-token") {
+async function invoke(name: string, data: unknown, token = "artificial.payload.signature") {
   const fn = (monthly as any)[`${name}_createServerFn_handler`];
   expect(fn).toBeTypeOf("function");
   const request = new Request("https://isolated.test/monthly", { method: "POST", headers: token ? { Authorization: `Bearer ${token}` } : {} });
