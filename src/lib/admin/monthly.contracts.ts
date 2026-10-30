@@ -8,11 +8,17 @@ export const SNAPSHOT_SETS = ["round_player_stats", "round_team_stats", "map_ses
 export type MonthState = "open" | "waiting" | "ready" | "closed" | "reopened";
 export type MonthlyEnvironment = { environment?: string | undefined; enabled?: string | undefined; projectId?: string | undefined; stagingProjectId?: string | undefined; productionProjectId?: string | undefined; url?: string | undefined };
 
-/** Both the active project and the isolated target must be explicitly identified. */
-export function allowsMonthlyWrites(e: MonthlyEnvironment) {
+export type MonthlyDeploymentPolicy = { productionProjectId: string; authorizedStagingProjectIds: readonly string[] };
+/** Runtime configuration cannot authorize a deployment identity by itself. */
+export function allowsMonthlyWrites(e: MonthlyEnvironment, policy?: MonthlyDeploymentPolicy) {
+  if (!policy?.productionProjectId || !policy.authorizedStagingProjectIds.length) return false;
   if (e.environment !== "staging" || e.enabled !== "true" || !e.projectId || !e.productionProjectId || !e.stagingProjectId) return false;
+  if (e.productionProjectId !== policy.productionProjectId || !policy.authorizedStagingProjectIds.includes(e.stagingProjectId)) return false;
   if (e.projectId !== e.stagingProjectId || e.projectId === e.productionProjectId) return false;
-  try { return new URL(e.url ?? "").hostname === `${e.stagingProjectId}.supabase.co`; } catch { return false; }
+  try {
+    const url = new URL(e.url ?? "");
+    return url.protocol === "https:" && url.hostname === `${e.stagingProjectId}.supabase.co"`.slice(0, -1) && !url.port && !url.username && !url.password && url.pathname === "/" && !url.search && !url.hash;
+  } catch { return false; }
 }
 
 export function monthBounds(month: string) {
