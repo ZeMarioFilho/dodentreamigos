@@ -1,5 +1,14 @@
 # DEA — Roadmap
 
+## Etapa 2 — Fechamento mensal e integridade
+- [ ] Proteger escritas de game_sessions e noites fechadas no banco, preservando leituras e operações legítimas
+- [ ] Tornar reconstrução dos seis snapshots atômica; corrigir reabertura diária e auditoria
+- [ ] Criar controle mensal, versões imutáveis e estruturas relacionais completas
+- [ ] Reutilizar cálculos atuais para elegibilidade, validações e prévia mensal
+- [ ] Criar administração de fechamento/reabertura e integrar snapshot oficial à página mensal existente
+- [ ] Validar segurança, atomicidade e reprodução sem dados artificiais em produção; declarar limitações
+- [ ] Apresentar comparação individual de agosto/setembro/outubro e relatório, sem fechar meses reais ou publicar
+
 ## Ranking Geral — Pontos
 - [x] Trocar o valor exibido de Pontuação por Pontos, preservando a classificação oficial
 - [x] Validar testes e comparar o card com a coluna Pontos de Por Ano (9 testes; Top 5 real e destino do botão conferidos)
