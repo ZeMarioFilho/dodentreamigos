@@ -14,7 +14,7 @@ export default defineConfig(async () => {
     resolveId: async (id: string) => id, loadModule: async () => {}, getKnownServerFns: () => ({}),
   });
   return {
-    resolve: { alias: { "@": resolve(root, "src") }, conditions: ["react-server", "node"] },
+    resolve: { alias: { "@": resolve(root, "src"), "#tanstack-router-entry": resolve(root, "tests/monthly-empty-entry.ts"), "#tanstack-start-entry": resolve(root, "tests/monthly-empty-entry.ts"), "#tanstack-start-plugin-adapters": resolve(root, "tests/monthly-empty-entry.ts"), "#tanstack-start-server-fn-resolver": resolve(root, "tests/monthly-empty-entry.ts") }, conditions: ["react-server", "node"] },
     plugins: [{ name: "monthly-official-start-provider", enforce: "pre" as const,
       async transform(_code: string, id: string) {
         if (!id.endsWith("/monthly.functions.ts") && !id.endsWith("/auth.functions.ts")) return;
