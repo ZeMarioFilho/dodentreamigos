@@ -32,8 +32,8 @@ export async function readMonthlySnapshot(client: Client, key: string): Promise<
   }
   const points = new Map<number, { label: string } & Record<string, number | string>>();
   for (const r of ordered(evolution ?? [])) {
-    const row = points.get(r.position) ?? { label: r.label };
-    row[r.player_name] = Number(r.points); points.set(r.position, row);
+    const row: { label: string } & Record<string, number | string> = points.get(r.position) ?? { label: String(r.label) };
+    row[String(r.player_name)] = Number(r.points); points.set(r.position, row);
   }
   return {
     kind: "month", period: { key, label: header.period_label, sessions: header.total_nights },
