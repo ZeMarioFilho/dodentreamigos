@@ -149,9 +149,9 @@ export async function fetchPeriodRefs(kind: PeriodKind, client: any = supabase):
   if (error) throw new Error(error.message);
   if (snapshotError) throw new Error(snapshotError.message);
 
-  const consolidated = new Set((snapshots ?? []).map((row) => row.game_session_id));
+  const consolidated = new Set((snapshots ?? []).map((row: { game_session_id: string }) => row.game_session_id));
   const counts = new Map<string, number>();
-  for (const session of sessions ?? []) {
+  for (const session of (sessions ?? []) as SessionRow[]) {
     if (!consolidated.has(session.id)) continue;
     const key = periodKey(session.game_date, kind);
     counts.set(key, (counts.get(key) ?? 0) + 1);

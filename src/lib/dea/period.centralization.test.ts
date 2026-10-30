@@ -157,9 +157,9 @@ describe("4. mês fechado é lido exclusivamente do snapshot oficial", () => {
 });
 
 describe("5. mês aberto/reaberto usa o cálculo dinâmico", () => {
-  it.each([[], [{ status: "open", current_snapshot_id: null }], [{ status: "reopened", current_snapshot_id: null }]])(
+  it.each<any[]>([[], [{ status: "open", current_snapshot_id: null }], [{ status: "reopened", current_snapshot_id: null }]])(
     "controle mensal %j cai no montador dinâmico",
-    async (control) => {
+    async (control: any[]) => {
       const stats = [{ id: "1", game_session_id: "night", player_id: "a", team: "total", ...base, players: { nickname: "Alfa" } }];
       const client = fakeClient({ ...openMonthTables(stats), monthly_closures: control });
       const data = await fetchPeriodData("month", "2030-01", client as any);
