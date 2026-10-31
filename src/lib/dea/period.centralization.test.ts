@@ -57,7 +57,7 @@ const base = {
 
 function openMonthTables(playerStats: any[]) {
   return {
-    monthly_closures: [], // mês aberto: nenhum controle mensal
+    monthly_closures: [{ status: "open", current_snapshot_id: null }], // mês aberto: controle presente, sem snapshot
     game_sessions: [{ id: "night", game_date: "2030-01-01" }],
     game_session_player_stats: playerStats,
   };
@@ -132,64 +132,104 @@ describe("3. nicknames Unicode", () => {
 });
 
 describe("4. mês fechado é lido exclusivamente do snapshot oficial", () => {
+  const closedTables = {
+    monthly_closures: [{ status: "closed", current_snapshot_id: "s1" }],
+    monthly_snapshots: [{
+      id: "s1", period_label: "JANEIRO 2030", total_nights: 1, version: 1,
+      total_maps: 0, total_rounds: 0, total_players: 1,
+      total_kills: 10, total_team_kills: 0, total_captures: 0, total_capblocks: 0, total_conquests: 0,
+    }],
+    monthly_snapshot_players: [{
+      player_id: "p1", position: 1, nickname: "Alfa", name: "Alfa", secondary: null, avatar_url: null, since_label: null,
+      ranking_points: 5, nights: 1, maps_played: 1, rounds_played: 1, victory: 1, victory_bonus: 0,
+      captures: 0, capblocks: 0, conquests: 0, kills: 10, deaths: 5, team_kills: 0, kd: 2, score: 20,
+      period_score: 500000, points_avg: 5,
+    }],
+    monthly_snapshot_teams: [
+      { team: "allies", position: 1, rounds: 0, rounds_won: 0, rounds_lost: 0, rounds_draw: 0, kills: 0, deaths: 0, team_kills: 0, captures: 0, capblocks: 0, conquests: 0 },
+      { team: "axis", position: 2, rounds: 0, rounds_won: 0, rounds_lost: 0, rounds_draw: 0, kills: 0, deaths: 0, team_kills: 0, captures: 0, capblocks: 0, conquests: 0 },
+    ],
+  };
+
   it("não consulta as fontes dinâmicas quando existe snapshot publicado", async () => {
-    const tables = {
-      monthly_closures: [{ status: "closed", current_snapshot_id: "s1" }],
-      monthly_snapshots: [{
-        id: "s1", period_label: "JANEIRO 2030", total_nights: 1, version: 1,
-        total_nights_total: 1, total_maps: 0, total_rounds: 0, total_players: 1,
-        total_kills: 10, total_team_kills: 0, total_captures: 0, total_capblocks: 0, total_conquests: 0,
-      }],
-      monthly_snapshot_players: [{
-        player_id: "p1", position: 1, nickname: "Alfa", name: "Alfa", secondary: null, avatar_url: null, since_label: null,
-        ranking_points: 5, nights: 1, maps_played: 1, rounds_played: 1, victory: 1, victory_bonus: 0,
-        captures: 0, capblocks: 0, conquests: 0, kills: 10, deaths: 5, team_kills: 0, kd: 2, score: 20,
-        period_score: 500000, points_avg: 5,
-      }],
-    };
-    const client = fakeClient(tables);
+    const client = fakeClient(closedTables);
     const data = await fetchPeriodData("month", "2030-01", client as any);
-    expect(data?.officialSnapshotId).toBe("s1");
+    expect(data?.source).toEqual({ type: "official", snapshotId: "s1", version: 1 });
     expect(data?.players.map((p) => p.player_id)).toEqual(["p1"]);
     // Nenhuma fonte dinâmica foi consultada.
     expect(client.calls).not.toContain("game_sessions");
     expect(client.calls).not.toContain("game_session_player_stats");
   });
+
+  it("mês fechado com ponteiro nulo bloqueia a leitura (nunca dinâmico)", async () => {
+    const client = fakeClient({ ...closedTables, monthly_closures: [{ status: "closed", current_snapshot_id: null }] });
+    await expect(fetchPeriodData("month", "2030-01", client as any)).rejects.toThrow(/fechado sem ponteiro/);
+    expect(client.calls).not.toContain("game_sessions");
+  });
+
+  it("mês fechado com snapshot incompleto bloqueia a leitura (nunca dinâmico)", async () => {
+    const client = fakeClient({ ...closedTables, monthly_snapshot_teams: [] });
+    await expect(fetchPeriodData("month", "2030-01", client as any)).rejects.toThrow(/incompleto ou inconsistente/);
+    expect(client.calls).not.toContain("game_sessions");
+  });
 });
 
-describe("5a. estrutura mensal ausente (SQL v6 não aplicada) cai no dinâmico", () => {
-  it("erro de schema cache em monthly_closures não quebra a consulta pública", async () => {
-    const stats = [{ id: "1", game_session_id: "night", player_id: "a", team: "total", ...base, players: { nickname: "Alfa" } }];
-    const client = fakeClient(openMonthTables(stats), [], {
-      monthly_closures: { code: "PGRST205", message: "Could not find the table 'public.monthly_closures' in the schema cache" },
-    });
-    const data = await fetchPeriodData("month", "2030-01", client as any);
-    expect(data?.officialSnapshotId).toBeUndefined();
+describe("5a. política explícita de implantação (legacy-pre-v6 × v6-required)", () => {
+  const schemaCacheError = {
+    monthly_closures: { code: "PGRST205", message: "Could not find the table 'public.monthly_closures' in the schema cache" },
+  };
+  const stats = () => [{ id: "1", game_session_id: "night", player_id: "a", team: "total", ...base, players: { nickname: "Alfa" } }];
+
+  it("estrutura ausente em ambiente legacy-pre-v6 ⇒ dinâmico provisório", async () => {
+    const client = fakeClient(openMonthTables(stats()), [], schemaCacheError);
+    const data = await fetchPeriodData("month", "2030-01", client as any, "legacy-pre-v6");
+    expect(data?.source).toEqual({ type: "provisional", reason: "legacy" });
     expect(client.calls).toContain("game_sessions");
     expect(data?.players.map((p) => p.player_id)).toEqual(["a"]);
   });
 
-  it("outros erros de leitura continuam sendo propagados", async () => {
-    const stats = [{ id: "1", game_session_id: "night", player_id: "a", team: "total", ...base, players: { nickname: "Alfa" } }];
-    const client = fakeClient(openMonthTables(stats), [], {
+  it("erro de schema cache em ambiente v6-required ⇒ erro explícito, sem dinâmico", async () => {
+    const client = fakeClient(openMonthTables(stats()), [], schemaCacheError);
+    await expect(fetchPeriodData("month", "2030-01", client as any)).rejects.toThrow(/controle mensal/);
+    expect(client.calls).not.toContain("game_sessions");
+  });
+
+  it("outros erros de leitura continuam sendo propagados em qualquer modo", async () => {
+    const client = fakeClient(openMonthTables(stats()), [], {
       monthly_closures: { code: "XX000", message: "erro interno qualquer" },
     });
     await expect(fetchPeriodData("month", "2030-01", client as any)).rejects.toThrow("erro interno qualquer");
+    await expect(fetchPeriodData("month", "2030-01", client as any, "legacy-pre-v6")).rejects.toThrow("erro interno qualquer");
   });
 });
 
-describe("5. mês aberto/reaberto usa o cálculo dinâmico", () => {
-  it.each<any[]>([[], [{ status: "open", current_snapshot_id: null }], [{ status: "reopened", current_snapshot_id: null }]])(
-    "controle mensal %j cai no montador dinâmico",
+describe("5. mês aberto/reaberto usa o cálculo dinâmico provisório", () => {
+  it.each<any[]>([[{ status: "open", current_snapshot_id: null }], [{ status: "reopened", current_snapshot_id: null }]])(
+    "controle mensal %j cai no montador dinâmico com motivo explícito",
     async (control: any[]) => {
       const stats = [{ id: "1", game_session_id: "night", player_id: "a", team: "total", ...base, players: { nickname: "Alfa" } }];
       const client = fakeClient({ ...openMonthTables(stats), monthly_closures: control });
       const data = await fetchPeriodData("month", "2030-01", client as any);
-      expect(data?.officialSnapshotId).toBeUndefined();
+      expect(data?.source).toEqual({ type: "provisional", reason: control[0].status });
       expect(client.calls).toContain("game_sessions");
       expect(data?.players.map((p) => p.player_id)).toEqual(["a"]);
     },
   );
+
+  it("no-control em v6-required: estado desconhecido ⇒ erro explícito, sem dinâmico", async () => {
+    const stats = [{ id: "1", game_session_id: "night", player_id: "a", team: "total", ...base, players: { nickname: "Alfa" } }];
+    const client = fakeClient({ ...openMonthTables(stats), monthly_closures: [] });
+    await expect(fetchPeriodData("month", "2030-01", client as any)).rejects.toThrow(/Estado mensal desconhecido/);
+    expect(client.calls).not.toContain("game_sessions");
+  });
+
+  it("no-control em legacy-pre-v6 ⇒ dinâmico provisório", async () => {
+    const stats = [{ id: "1", game_session_id: "night", player_id: "a", team: "total", ...base, players: { nickname: "Alfa" } }];
+    const client = fakeClient({ ...openMonthTables(stats), monthly_closures: [] });
+    const data = await fetchPeriodData("month", "2030-01", client as any, "legacy-pre-v6");
+    expect(data?.source).toEqual({ type: "provisional", reason: "legacy" });
+    expect(data?.players.map((p) => p.player_id)).toEqual(["a"]);
+  });
 });
 
 describe("6. ano usa o mesmo motor centralizado (sempre dinâmico)", () => {
