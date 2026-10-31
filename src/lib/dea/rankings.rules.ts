@@ -3,6 +3,7 @@
  * Nenhuma regra oficial é recalculada: Ranking Geral usa a ordem de fetchPeriodData("year").
  */
 import { periodKd, pointsPerNight } from "./period.rules";
+import type { PeriodSource } from "./period.queries";
 import type { PlayerIdentityView } from "@/lib/admin/cadastros";
 
 export type RankingScope = "year" | "history" | "recent";

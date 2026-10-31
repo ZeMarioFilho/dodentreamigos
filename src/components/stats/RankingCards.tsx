@@ -180,7 +180,11 @@ export function useMonthlyChampions() {
   });
   const loading = refs.isLoading || qs.some((q, i) => available.has(months[i]!) && q.isLoading);
   const failed = refs.isError || qs.some((q) => q.isError);
-  const official = Object.fromEntries(months.map((m, i) => [m, qs[i]?.data?.players ?? null]));
+  // Origem real de cada mês (oficial × provisória) propagada aos campeões:
+  // resultado provisório nunca é apresentado como título oficial.
+  const official = Object.fromEntries(
+    months.map((m, i) => [m, qs[i]?.data ? { rows: qs[i].data.players, source: qs[i].data.source } : null]),
+  );
   return { loading, failed, data: buildMonthlyChampions(months, official) };
 }
 
