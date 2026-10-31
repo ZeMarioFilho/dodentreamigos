@@ -68,9 +68,8 @@ export async function readMonthlySnapshot(client: Client, key: string, mode: Mon
   if (headerError) throw new Error(headerError.message);
 
   const tables = ["players", "teams", "maps", "map_sessions", "evolution", "trend", "humiliations", "conquerors"];
-  const [players, teams, maps, occurrences, evolution, trend, humiliations, conquerors] = await Promise.all(
-    tables.map((t) => monthlyRows(client, `monthly_snapshot_${t}`, id)),
-  );
+  const [players = [], teams = [], maps = [], occurrences = [], evolution = [], trend = [], humiliations = [], conquerors = []] =
+    await Promise.all(tables.map((t) => monthlyRows(client, `monthly_snapshot_${t}`, id)));
 
   // Mês fechado: qualquer falha de integridade bloqueia o resultado oficial.
   const failures = validateMonthlySnapshotIntegrity({ header, players, teams, maps, occurrences, evolution, trend, humiliations, conquerors });
