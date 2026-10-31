@@ -191,7 +191,7 @@ export async function fetchPeriodData(
   if (kind === "month") {
     const { readMonthlySnapshot } = await import("./monthly.queries");
     const read = await readMonthlySnapshot(client, key, mode);
-    if (read.source.type === "official") return { ...read.data, source: read.source };
+    if ("data" in read) return { ...read.data, source: read.source };
     // Provisório: o motivo (legacy/open/reopened) vem do controle mensal real,
     // nunca de erros de leitura nem da posição do mês no calendário.
     const dynamic = await fetchDynamicPeriodData(kind, key, client);
