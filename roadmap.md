@@ -1,5 +1,12 @@
 # DEA — Roadmap
 
+## Etapa 2 — Planejamento da homologação (31/10, 03:36 UTC)
+- [x] Registrar aceite técnico da correção Etapa 2.1 e limites: apenas planejamento/inspeção, sem acesso a produção ou operações hospedadas
+- [x] Recuperar SQL v6 integral, conferir SHA-256 e inspecionar dependências, aplicação e rollback sem modificar SQL
+- [x] Propor homologação separada, registrar candidatos DEV_DEA/Exportar Log DOD e evidências parciais; nenhum destino comprovado/autorizado
+- [x] Entregar plano em Files com matriz de testes, validação do payload, comparação individual agosto/setembro/outubro, critérios/riscos e sequência; registrar bloqueios de grants públicos, no-control, cobertura do validador, ordenação SQL, TRUNCATE e reabertura sem corrigir
+- [ ] Execução bloqueada: aguardar autorização expressa e identificação comprovada do projeto separado; nenhuma migration/prévia/escrita/Etapa 3
+
 ## Etapa 2 — correções e validação (30/10, 19:12 UTC)
 - [x] Paginação determinística e testes acima de 1.000 registros/lotes
 - [x] Identidade autorizada independente e HTTPS; manter homologação bloqueada
