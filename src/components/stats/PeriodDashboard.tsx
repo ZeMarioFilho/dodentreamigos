@@ -142,6 +142,31 @@ function EmptyPeriod({ text }: { text: string }) {
   );
 }
 
+/** Selo de origem do resultado: oficial publicado × provisório (dinâmico).
+ * Resultado provisório nunca é apresentado como classificação oficial. */
+function SourceBadge({ source, kind }: { source: PeriodData["source"]; kind: PeriodKind }) {
+  if (source.type === "official") {
+    return (
+      <p className="border border-military-green/50 bg-military-green/10 rounded-sm px-3 py-2 font-mono text-[11px] uppercase tracking-widest text-sand">
+        Classificação oficial publicada · versão {source.version}
+      </p>
+    );
+  }
+  const motivo =
+    source.reason === "open"
+      ? "mês em andamento"
+      : source.reason === "reopened"
+        ? "mês reaberto"
+        : source.reason === "legacy"
+          ? "apuração dinâmica"
+          : "apuração dinâmica do ano";
+  return (
+    <p className="border border-dashed border-sand/40 bg-card/40 rounded-sm px-3 py-2 font-mono text-[11px] uppercase tracking-widest text-sand">
+      Classificação provisória — {kind === "month" ? motivo : "apuração dinâmica do ano"} · sujeita a fechamento
+    </p>
+  );
+}
+
 function periodColumns(kind: PeriodKind): RankColumn<PeriodPlayerRow>[] {
   const scope = kind === "month" ? "mês" : "ano";
   const cols: RankColumn<PeriodPlayerRow>[] = [
