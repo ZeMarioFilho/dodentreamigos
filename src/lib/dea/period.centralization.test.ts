@@ -239,12 +239,13 @@ describe("6. ano usa o mesmo motor centralizado (sempre dinâmico)", () => {
     const data = await fetchPeriodData("year", "2030", client as any);
     expect(client.calls).not.toContain("monthly_closures");
     expect(client.calls).toContain("game_sessions");
+    expect(data?.source).toEqual({ type: "provisional", reason: "dynamic-year" });
     expect(data?.players.map((p) => p.player_id)).toEqual(["a"]);
   });
 });
 
 describe("7. invalidação de cache das consultas públicas", () => {
-  it("invalida períodos, rankings e chaves legadas da Visão Geral", async () => {
+  it("invalida períodos, rankings, Visão Geral e chaves legadas", async () => {
     const qc = new QueryClient();
     const keys = [
       periodQueryKeys.refs("month"),
@@ -255,6 +256,7 @@ describe("7. invalidação de cache das consultas públicas", () => {
       periodQueryKeys.rankingsHistory(),
       periodQueryKeys.rankingsHumiliations(),
       periodQueryKeys.rankingsMapKd(),
+      periodQueryKeys.overview(),
       ["period-refs", "year"],
       ["period-data", "year", "2030"],
     ] as const;
