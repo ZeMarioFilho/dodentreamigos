@@ -37,8 +37,7 @@ import { PODIUM_SIZE, podiumMonthLabel, podiumTop } from "@/lib/dea/podium";
 import { MonthPickerButton, TemporalNav, YearPickerSelect } from "@/components/stats/TemporalNav";
 import type { PeriodData, PeriodKind, PeriodPlayerRow } from "@/lib/dea/period.queries";
 import { getPublicPeriodData, getPublicPeriodRefs } from "@/lib/dea/period.functions";
-import { periodQueryKeys } from "@/lib/dea/period.cache";
-import { findAbsoluteTies } from "@/lib/dea/period.rules";
+import { PUBLIC_CLASSIFICATION_POLLING, periodQueryKeys } from "@/lib/dea/period.cache";
 import { NO_MATCHES_MESSAGE, PUBLIC_LABELS as L, isValidKey, neighbors } from "@/lib/dea/temporal";
 
 interface PeriodDashboardProps {
@@ -51,6 +50,7 @@ export function PeriodDashboard({ kind, requestedPeriod, onPeriodChange }: Perio
   const refsQuery = useQuery({
     queryKey: periodQueryKeys.refs(kind),
     queryFn: () => getPublicPeriodRefs({ data: { kind } }),
+    ...PUBLIC_CLASSIFICATION_POLLING,
   });
   const refs = refsQuery.data ?? [];
   const keys = useMemo(() => refs.map((r) => r.key), [refs]);
@@ -60,6 +60,7 @@ export function PeriodDashboard({ kind, requestedPeriod, onPeriodChange }: Perio
     queryKey: periodQueryKeys.data(kind, current?.key),
     queryFn: () => getPublicPeriodData({ data: { kind, key: current?.key ?? "" } }),
     enabled: Boolean(current),
+    ...PUBLIC_CLASSIFICATION_POLLING,
   });
   const { newer, older } = selectedKey ? neighbors(keys, selectedKey) : { newer: undefined, older: undefined };
   const title = kind === "month" ? "Resultados por Mês" : "Resultados por Ano";
