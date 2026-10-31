@@ -5,7 +5,7 @@ import { Users, CalendarDays, Swords, Map as MapIcon, Crosshair, Crown, Flag, Tr
 import { fetchOverview, type OverviewPlayer } from "@/lib/dea/overview.queries";
 import { pickLeaders, topBy } from "@/lib/dea/overview";
 import { getPublicPeriodData, getPublicPeriodRefs } from "@/lib/dea/period.functions";
-import { periodQueryKeys } from "@/lib/dea/period.cache";
+import { PUBLIC_CLASSIFICATION_POLLING, periodQueryKeys } from "@/lib/dea/period.cache";
 import type { DayPlayerRow } from "@/lib/dea/day.queries";
 import { Panel as StatsPanel, StatCard, StatsPageHeader } from "@/components/stats/StatsBlocks";
 import { PlayerIdentity } from "@/components/stats/PlayerIdentity";
@@ -49,7 +49,7 @@ function Empty() {
 }
 
 function Overview() {
-  const { data, isLoading, error } = useQuery({ queryKey: ["overview"], queryFn: fetchOverview });
+  const { data, isLoading, error } = useQuery({ queryKey: periodQueryKeys.overview(), queryFn: fetchOverview, ...PUBLIC_CLASSIFICATION_POLLING });
 
   return (
     <div className="min-w-0 space-y-6">
@@ -158,6 +158,7 @@ function YearRanking() {
   const refs = useQuery({
     queryKey: periodQueryKeys.refs("year"),
     queryFn: () => getPublicPeriodRefs({ data: { kind: "year" } }),
+    ...PUBLIC_CLASSIFICATION_POLLING,
   });
   const [picked, setPicked] = useState("");
   const year = picked || refs.data?.[0]?.key || "";
@@ -165,6 +166,7 @@ function YearRanking() {
     queryKey: periodQueryKeys.data("year", year),
     queryFn: () => getPublicPeriodData({ data: { kind: "year", key: year } }),
     enabled: !!year,
+    ...PUBLIC_CLASSIFICATION_POLLING,
   });
   const top = (ranking.data?.players ?? []).slice(0, 5);
 
