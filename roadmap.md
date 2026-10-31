@@ -114,11 +114,12 @@
 - [x] 24 testes novos; suíte 283/300 (17 pulados condicionais); typecheck limpo; telas verificadas no navegador
 - [ ] Bloqueado: testes com contas reais admin/não-admin e prévias reais aguardam homologação autorizada
 
-## Etapa 2.1 — Correção da auditoria (31/10, aprovação condicionada)
-- [ ] Frente A: modo de implantação explícito server-only (legacy-pre-v6 × v6-required, fail-closed); no-control = erro em v6-required; fechado sem ponteiro/snapshot incompleto = erro, nunca dinâmico; validação de integridade dos conjuntos; origem official/provisional propagada
-- [ ] Frente C: empates absolutos identificados no servidor (comparador intacto); absoluteTiePlayerIds no contrato; testes 3+ empates Unicode
-- [ ] Frente B: invalidar ['overview']; polling 60s sem garantia absoluta; refetch em foco/conexão; horário da última atualização; aviso de dados antigos em falha de revalidação; erro uniforme
-- [ ] Frente D: testes de caracterização × aceitação; handlers em workerd isolado; paridade completa
-- [ ] Proteção de títulos: provisório não gera título/histórico/sequência oficial de campeões
-- [ ] Proibido: alterar SQL v6, migrations, banco hospedado, prévias/snapshots/aprovações reais, fechar/reabrir, reprocessar, Etapa 3
-- [ ] Ao concluir: relatório detalhado e aguardar revisão
+## Etapa 2.1 — Correção da auditoria (31/10, aprovação condicionada) — CONCLUÍDA, aguardando revisão
+- [x] Frente A: modo de implantação explícito server-only (legacy-pre-v6 × v6-required, fail-closed); no-control = erro em v6-required; fechado sem ponteiro/snapshot incompleto = erro, nunca dinâmico; validação de integridade dos conjuntos; origem official/provisional propagada
+- [x] Frente C: empates absolutos identificados no servidor (comparador intacto); absoluteTiePlayerIds no contrato; testes 3+ empates Unicode
+- [x] Frente B: invalidar ['overview']; polling 60s sem garantia absoluta; refetch em foco/conexão; horário da última atualização; aviso de dados antigos em falha de revalidação; erro uniforme
+- [x] Frente D: testes de caracterização × aceitação; handlers em workerd isolado (executor /tmp, vitest 4 + @cloudflare/vitest-plugin, 4/4); paridade completa
+- [x] Proteção de títulos: provisório não gera título/histórico/sequência oficial de campeões (selo do mês corrente depende da origem real)
+- [x] Respeitado: nenhuma alteração em SQL v6, migrations, banco hospedado, prévias/snapshots/aprovações reais, fechar/reabrir, reprocessar, Etapa 3
+- [x] Relatório detalhado entregue (DEA_Etapa2.1_Relatorio_Correcao_Auditoria.md); aguardando revisão e autorização para a próxima etapa
+- [ ] Pendente (bloqueado por homologação): aplicar SQL v6 e mudar DEA_MONTHLY_SCHEMA_MODE para v6-required; validação com contas reais; testes workerd integrados ao projeto exigem upgrade do Vitest para 4

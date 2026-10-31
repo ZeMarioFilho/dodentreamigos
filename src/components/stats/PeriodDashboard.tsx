@@ -37,8 +37,7 @@ import { PODIUM_SIZE, podiumMonthLabel, podiumTop } from "@/lib/dea/podium";
 import { MonthPickerButton, TemporalNav, YearPickerSelect } from "@/components/stats/TemporalNav";
 import type { PeriodData, PeriodKind, PeriodPlayerRow } from "@/lib/dea/period.queries";
 import { getPublicPeriodData, getPublicPeriodRefs } from "@/lib/dea/period.functions";
-import { periodQueryKeys } from "@/lib/dea/period.cache";
-import { findAbsoluteTies } from "@/lib/dea/period.rules";
+import { PUBLIC_CLASSIFICATION_POLLING, periodQueryKeys } from "@/lib/dea/period.cache";
 import { NO_MATCHES_MESSAGE, PUBLIC_LABELS as L, isValidKey, neighbors } from "@/lib/dea/temporal";
 
 interface PeriodDashboardProps {
@@ -51,6 +50,7 @@ export function PeriodDashboard({ kind, requestedPeriod, onPeriodChange }: Perio
   const refsQuery = useQuery({
     queryKey: periodQueryKeys.refs(kind),
     queryFn: () => getPublicPeriodRefs({ data: { kind } }),
+    ...PUBLIC_CLASSIFICATION_POLLING,
   });
   const refs = refsQuery.data ?? [];
   const keys = useMemo(() => refs.map((r) => r.key), [refs]);
@@ -60,6 +60,7 @@ export function PeriodDashboard({ kind, requestedPeriod, onPeriodChange }: Perio
     queryKey: periodQueryKeys.data(kind, current?.key),
     queryFn: () => getPublicPeriodData({ data: { kind, key: current?.key ?? "" } }),
     enabled: Boolean(current),
+    ...PUBLIC_CLASSIFICATION_POLLING,
   });
   const { newer, older } = selectedKey ? neighbors(keys, selectedKey) : { newer: undefined, older: undefined };
   const title = kind === "month" ? "Resultados por Mês" : "Resultados por Ano";
@@ -100,9 +101,36 @@ export function PeriodDashboard({ kind, requestedPeriod, onPeriodChange }: Perio
       {current && dataQuery.isLoading && (
         <p className="font-mono text-sm text-muted-foreground">Montando o arquivo do período...</p>
       )}
-      {dataQuery.isError && <EmptyPeriod text="Não foi possível carregar este período." />}
-      {current && dataQuery.data && <PeriodReport data={dataQuery.data} />}
+      {dataQuery.isError && !dataQuery.data && <EmptyPeriod text="Não foi possível carregar este período." />}
+      {current && dataQuery.data && (
+        <>
+          <FreshnessNote
+            isRefetchError={dataQuery.isRefetchError}
+            dataUpdatedAt={dataQuery.dataUpdatedAt}
+          />
+          <PeriodReport data={dataQuery.data} />
+        </>
+      )}
     </div>
+  );
+}
+
+/** Horário da última atualização bem-sucedida e aviso explícito quando a
+ * revalidação falha e os dados exibidos são antigos (cache). */
+function FreshnessNote({ isRefetchError, dataUpdatedAt }: { isRefetchError: boolean; dataUpdatedAt: number }) {
+  if (!dataUpdatedAt) return null;
+  const hora = new Date(dataUpdatedAt).toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit" });
+  if (isRefetchError) {
+    return (
+      <p className="mb-4 border border-burnt-red/40 bg-burnt-red/10 rounded-sm px-3 py-2 font-mono text-[11px] uppercase tracking-widest text-burnt-red">
+        Não foi possível confirmar a atualização — exibindo dados das {hora}.
+      </p>
+    );
+  }
+  return (
+    <p className="mb-4 font-mono text-[10px] uppercase tracking-widest text-muted-foreground">
+      Atualizado às {hora}
+    </p>
   );
 }
 
@@ -111,6 +139,31 @@ function EmptyPeriod({ text }: { text: string }) {
     <div className="border border-dashed border-border bg-card/40 rounded-sm p-12 text-center text-muted-foreground">
       {text}
     </div>
+  );
+}
+
+/** Selo de origem do resultado: oficial publicado × provisório (dinâmico).
+ * Resultado provisório nunca é apresentado como classificação oficial. */
+function SourceBadge({ source, kind }: { source: PeriodData["source"]; kind: PeriodKind }) {
+  if (source.type === "official") {
+    return (
+      <p className="border border-military-green/50 bg-military-green/10 rounded-sm px-3 py-2 font-mono text-[11px] uppercase tracking-widest text-sand">
+        Classificação oficial publicada · versão {source.version}
+      </p>
+    );
+  }
+  const motivo =
+    source.reason === "open"
+      ? "mês em andamento"
+      : source.reason === "reopened"
+        ? "mês reaberto"
+        : source.reason === "legacy"
+          ? "apuração dinâmica"
+          : "apuração dinâmica do ano";
+  return (
+    <p className="border border-dashed border-sand/40 bg-card/40 rounded-sm px-3 py-2 font-mono text-[11px] uppercase tracking-widest text-sand">
+      Classificação provisória — {kind === "month" ? motivo : "apuração dinâmica do ano"} · sujeita a fechamento
+    </p>
   );
 }
 
@@ -150,10 +203,13 @@ function PeriodReport({ data }: { data: PeriodData }) {
   const axis = data.teams.find((team) => team.team === "axis")?.rounds_won ?? 0;
   const mapSel = data.maps.find((m) => m.map_id === selectedMap);
   const columns = useMemo(() => periodColumns(data.kind), [data.kind]);
-  const absoluteTies = useMemo(() => findAbsoluteTies(data.players), [data.players]);
+  // Empates absolutos identificados no SERVIDOR, no mesmo runtime que montou
+  // o ranking; o navegador apenas exibe, sem recalcular o comparador.
+  const absoluteTies = new Set(data.absoluteTiePlayerIds);
 
   return (
     <div className="space-y-6">
+      <SourceBadge source={data.source} kind={data.kind} />
       <Podium
         eyebrow={month ? "Estatísticas · Por Mês" : "Estatísticas · Por Ano"}
         label={month ? podiumMonthLabel(data.period.key) : data.period.key}

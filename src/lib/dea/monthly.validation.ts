@@ -50,9 +50,9 @@ export function validateMonthlySnapshotIntegrity(sets: MonthlySnapshotSets): str
   for (const key of HEADER_TOTALS) {
     if (!isNum(header[key]) || header[key] < 0) failures.push(`header.${key} ausente ou inválido`);
   }
-  if (!isPosInt(header["total_nights"])) failures.push("header["total_nights"] deve ser maior que zero");
-  if (!isNum(header["version"])) failures.push("header["version"] ausente ou inválido");
-  if (!isNonEmpty(header["period_label"])) failures.push("header["period_label"] ausente");
+  if (!isPosInt(header["total_nights"])) failures.push("header.total_nights deve ser maior que zero");
+  if (!isNum(header["version"])) failures.push("header.version ausente ou inválido");
+  if (!isNonEmpty(header["period_label"])) failures.push("header.period_label ausente");
 
   // Jogadores (obrigatório): quantidade, posições 1..N, identidades.
   if (players.length === 0) {

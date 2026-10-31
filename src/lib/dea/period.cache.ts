@@ -18,15 +18,33 @@ export const periodQueryKeys = {
   rankingsHistory: () => ["dea", "rankings", "history"] as const,
   rankingsHumiliations: () => ["dea", "rankings", "humiliations"] as const,
   rankingsMapKd: () => ["dea", "rankings", "map-kd"] as const,
+  overview: () => ["overview"] as const,
 };
+
+/**
+ * Polling das consultas públicas de classificação (correção da auditoria,
+ * Frente B): atualização periódica de 60 s, apenas em primeiro plano.
+ * NÃO é garantia absoluta de atualização: navegadores em segundo plano,
+ * suspensão do dispositivo, desconexões e falhas de rede podem impedir o
+ * cumprimento do prazo. Refetch ao recuperar foco/conexão segue o padrão
+ * do React Query. Aplicar SOMENTE a consultas que dependem da atualização
+ * periódica da classificação.
+ */
+export const PUBLIC_CLASSIFICATION_POLLING = {
+  refetchInterval: 60_000,
+  refetchIntervalInBackground: false,
+} as const;
 
 /**
  * Invalida TODAS as consultas públicas derivadas dos snapshots oficiais:
  * períodos (["dea", "periods"|"period"|"rankings"]), Visão Geral
- * (["period-refs"]/["period-data"]) e demais chaves públicas ["dea", ...].
+ * (["overview"] e legadas ["period-refs"]/["period-data"]) e demais chaves
+ * públicas ["dea", ...]. A invalidação alcança apenas o QueryClient local —
+ * outros navegadores/sessões são cobertos pelo polling, não por esta chamada.
  */
 export async function invalidatePublicPeriodQueries(queryClient: QueryClient) {
   await queryClient.invalidateQueries({ queryKey: ["dea"] });
+  await queryClient.invalidateQueries({ queryKey: ["overview"] });
   await queryClient.invalidateQueries({ queryKey: ["period-refs"] });
   await queryClient.invalidateQueries({ queryKey: ["period-data"] });
 }
