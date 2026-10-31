@@ -178,10 +178,13 @@ function PeriodReport({ data }: { data: PeriodData }) {
   const axis = data.teams.find((team) => team.team === "axis")?.rounds_won ?? 0;
   const mapSel = data.maps.find((m) => m.map_id === selectedMap);
   const columns = useMemo(() => periodColumns(data.kind), [data.kind]);
-  const absoluteTies = useMemo(() => findAbsoluteTies(data.players), [data.players]);
+  // Empates absolutos identificados no SERVIDOR, no mesmo runtime que montou
+  // o ranking; o navegador apenas exibe, sem recalcular o comparador.
+  const absoluteTies = new Set(data.absoluteTiePlayerIds);
 
   return (
     <div className="space-y-6">
+      <SourceBadge source={data.source} kind={data.kind} />
       <Podium
         eyebrow={month ? "Estatísticas · Por Mês" : "Estatísticas · Por Ano"}
         label={month ? podiumMonthLabel(data.period.key) : data.period.key}
