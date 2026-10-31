@@ -204,13 +204,13 @@ describe("5a. política explícita de implantação (legacy-pre-v6 × v6-require
 });
 
 describe("5. mês aberto/reaberto usa o cálculo dinâmico provisório", () => {
-  it.each<any[]>([[{ status: "open", current_snapshot_id: null }], [{ status: "reopened", current_snapshot_id: null }]])(
-    "controle mensal %j cai no montador dinâmico com motivo explícito",
-    async (control: any[]) => {
+  it.each(["open", "reopened"] as const)(
+    "controle mensal %s cai no montador dinâmico com motivo explícito",
+    async (status) => {
       const stats = [{ id: "1", game_session_id: "night", player_id: "a", team: "total", ...base, players: { nickname: "Alfa" } }];
-      const client = fakeClient({ ...openMonthTables(stats), monthly_closures: control });
+      const client = fakeClient({ ...openMonthTables(stats), monthly_closures: [{ status, current_snapshot_id: null }] });
       const data = await fetchPeriodData("month", "2030-01", client as any);
-      expect(data?.source).toEqual({ type: "provisional", reason: control[0].status });
+      expect(data?.source).toEqual({ type: "provisional", reason: status });
       expect(client.calls).toContain("game_sessions");
       expect(data?.players.map((p) => p.player_id)).toEqual(["a"]);
     },
