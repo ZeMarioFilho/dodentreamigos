@@ -101,9 +101,36 @@ export function PeriodDashboard({ kind, requestedPeriod, onPeriodChange }: Perio
       {current && dataQuery.isLoading && (
         <p className="font-mono text-sm text-muted-foreground">Montando o arquivo do período...</p>
       )}
-      {dataQuery.isError && <EmptyPeriod text="Não foi possível carregar este período." />}
-      {current && dataQuery.data && <PeriodReport data={dataQuery.data} />}
+      {dataQuery.isError && !dataQuery.data && <EmptyPeriod text="Não foi possível carregar este período." />}
+      {current && dataQuery.data && (
+        <>
+          <FreshnessNote
+            isRefetchError={dataQuery.isRefetchError}
+            dataUpdatedAt={dataQuery.dataUpdatedAt}
+          />
+          <PeriodReport data={dataQuery.data} />
+        </>
+      )}
     </div>
+  );
+}
+
+/** Horário da última atualização bem-sucedida e aviso explícito quando a
+ * revalidação falha e os dados exibidos são antigos (cache). */
+function FreshnessNote({ isRefetchError, dataUpdatedAt }: { isRefetchError: boolean; dataUpdatedAt: number }) {
+  if (!dataUpdatedAt) return null;
+  const hora = new Date(dataUpdatedAt).toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit" });
+  if (isRefetchError) {
+    return (
+      <p className="mb-4 border border-burnt-red/40 bg-burnt-red/10 rounded-sm px-3 py-2 font-mono text-[11px] uppercase tracking-widest text-burnt-red">
+        Não foi possível confirmar a atualização — exibindo dados das {hora}.
+      </p>
+    );
+  }
+  return (
+    <p className="mb-4 font-mono text-[10px] uppercase tracking-widest text-muted-foreground">
+      Atualizado às {hora}
+    </p>
   );
 }
 
