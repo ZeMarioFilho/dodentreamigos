@@ -201,7 +201,7 @@ export async function fetchPeriodData(
   return dynamic ? { ...dynamic, source: { type: "provisional", reason: "dynamic-year" } } : null;
 }
 
-export async function fetchDynamicPeriodData(kind: PeriodKind, key: string, client: any = supabase, monthlyFacts?: (ids: string[], names: Map<string, string>) => Promise<HumiliationMatrix>): Promise<PeriodData | null> {
+export async function fetchDynamicPeriodData(kind: PeriodKind, key: string, client: any = supabase, monthlyFacts?: (ids: string[], names: Map<string, string>) => Promise<HumiliationMatrix>): Promise<Omit<PeriodData, "source"> | null> {
   const start = kind === "month" ? `${key}-01` : `${key}-01-01`;
   const [year, month = 1] = key.split("-").map(Number);
   if (!year) return null;

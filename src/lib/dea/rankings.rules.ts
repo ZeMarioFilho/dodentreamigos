@@ -300,12 +300,19 @@ export interface MonthChampions {
 /**
  * Campeões mensais a partir da classificação oficial já ordenada por fetchPeriodData("month").
  * Nenhum cálculo novo: a 1ª linha da tela mensal é o campeão. Mês sem classificação = sem dados.
+ * O estado vem da ORIGEM REAL do resultado (snapshot oficial × cálculo provisório),
+ * nunca da posição do mês no calendário. Resultado provisório não é título oficial.
  */
-export function buildMonthlyChampions(months: string[], official: Record<string, YearRow[] | null | undefined>): MonthChampions[] {
-  return months.map((month, i) => {
-    const rows = official[month] ?? [];
+export function buildMonthlyChampions(
+  months: string[],
+  official: Record<string, { rows: YearRow[] | null | undefined; source?: PeriodSource } | null | undefined>,
+): MonthChampions[] {
+  return months.map((month) => {
+    const entry = official[month];
+    const rows = entry?.rows ?? [];
     const ranking = buildYearRanking("geral", rows);
-    const status: MonthStatus = ranking.length === 0 ? "nodata" : i === 0 ? "current" : "closed";
+    const status: MonthStatus =
+      ranking.length === 0 ? "nodata" : entry?.source?.type === "official" ? "closed" : "current";
     return { month, status, champion: ranking[0] ?? null, ranking };
   });
 }
