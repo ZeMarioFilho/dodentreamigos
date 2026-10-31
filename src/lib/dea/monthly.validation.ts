@@ -50,16 +50,16 @@ export function validateMonthlySnapshotIntegrity(sets: MonthlySnapshotSets): str
   for (const key of HEADER_TOTALS) {
     if (!isNum(header[key]) || header[key] < 0) failures.push(`header.${key} ausente ou inválido`);
   }
-  if (!isPosInt(header.total_nights)) failures.push("header.total_nights deve ser maior que zero");
-  if (!isNum(header.version)) failures.push("header.version ausente ou inválido");
-  if (!isNonEmpty(header.period_label)) failures.push("header.period_label ausente");
+  if (!isPosInt(header["total_nights"])) failures.push("header["total_nights"] deve ser maior que zero");
+  if (!isNum(header["version"])) failures.push("header["version"] ausente ou inválido");
+  if (!isNonEmpty(header["period_label"])) failures.push("header["period_label"] ausente");
 
   // Jogadores (obrigatório): quantidade, posições 1..N, identidades.
   if (players.length === 0) {
     failures.push("conjunto de jogadores vazio em snapshot fechado");
   } else {
-    if (isNum(header.total_players) && players.length !== header.total_players)
-      failures.push(`jogadores (${players.length}) divergem de header.total_players (${header.total_players})`);
+    if (isNum(header["total_players"]) && players.length !== header["total_players"])
+      failures.push(`jogadores (${players.length}) divergem de header["total_players"] (${header["total_players"]})`);
     const positions = players.map((r) => r.position);
     if (!positions.every(isPosInt) || new Set(positions).size !== positions.length)
       failures.push("posições de jogadores inválidas ou duplicadas");
@@ -69,10 +69,10 @@ export function validateMonthlySnapshotIntegrity(sets: MonthlySnapshotSets): str
       if (!isNonEmpty(r.player_id)) failures.push("jogador sem player_id");
       if (!isNonEmpty(r.nickname)) failures.push(`jogador ${r.player_id ?? "?"} sem nickname`);
     }
-    if (isNum(header.total_kills)) {
+    if (isNum(header["total_kills"])) {
       const kills = players.reduce((sum, r) => sum + (isNum(r.kills) ? r.kills : 0), 0);
-      if (kills !== header.total_kills)
-        failures.push(`soma de kills dos jogadores (${kills}) diverge de header.total_kills (${header.total_kills})`);
+      if (kills !== header["total_kills"])
+        failures.push(`soma de kills dos jogadores (${kills}) diverge de header["total_kills"] (${header["total_kills"]})`);
     }
   }
 
@@ -90,8 +90,8 @@ export function validateMonthlySnapshotIntegrity(sets: MonthlySnapshotSets): str
       }
     }
     const allies = teams.find((t) => t.team === "allies");
-    if (allies && isNum(header.total_rounds) && isNum(allies.rounds) && allies.rounds !== header.total_rounds)
-      failures.push(`rounds de allies (${allies.rounds}) divergem de header.total_rounds (${header.total_rounds})`);
+    if (allies && isNum(header["total_rounds"]) && isNum(allies.rounds) && allies.rounds !== header["total_rounds"])
+      failures.push(`rounds de allies (${allies.rounds}) divergem de header["total_rounds"] (${header["total_rounds"]})`);
   }
 
   // Mapas e vínculos das ocorrências (map_sessions).
@@ -113,8 +113,8 @@ export function validateMonthlySnapshotIntegrity(sets: MonthlySnapshotSets): str
     if (!isNonEmpty(o.map_session_id)) failures.push("ocorrência sem map_session_id");
     if (!mapIds.has(o.map_id)) failures.push(`ocorrência vinculada a mapa inexistente (${o.map_id ?? "?"})`);
   }
-  if (isNum(header.total_maps) && occurrences.length !== header.total_maps)
-    failures.push(`ocorrências de mapa (${occurrences.length}) divergem de header.total_maps (${header.total_maps})`);
+  if (isNum(header["total_maps"]) && occurrences.length !== header["total_maps"])
+    failures.push(`ocorrências de mapa (${occurrences.length}) divergem de header["total_maps"] (${header["total_maps"]})`);
 
   // Evolução: vínculo de identidade com os jogadores do snapshot.
   const nicknames = new Set(players.map((p) => p.nickname));
