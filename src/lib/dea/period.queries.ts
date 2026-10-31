@@ -3,7 +3,8 @@
  * Pontos são somados das classificações já fechadas de cada noite.
  */
 import { supabase } from "@/integrations/supabase/client";
-import { compareOfficialRanking, cumulativePoints, periodKd, periodScore, pointsPerNight, yearAxis, type HumiliationMatrix } from "./period.rules";
+import { compareOfficialRanking, cumulativePoints, findAbsoluteTies, periodKd, periodScore, pointsPerNight, yearAxis, type HumiliationMatrix } from "./period.rules";
+import type { MonthlyDeploymentMode } from "./monthly.deployment.server";
 import { fetchHumiliations } from "./humiliations.queries";
 import { resolveMapIdentity, resolvePlayerIdentity, type MapIdentitySource, type PlayerIdentitySource, type PlayerIdentityView } from "@/lib/admin/cadastros";
 
@@ -77,9 +78,20 @@ export interface PeriodTrendPoint {
   captures: number;
 }
 
+/**
+ * Origem do resultado do período (Etapa 2.1 — correção da auditoria):
+ * - official: snapshot mensal publicado, com identificação e versão.
+ * - provisional: cálculo dinâmico, com motivo explícito. Ano é sempre
+ *   provisório ("dynamic-year"): não existe snapshot anual.
+ */
+export type PeriodSource =
+  | { type: "official"; snapshotId: string; version: number }
+  | { type: "provisional"; reason: "legacy" | "open" | "reopened" | "dynamic-year" };
+
 export interface PeriodData {
-  officialSnapshotId?: string;
-  officialVersion?: number;
+  source: PeriodSource;
+  /** IDs dos jogadores em empate absoluto, identificados no servidor. */
+  absoluteTiePlayerIds: string[];
   kind: PeriodKind;
   period: PeriodRef;
   players: PeriodPlayerRow[];
@@ -170,16 +182,26 @@ type TeamSnapshot = Omit<PeriodTeamRow, "team"> & { game_session_id: string; tea
 type MapSession = { id: string; map_id: string; game_session_id: string; maps: MapIdentitySource | null };
 type MapTeamSnapshot = { map_session_id: string; team: "allies" | "axis"; rounds: number; rounds_won: number; rounds_draw: number };
 
-export async function fetchPeriodData(kind: PeriodKind, key: string, client: any = supabase): Promise<PeriodData | null> {
+export async function fetchPeriodData(
+  kind: PeriodKind,
+  key: string,
+  client: any = supabase,
+  mode: MonthlyDeploymentMode = "v6-required",
+): Promise<PeriodData | null> {
   if (kind === "month") {
     const { readMonthlySnapshot } = await import("./monthly.queries");
-    const official = await readMonthlySnapshot(client, key);
-    if (official) return official;
+    const read = await readMonthlySnapshot(client, key, mode);
+    if (read.source.type === "official") return { ...read.data, source: read.source };
+    // Provisório: o motivo (legacy/open/reopened) vem do controle mensal real,
+    // nunca de erros de leitura nem da posição do mês no calendário.
+    const dynamic = await fetchDynamicPeriodData(kind, key, client);
+    return dynamic ? { ...dynamic, source: read.source } : null;
   }
-  return fetchDynamicPeriodData(kind, key, client);
+  const dynamic = await fetchDynamicPeriodData(kind, key, client);
+  return dynamic ? { ...dynamic, source: { type: "provisional", reason: "dynamic-year" } } : null;
 }
 
-export async function fetchDynamicPeriodData(kind: PeriodKind, key: string, client: any = supabase, monthlyFacts?: (ids: string[], names: Map<string, string>) => Promise<HumiliationMatrix>): Promise<PeriodData | null> {
+export async function fetchDynamicPeriodData(kind: PeriodKind, key: string, client: any = supabase, monthlyFacts?: (ids: string[], names: Map<string, string>) => Promise<HumiliationMatrix>): Promise<Omit<PeriodData, "source"> | null> {
   const start = kind === "month" ? `${key}-01` : `${key}-01-01`;
   const [year, month = 1] = key.split("-").map(Number);
   if (!year) return null;
@@ -332,6 +354,8 @@ export async function fetchDynamicPeriodData(kind: PeriodKind, key: string, clie
     seriesPlayers,
     humiliations,
     conquerors,
+    // Empates absolutos identificados aqui, no mesmo runtime que ordena.
+    absoluteTiePlayerIds: [...findAbsoluteTies(players)],
     kind,
     period: { key, label: periodLabel(key, kind), sessions: sessions.length },
     players,

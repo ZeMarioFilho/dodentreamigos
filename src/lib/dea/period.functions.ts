@@ -52,7 +52,10 @@ export const getPublicPeriodData = createServerFn({ method: "GET" })
       },
     });
     const { fetchPeriodData } = await import("./period.queries");
-    return fetchPeriodData(data.kind, data.key, client);
+    const { resolveMonthlyDeploymentMode } = await import("./monthly.deployment.server");
+    // Modo de implantação explícito e server-only: erros de leitura nunca
+    // determinam o regime; o padrão fail-closed é v6-required.
+    return fetchPeriodData(data.kind, data.key, client, resolveMonthlyDeploymentMode(process.env));
   });
 
 export const getPublicPeriodRefs = createServerFn({ method: "GET" })
