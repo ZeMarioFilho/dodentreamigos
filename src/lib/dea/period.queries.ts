@@ -3,7 +3,8 @@
  * Pontos são somados das classificações já fechadas de cada noite.
  */
 import { supabase } from "@/integrations/supabase/client";
-import { compareOfficialRanking, cumulativePoints, periodKd, periodScore, pointsPerNight, yearAxis, type HumiliationMatrix } from "./period.rules";
+import { compareOfficialRanking, cumulativePoints, findAbsoluteTies, periodKd, periodScore, pointsPerNight, yearAxis, type HumiliationMatrix } from "./period.rules";
+import type { MonthlyDeploymentMode } from "./monthly.deployment.server";
 import { fetchHumiliations } from "./humiliations.queries";
 import { resolveMapIdentity, resolvePlayerIdentity, type MapIdentitySource, type PlayerIdentitySource, type PlayerIdentityView } from "@/lib/admin/cadastros";
 
@@ -353,6 +354,8 @@ export async function fetchDynamicPeriodData(kind: PeriodKind, key: string, clie
     seriesPlayers,
     humiliations,
     conquerors,
+    // Empates absolutos identificados aqui, no mesmo runtime que ordena.
+    absoluteTiePlayerIds: [...findAbsoluteTies(players)],
     kind,
     period: { key, label: periodLabel(key, kind), sessions: sessions.length },
     players,
