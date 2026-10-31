@@ -23,7 +23,7 @@ import { RankingList } from "@/components/stats/RankingList";
 import { PlayerIdentity } from "@/components/stats/PlayerIdentity";
 import { formatMonthKey, MONTH_NAMES_PT } from "@/lib/dea/temporal";
 import { getPublicPeriodData, getPublicPeriodRefs } from "@/lib/dea/period.functions";
-import { periodQueryKeys } from "@/lib/dea/period.cache";
+import { PUBLIC_CLASSIFICATION_POLLING, periodQueryKeys } from "@/lib/dea/period.cache";
 import { fetchAllHumiliations, fetchHistoryRows, fetchMapKdRows, fetchYearRows } from "@/lib/dea/rankings.queries";
 import {
   buildHistoryRanking,
@@ -71,6 +71,7 @@ export function useRankingSources(defs: RankingDef[], yearOverride?: string) {
     queryKey: periodQueryKeys.refs("year"),
     queryFn: () => getPublicPeriodRefs({ data: { kind: "year" } }),
     enabled: needYear,
+    ...PUBLIC_CLASSIFICATION_POLLING,
   });
   const keys = (refs.data ?? []).map((r) => r.key);
   const year = needYear ? (yearOverride && keys.includes(yearOverride) ? yearOverride : keys[0]) : undefined;
@@ -78,15 +79,27 @@ export function useRankingSources(defs: RankingDef[], yearOverride?: string) {
     queryKey: periodQueryKeys.rankingsYear(year),
     queryFn: () => fetchYearRows(year!),
     enabled: needYear && !!year,
+    ...PUBLIC_CLASSIFICATION_POLLING,
   });
-  const histQ = useQuery({ queryKey: periodQueryKeys.rankingsHistory(), queryFn: fetchHistoryRows, enabled: needHist });
+  const histQ = useQuery({
+    queryKey: periodQueryKeys.rankingsHistory(),
+    queryFn: fetchHistoryRows,
+    enabled: needHist,
+    ...PUBLIC_CLASSIFICATION_POLLING,
+  });
   const humQ = useQuery({
     queryKey: periodQueryKeys.rankingsHumiliations(),
     queryFn: fetchAllHumiliations,
     enabled: needHum,
+    ...PUBLIC_CLASSIFICATION_POLLING,
   });
 
-  const mapKdQ = useQuery({ queryKey: periodQueryKeys.rankingsMapKd(), queryFn: fetchMapKdRows, enabled: needMapKd });
+  const mapKdQ = useQuery({
+    queryKey: periodQueryKeys.rankingsMapKd(),
+    queryFn: fetchMapKdRows,
+    enabled: needMapKd,
+    ...PUBLIC_CLASSIFICATION_POLLING,
+  });
 
   function state(def: RankingDef): { loading: boolean; failed: boolean; noData: boolean; entries: RankingEntry[] } {
     if (def.scope === "year") {
@@ -169,6 +182,7 @@ export function useMonthlyChampions() {
   const refs = useQuery({
     queryKey: periodQueryKeys.refs("month"),
     queryFn: () => getPublicPeriodRefs({ data: { kind: "month" } }),
+    ...PUBLIC_CLASSIFICATION_POLLING,
   });
   const available = new Set((refs.data ?? []).map((r) => r.key));
   const qs = useQueries({
@@ -176,6 +190,7 @@ export function useMonthlyChampions() {
       queryKey: periodQueryKeys.data("month", m),
       queryFn: () => getPublicPeriodData({ data: { kind: "month", key: m } }),
       enabled: refs.isSuccess && available.has(m),
+      ...PUBLIC_CLASSIFICATION_POLLING,
     })),
   });
   const loading = refs.isLoading || qs.some((q, i) => available.has(months[i]!) && q.isLoading);
