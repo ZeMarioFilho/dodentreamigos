@@ -52,26 +52,29 @@ describe.skipIf(process.env["MONTHLY_ISOLATED_SQL"] !== "true")("published snaps
       const firstId = await publish(p);
       expect((await consultMonth(adapter, "2026-09")).state).toBe("closed");
       queried.length = 0;
-      const official = await readMonthlySnapshot(adapter, "2026-09");
-      expect(official?.officialSnapshotId).toBe(firstId);
-      expect(official?.totals.kills).toBe(25);
-      expect(official?.players[0]?.nickname).toBe("Alfa");
+      const official = await readMonthlySnapshot(adapter, "2026-09", "v6-required");
+      if (!("data" in official)) throw new Error("esperado snapshot oficial");
+      expect(official.source.snapshotId).toBe(firstId);
+      expect(official.data.totals.kills).toBe(25);
+      expect(official.data.players[0]?.nickname).toBe("Alfa");
       expect(queried.every(t => t.startsWith("monthly_"))).toBe(true);
       expect(await readMonthlyMapDetail(adapter, firstId, "00000000-0000-0000-0000-000000000021")).toHaveLength(2);
       // SQL guards must prevent actual source modification while closed.
       await db.query("SAVEPOINT source_guard");
       await expect(db.query("UPDATE game_session_player_stats SET kills=kills+100 WHERE team='total'")).rejects.toThrow();
       await db.query("ROLLBACK TO SAVEPOINT source_guard");
-      expect(await readMonthlySnapshot(adapter, "2026-09")).toEqual(official);
+      expect(await readMonthlySnapshot(adapter, "2026-09", "v6-required")).toEqual(official);
       // Artificial changed source read: official reader must never touch it.
       const changedSource = { ...adapter, from(table: string) { if (!table.startsWith("monthly_")) throw new Error("daily source changed"); return adapter.from(table); } };
-      expect(await readMonthlySnapshot(changedSource, "2026-09")).toEqual(official);
+      expect(await readMonthlySnapshot(changedSource, "2026-09", "v6-required")).toEqual(official);
       await adapter.rpc("dea_monthly_reopen", { p_month: "2026-09-01", p_actor: actor, p_reason: "Teste artificial de preservação de versões" });
-      expect(await readMonthlySnapshot(adapter, "2026-09")).toBeNull();
+      // Reaberto: leitura passa a ser provisória (dinâmica), nunca snapshot antigo.
+      expect(await readMonthlySnapshot(adapter, "2026-09", "v6-required")).toEqual({ source: { type: "provisional", reason: "reopened" } });
       const next = await buildMonthlyPreview(adapter, "2026-09");
       const secondId = await publish(next);
       expect(secondId).not.toBe(firstId);
-      expect((await readMonthlySnapshot(adapter, "2026-09"))?.officialVersion).toBe(2);
+      const reread = await readMonthlySnapshot(adapter, "2026-09", "v6-required");
+      expect("data" in reread && reread.source.version).toBe(2);
       expect((await db.query("SELECT version FROM monthly_snapshots ORDER BY version")).rows.map(r => r.version)).toEqual([1, 2]);
       expect((await db.query("SELECT total_kills FROM monthly_snapshots WHERE id=$1", [firstId])).rows[0].total_kills).toBe(25);
     } finally { await db.query("ROLLBACK"); await db.end(); }
