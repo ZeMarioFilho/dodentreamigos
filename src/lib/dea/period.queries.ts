@@ -85,7 +85,7 @@ export interface PeriodTrendPoint {
  *   provisório ("dynamic-year"): não existe snapshot anual.
  */
 export type PeriodSource =
-  | { type: "official"; snapshotId: string; version: number }
+  | { type: "official"; version: number }
   | { type: "provisional"; reason: "legacy" | "open" | "reopened" | "dynamic-year" };
 
 export interface PeriodData {
@@ -191,7 +191,7 @@ export async function fetchPeriodData(
   if (kind === "month") {
     const { readMonthlySnapshot } = await import("./monthly.queries");
     const read = await readMonthlySnapshot(client, key, mode);
-    if ("data" in read) return { ...read.data, source: read.source };
+    if ("data" in read) return { ...read.data, source: { type: "official", version: read.source.version } };
     // Provisório: o motivo (legacy/open/reopened) vem do controle mensal real,
     // nunca de erros de leitura nem da posição do mês no calendário.
     const dynamic = await fetchDynamicPeriodData(kind, key, client);

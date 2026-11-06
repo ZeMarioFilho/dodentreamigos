@@ -4,8 +4,9 @@ export const monthSchema = z.string().regex(/^\d{4}-(0[1-9]|1[0-2])$/);
 export const monthInput = z.object({ month: monthSchema }).strict();
 export const approvalInput = z.object({ month: monthSchema, fingerprint: z.string().regex(/^[a-f0-9]{64}$/), seenHash: z.string().regex(/^[a-f0-9]{64}$/) }).strict();
 export const publicationInput = z.object({ approvalId: z.string().uuid() }).strict();
+export const reopenInput = z.object({ month: monthSchema, reason: z.string().trim().min(3).max(2000) }).strict();
 export const SNAPSHOT_SETS = ["round_player_stats", "round_team_stats", "map_session_player_stats", "map_session_team_stats", "game_session_player_stats", "game_session_team_stats"] as const;
-export type MonthState = "open" | "waiting" | "ready" | "closed" | "reopened";
+export type MonthState = "not_provisioned" | "open" | "waiting" | "ready" | "closed" | "reopened";
 export type MonthlyEnvironment = { environment?: string | undefined; enabled?: string | undefined; projectId?: string | undefined; stagingProjectId?: string | undefined; productionProjectId?: string | undefined; url?: string | undefined };
 
 export type MonthlyDeploymentPolicy = { productionProjectId: string; authorizedStagingProjectIds: readonly string[] };
@@ -28,6 +29,7 @@ export function monthBounds(month: string) {
 }
 
 export function monthState(status: string | undefined, eligible: number, issues: string[]): MonthState {
+  if (!status) return "not_provisioned";
   if (status === "closed") return "closed";
   if (issues.length) return "waiting";
   if (eligible > 0) return "ready";

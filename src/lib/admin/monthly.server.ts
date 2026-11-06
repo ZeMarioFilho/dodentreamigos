@@ -74,7 +74,7 @@ export async function consultMonth(client: Client, month: string) {
   });
   const control = controls[0];
   const eligible = nights.filter(n => n.eligible).length;
-  return { month, state: monthState(control?.status, eligible, issues), controlStatus: control?.status ?? "open", eligible, withoutMatches: nights.length - eligible, closed: nights.filter(n => n.eligible && n.closed).length, running: operations.filter(o => o.status === "running").length, failed: operations.filter(o => o.status === "failed").length, pending: operations.filter(o => o.status === "pending").length, statsVersion: STATS_VERSION, issues, nights, versions, history, sources: { sessions, maps, activeMapIds: [...activeMapIds], pairs } };
+  return { month, state: monthState(control?.status, eligible, issues), controlStatus: control?.status ?? "not_provisioned", eligible, withoutMatches: nights.length - eligible, closed: nights.filter(n => n.eligible && n.closed).length, running: operations.filter(o => o.status === "running").length, failed: operations.filter(o => o.status === "failed").length, pending: operations.filter(o => o.status === "pending").length, statsVersion: STATS_VERSION, issues, nights, versions, history, sources: { sessions, maps, activeMapIds: [...activeMapIds], pairs } };
 }
 
 const presentation = (identity: any) => ({ name: identity.name, secondary: identity.secondary ?? null, avatar_url: identity.avatarUrl ?? null, since_label: identity.since ?? null });
