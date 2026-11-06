@@ -40,7 +40,7 @@ const base: MonthlySnapshotSets = {
   occurrences: [scoped({ map_id: M1, map_session_id: "map-night-a", position: 1 }), scoped({ map_id: M2, map_session_id: "map-night-b", position: 1 })],
   mapPlayers: [
     detail(M1, P1, 1, "Alfa", 12, 6, 1, 1, 1, 1), detail(M1, P2, 2, "Bravo", 6, 4, 0, 1, 0, 1),
-    detail(M2, P1, 1, "Alfa", 8, 6, 1, 0, 0, 1), detail(M2, P2, 2, "Bravo", 4, 6, 1, 0, 0, 0),
+    detail(M2, P1, 1, "Alfa", 8, 4, 1, 0, 0, 1), detail(M2, P2, 2, "Bravo", 4, 6, 1, 0, 0, 0),
   ],
   evolution: [
     scoped({ position: 1, label: "05/09", player_id: P1, player_name: "Alfa", points: 10 }),

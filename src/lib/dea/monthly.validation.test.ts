@@ -24,6 +24,6 @@ describe("validação integral dos dez conjuntos mensais", () => {
   it("rejeita humilhação inconsistente", () => { const sets = validMonthlySets(); sets.humiliations[0]!.attacker_name = "Outro"; expect(validate(sets)).toMatch(/nome do autor divergente/); });
   it("rejeita conquistador divergente das conquistas publicadas", () => { const sets = validMonthlySets(); sets.conquerors = []; expect(validate(sets)).toMatch(/conquistadores divergem/); });
   it("rejeita registro de outro snapshot", () => { const sets = validMonthlySets(); sets.teams[0]!.snapshot_id = "other"; expect(validate(sets)).toMatch(/outro snapshot/); });
-  it("rejeita header incompatível com o controle", () => expect(validateMonthlySnapshotIntegrity(validMonthlySets(), { ...validMonthlyControl(), currentVersion: 2 }).join("; ")).toMatch(/header.version/); });
+  it("rejeita header incompatível com o controle", () => expect(validateMonthlySnapshotIntegrity(validMonthlySets(), { ...validMonthlyControl(), currentVersion: 2 }).join("; ")).toMatch(/header.version/));
   it("rejeita totais alterados mesmo quando kills permanecem iguais", () => { const sets = validMonthlySets(); sets.players[0]!.captures = 99; expect(validate(sets)).toMatch(/captures|detalhe/); });
 });
