@@ -67,6 +67,7 @@ export function validateMonthlySnapshotIntegrity(input: MonthlySnapshotSets, con
     if (new Set(keys).size !== keys.length) fail(`${label} contém registros duplicados`);
   };
   const checkPositions = (rows: any[], label: string) => {
+    if (rows.length === 0) return;
     const positions = rows.map((row) => row?.position);
     if (!positions.every(isPosInt) || new Set(positions).size !== positions.length || positions.some((p) => p > rows.length) || Math.min(...positions) !== 1)
       fail(`${label} não forma a sequência 1..N`);
