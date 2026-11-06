@@ -270,8 +270,9 @@ BEGIN
     IF has_column_privilege(r, 'public.monthly_snapshot_sessions', 'source_revision', 'SELECT') THEN
       RAISE EXCEPTION 'source_revision exposta para %', r;
     END IF;
-    IF NOT has_column_privilege(r, 'public.monthly_snapshots', 'payload_hash', 'SELECT')
-       AND NOT has_column_privilege(r, 'public.monthly_snapshots', 'version', 'SELECT') THEN
+    IF NOT has_column_privilege(r, 'public.monthly_snapshots', 'id', 'SELECT')
+       OR NOT has_column_privilege(r, 'public.monthly_snapshots', 'version', 'SELECT')
+       OR NOT has_column_privilege(r, 'public.monthly_snapshot_sessions', 'game_date', 'SELECT') THEN
       RAISE EXCEPTION 'Superfície pública mínima ausente para %', r;
     END IF;
     IF NOT has_table_privilege(r, 'public.monthly_public_status', 'SELECT') THEN
