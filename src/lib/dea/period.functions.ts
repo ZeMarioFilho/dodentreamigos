@@ -1,33 +1,15 @@
-/**
- * DEA — Etapa 2.1: Server Functions PÚBLICAS e somente leitura para períodos.
- *
- * O montador oficial (fetchPeriodData/fetchDynamicPeriodData) passa a executar
- * exclusivamente no servidor, em um único runtime. O navegador consome o
- * resultado sem recalcular a classificação.
- *
- * Segurança:
- * - Usa APENAS o cliente público (chave publishable, contexto anon): o RLS
- *   das tabelas de snapshots se aplica integralmente. supabaseAdmin é proibido
- *   neste módulo.
- * - Parâmetros validados com Zod estrito: nenhum nome de tabela, coluna ou
- *   consulta arbitrária vem do navegador.
- * - Nenhum fingerprint, aprovação ou dado administrativo é exposto aqui.
- */
+/** Server Functions públicas, somente leitura, sempre com a chave publishable. */
 import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
 
 export const periodKindSchema = z.enum(["month", "year"]);
 export const periodKeySchema = z.string().regex(/^\d{4}(-(0[1-9]|1[0-2]))?$/);
-
-export const periodDataInput = z
-  .object({ kind: periodKindSchema, key: periodKeySchema })
-  .strict()
-  .refine((v) => (v.kind === "month" ? v.key.length === 7 : v.key.length === 4), {
-    message: "Chave incompatível com o tipo de período.",
-  });
+export const periodDataInput = z.object({ kind: periodKindSchema, key: periodKeySchema }).strict()
+  .refine((value) => (value.kind === "month" ? value.key.length === 7 : value.key.length === 4), { message: "Chave incompatível com o tipo de período." });
 export const periodRefsInput = z.object({ kind: periodKindSchema }).strict();
+export const monthlyMapDetailInput = z.object({ month: z.string().regex(/^\d{4}-(0[1-9]|1[0-2])$/), mapId: z.string().uuid() }).strict();
 
-/** Configuração do cliente público server-side (testável). Nunca usa a chave de serviço. */
+/** Configuração exclusivamente server-side; nenhuma chave ou URL administrativa chega ao navegador. */
 export function resolvePublicReadConfig(env: Record<string, string | undefined>) {
   const url = env["SUPABASE_URL"];
   const key = env["SUPABASE_PUBLISHABLE_KEY"];
@@ -35,45 +17,49 @@ export function resolvePublicReadConfig(env: Record<string, string | undefined>)
   return { url, key };
 }
 
+async function publicReadClient() {
+  const { createClient } = await import("@supabase/supabase-js");
+  const { url, key } = resolvePublicReadConfig(process.env);
+  return createClient(url, key, {
+    auth: { persistSession: false, autoRefreshToken: false, storage: undefined },
+    global: {
+      fetch: (input, init) => {
+        const headers = new Headers(init?.headers);
+        if (key.startsWith("sb_") && headers.get("Authorization") === `Bearer ${key}`) headers.delete("Authorization");
+        headers.set("apikey", key);
+        return fetch(input, { ...init, headers });
+      },
+    },
+  });
+}
+
 export const getPublicPeriodData = createServerFn({ method: "GET" })
   .inputValidator((input) => periodDataInput.parse(input))
   .handler(async ({ data }) => {
-    const { createClient } = await import("@supabase/supabase-js");
-    const { url, key } = resolvePublicReadConfig(process.env);
-    const client = createClient(url, key, {
-      auth: { persistSession: false },
-      global: {
-        fetch: (input, init) => {
-          const h = new Headers(init?.headers);
-          if (key.startsWith("sb_") && h.get("Authorization") === `Bearer ${key}`) h.delete("Authorization");
-          h.set("apikey", key);
-          return fetch(input, { ...init, headers: h });
-        },
-      },
-    });
+    const client = await publicReadClient();
     const { fetchPeriodData } = await import("./period.queries");
     const { resolveMonthlyDeploymentMode } = await import("./monthly.deployment.server");
-    // Modo de implantação explícito e server-only: erros de leitura nunca
-    // determinam o regime; o padrão fail-closed é v6-required.
     return fetchPeriodData(data.kind, data.key, client, resolveMonthlyDeploymentMode(process.env));
   });
 
 export const getPublicPeriodRefs = createServerFn({ method: "GET" })
   .inputValidator((input) => periodRefsInput.parse(input))
   .handler(async ({ data }) => {
-    const { createClient } = await import("@supabase/supabase-js");
-    const { url, key } = resolvePublicReadConfig(process.env);
-    const client = createClient(url, key, {
-      auth: { persistSession: false },
-      global: {
-        fetch: (input, init) => {
-          const h = new Headers(init?.headers);
-          if (key.startsWith("sb_") && h.get("Authorization") === `Bearer ${key}`) h.delete("Authorization");
-          h.set("apikey", key);
-          return fetch(input, { ...init, headers: h });
-        },
-      },
-    });
+    const client = await publicReadClient();
     const { fetchPeriodRefs } = await import("./period.queries");
     return fetchPeriodRefs(data.kind, client);
+  });
+
+/** Resolve mês/versão/mapa no servidor. O navegador nunca escolhe snapshot, ator ou tabela. */
+export const getPublicMonthlyMapDetail = createServerFn({ method: "GET" })
+  .inputValidator((input) => monthlyMapDetailInput.parse(input))
+  .handler(async ({ data }) => {
+    const client = await publicReadClient();
+    const { readMonthlyMapDetail } = await import("./monthly.queries");
+    const { resolveMonthlyDeploymentMode } = await import("./monthly.deployment.server");
+    const result = await readMonthlyMapDetail(client, data.month, data.mapId, resolveMonthlyDeploymentMode(process.env));
+    return {
+      source: result.source.type === "official" ? { type: "official" as const, version: result.source.version } : result.source,
+      rows: result.rows,
+    };
   });

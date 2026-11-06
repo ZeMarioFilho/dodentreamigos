@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { allowsMonthlyWrites, approvalInput, monthBounds, monthInput, monthState, publicationInput, verifyApproval } from "./monthly.contracts";
+import { allowsMonthlyWrites, approvalInput, monthBounds, monthInput, monthState, publicationInput, reopenInput, verifyApproval } from "./monthly.contracts";
 const staging = { environment: "staging", enabled: "true", projectId: "isolated", stagingProjectId: "isolated", productionProjectId: "production", url: "https://isolated.supabase.co" };
 const policy = { productionProjectId: "production", authorizedStagingProjectIds: ["isolated"] };
 const approval = { approved_by: "admin-a", period_month: "2026-09-01", expires_at: "2026-10-30T18:30:00Z", consumed_at: null, superseded_at: null };
@@ -15,7 +15,12 @@ describe("monthly administrative contract", () => {
   it("publication accepts only approval ID", () => expect(() => publicationInput.parse({ approvalId: "00000000-0000-4000-8000-000000000001", month: "2026-09", hash: "a".repeat(64) })).toThrow());
   it("rolls December into next year without local timezone", () => expect(monthBounds("2026-12")).toEqual({ start: "2026-12-01", end: "2027-01-01" }));
   it("rejects malformed months", () => expect(() => monthBounds("2026-13")).toThrow());
-  it("month without eligible nights is not ready", () => expect(monthState(undefined, 0, [])).toBe("open"));
+  it("missing control is explicitly not provisioned, never open or ready", () => expect(monthState(undefined, 2, [])).toBe("not_provisioned"));
+  it("reopening accepts only month and reason, never a browser actor", () => {
+    expect(reopenInput.parse({ month: "2026-09", reason: "  Correção autorizada  " })).toEqual({ month: "2026-09", reason: "Correção autorizada" });
+    expect(() => reopenInput.parse({ month: "2026-09", reason: "Correção autorizada", actor: "forged" })).toThrow();
+    expect(() => reopenInput.parse({ month: "2026-09", reason: "   " })).toThrow();
+  });
   it("ready requires no integrity issues", () => expect(monthState("open", 2, ["NULL stats_version"])).toBe("waiting"));
   it("valid eligible month becomes ready", () => expect(monthState("open", 2, [])).toBe("ready"));
   it("closed remains closed", () => expect(monthState("closed", 2, [])).toBe("closed"));

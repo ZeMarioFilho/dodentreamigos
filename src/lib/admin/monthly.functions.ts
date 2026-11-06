@@ -2,7 +2,7 @@ import { createServerFn } from "@tanstack/react-start";
 import { setResponseHeader } from "@tanstack/react-start/server";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 import { assertAdmin } from "./auth.functions";
-import { approvalInput, monthInput, publicationInput, verifyApproval } from "./monthly.contracts";
+import { approvalInput, monthInput, publicationInput, reopenInput, verifyApproval } from "./monthly.contracts";
 
 function environment() {
   // Called exclusively inside authenticated handlers; never returned to the browser.
@@ -83,4 +83,17 @@ export const publishMonthlyClosure = createServerFn({ method: "POST" })
     if (p.fingerprint !== approval.source_fingerprint || p.hash !== approval.payload_hash) throw new Error("Fontes ou prévia alteradas após aprovação.");
     const snapshotId = await rpc(supabaseAdmin, "dea_publish_month", { p_month: `${month}-01`, p_actor: actor, p_approval: data.approvalId, p_header: p.header, p_rows: p.payload });
     return { month, snapshotId: String(snapshotId), state: "published" as const };
+  });
+
+export const reopenMonthlyClosure = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth]).inputValidator(input => reopenInput.parse(input))
+  .handler(async ({ data, context }) => {
+    const actor = await assertAdmin(context);
+    setResponseHeader("Cache-Control", "private, no-store");
+    await requireStaging();
+    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+    const { rpc } = await import("./monthly.server");
+    // O ator vem somente da sessão validada; o contrato estrito não aceita actor/userId do navegador.
+    await rpc(supabaseAdmin, "dea_monthly_reopen", { p_month: `${data.month}-01`, p_actor: actor, p_reason: data.reason });
+    return { month: data.month, state: "reopened" as const, nightsReopened: false as const };
   });
