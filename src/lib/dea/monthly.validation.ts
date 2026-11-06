@@ -22,7 +22,6 @@ export interface MonthlySnapshotControl {
 }
 
 const COUNT_FIELDS = ["nights", "maps_played", "rounds_played", "victory", "victory_bonus", "captures", "capblocks", "conquests", "kills", "deaths", "team_kills", "score"] as const;
-const PLAYER_FIELDS = [...COUNT_FIELDS, "ranking_points", "kd", "period_score", "points_avg"] as const;
 const TEAM_FIELDS = ["rounds", "rounds_won", "rounds_lost", "rounds_draw", "kills", "deaths", "team_kills", "captures", "capblocks", "conquests"] as const;
 const MAP_FIELDS = ["sessions", "rounds", "allies_wins", "axis_wins", "draws"] as const;
 const MAP_PLAYER_FIELDS = ["rounds_played", "victory", "victory_bonus", "captures", "capblocks", "kills", "deaths", "team_kills", "kd"] as const;
@@ -133,7 +132,8 @@ export function validateMonthlySnapshotIntegrity(input: MonthlySnapshotSets, con
   checkUnique(mapPlayers, ["map_id", "player_id"], "detalhes de mapa");
   checkPositions(maps, "posições dos mapas");
   checkNumbers(maps, MAP_FIELDS, "mapa", true);
-  checkNumbers(mapPlayers, MAP_PLAYER_FIELDS, "detalhe de mapa");
+  checkNumbers(mapPlayers, MAP_PLAYER_FIELDS.filter((field) => field !== "kd"), "detalhe de mapa", true);
+  checkNumbers(mapPlayers, ["kd"], "detalhe de mapa");
   if (!maps.length || !occurrences.length) fail("mapas ou ocorrências vazios em snapshot fechado");
   if (occurrences.length !== header.total_maps) fail("ocorrências de mapa divergem de header.total_maps");
   const mapById = new Map(maps.map((row) => [row.map_id, row]));

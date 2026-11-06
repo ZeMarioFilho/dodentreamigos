@@ -58,7 +58,7 @@ describe.skipIf(process.env["MONTHLY_ISOLATED_SQL"] !== "true")("published snaps
       expect(official.data.totals.kills).toBe(25);
       expect(official.data.players[0]?.nickname).toBe("Alfa");
       expect(queried.every(t => t.startsWith("monthly_"))).toBe(true);
-      expect(await readMonthlyMapDetail(adapter, firstId, "00000000-0000-0000-0000-000000000021")).toHaveLength(2);
+      expect((await readMonthlyMapDetail(adapter, "2026-09", "00000000-0000-0000-0000-000000000021", "v6-required")).rows).toHaveLength(2);
       // SQL guards must prevent actual source modification while closed.
       await db.query("SAVEPOINT source_guard");
       await expect(db.query("UPDATE game_session_player_stats SET kills=kills+100 WHERE team='total'")).rejects.toThrow();

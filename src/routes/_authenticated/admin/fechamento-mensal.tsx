@@ -42,11 +42,17 @@ function MonthlyClosurePage() {
   const status = query.data?.situation;
   const writable = query.data?.writesEnabled === true;
 
-  function clearPreview() { setPreview(null); setApproval(null); setConfirmed(false); setPublishConfirmed(false); setPublished(false); }
-  async function action(kind: "generate" | "approve" | "publish") {
+  function clearPreview() { setPreview(null); setApproval(null); setConfirmed(false); setPublishConfirmed(false); setPublished(false); setReopenConfirmed(false); }
+  async function action(kind: "generate" | "approve" | "publish" | "reopen") {
     setBusy(true); setError(null);
     try {
       if (kind === "generate") { clearPreview(); setPreview(await generate({ data: { month: selected } })); }
+      if (kind === "reopen" && reopenConfirmed && reopenReason.trim()) {
+        await reopen({ data: { month: selected, reason: reopenReason } });
+        clearPreview(); setReopenReason("");
+        await queryClient.invalidateQueries({ queryKey: ["admin-monthly", selected] });
+        await invalidatePublicPeriodQueries(queryClient);
+      }
       if (kind === "approve" && preview && confirmed) { setApproval(null); setApproval(await approve({ data: { month: preview.month, fingerprint: preview.fingerprint, seenHash: preview.hash } })); }
       if (kind === "publish" && approval && publishConfirmed) {
         await publish({ data: { approvalId: approval.id } });
@@ -75,6 +81,13 @@ function MonthlyClosurePage() {
         {status.issues.length ? <ul className="space-y-1 text-sm text-destructive">{status.issues.map((i, index) => <li key={`${index}:${i}`}>{i}</li>)}</ul> : <p className="text-sm text-muted-foreground">Nenhuma pendência identificada{status.eligible ? "." : "; mês sem noites elegíveis."}</p>}
         <div className="overflow-x-auto"><table className="w-full text-left text-sm"><thead><tr className="border-b border-border"><th className="py-2">Noite</th><th>Partidas</th><th>Fechamento</th><th>Integridade</th></tr></thead><tbody>{status.nights.map(n => <tr key={n.id} className="border-b border-border"><td className="py-2">{n.date.split("-").reverse().join("/")}</td><td>{n.eligible ? "Com partidas" : "Sem partidas"}</td><td>{n.closed ? "Fechada" : "Aberta"}</td><td>{n.issues.length ? "Pendente" : n.eligible ? "Conferida" : "Não elegível"}</td></tr>)}</tbody></table></div>
       </section>
+      {status.state === "not_provisioned" && <div role="alert" className="border-l-4 border-destructive bg-muted p-4 text-sm">O controle deste mês ainda não foi provisionado. Ele não está aberto nem pronto; prévia, aprovação e publicação permanecem bloqueadas.</div>}
+      {status.controlStatus === "closed" && <section className="space-y-3 border-t border-border pt-4"><h2 className="text-lg font-semibold">Reabertura mensal</h2>
+        <p className="text-sm text-muted-foreground">Reabrir o mês não reabre automaticamente suas noites. Depois, quando autorizado: reabra a noite necessária, corrija, feche a noite e gere uma nova prévia para publicar outra versão. Todas as versões anteriores serão preservadas.</p>
+        <label className="grid gap-1 text-sm">Justificativa obrigatória<textarea aria-label="Justificativa da reabertura" required minLength={3} maxLength={2000} value={reopenReason} onChange={e => setReopenReason(e.target.value)} className="min-h-24 rounded border border-border bg-background px-3 py-2 text-foreground" /></label>
+        <label className="flex items-center gap-2 text-sm"><input type="checkbox" checked={reopenConfirmed} disabled={busy || !writable} onChange={e => setReopenConfirmed(e.target.checked)} />Confirmo a reabertura somente no ambiente isolado autorizado.</label>
+        <Button variant="outline" disabled={busy || !writable || !reopenConfirmed || reopenReason.trim().length < 3} onClick={() => void action("reopen")}>Reabrir mês fechado</Button>
+      </section>}
       <section className="space-y-3 border-t border-border pt-4"><h2 className="text-lg font-semibold">Prévia mensal</h2>
         <Button disabled={busy || !writable || status.state !== "ready"} onClick={() => void action("generate")}><Eye className="mr-2 size-4" />Gerar prévia</Button>
         {preview && <>
