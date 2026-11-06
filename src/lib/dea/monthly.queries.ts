@@ -93,7 +93,7 @@ export async function readMonthlySnapshot(client: Client, key: string, mode: Mon
   const tableNames = ["sessions", "players", "teams", "maps", "map_sessions", "map_players", "evolution", "trend", "humiliations", "conquerors"] as const;
   const [sessions, players, teams, maps, occurrences, mapPlayers, evolution, trend, humiliations, conquerors] = await Promise.all(
     tableNames.map((table) => monthlyRows(client, `monthly_snapshot_${table}`, id)),
-  );
+  ) as [any[], any[], any[], any[], any[], any[], any[], any[], any[], any[]];
   const sets: MonthlySnapshotSets = { header, sessions, players, teams, maps, occurrences, mapPlayers, evolution, trend, humiliations, conquerors };
   const failures = validateMonthlySnapshotIntegrity(sets, { periodMonth: key, status: control.status, currentVersion: control.current_version });
   if (failures.length) throw new Error(`Snapshot mensal ${id} (${key}) incompleto ou inconsistente: ${failures.join("; ")}`);
@@ -114,7 +114,7 @@ export async function readMonthlySnapshot(client: Client, key: string, mode: Mon
   }
   const points = new Map<number, { label: string } & Record<string, number | string>>();
   for (const row of ordered(evolution)) {
-    const point = points.get(row.position) ?? { label: String(row.label) };
+    const point: { label: string } & Record<string, number | string> = points.get(row.position) ?? { label: String(row.label) };
     point[String(row.player_name)] = row.points;
     points.set(row.position, point);
   }

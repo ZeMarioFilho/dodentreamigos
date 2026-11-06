@@ -1,5 +1,13 @@
 # DEA — Roadmap
 
+## Etapa 2 — Frente 1: correções em código (06/11, autorização expressa)
+- [x] Ler estado pela view pública, resolver mês + versão vigente, reler controle e remover campos administrativos dos DTOs
+- [x] Carregar e validar os dez conjuntos relacionais; detalhe oficial de mapa sob demanda e cache por origem/mês/versão/mapa
+- [x] Estado administrativo not_provisioned; fluxo de reabertura autenticado, restrito à homologação e com ator da sessão
+- [x] Investigar Workerd sem upgrade amplo: adaptador instalado exige Vitest 4; integração segura permanece isolada/documentada
+- [ ] Concluir regressão, verificação da prévia e relatório técnico; nenhum banco, SQL v6, migration ou operação real autorizado
+- [ ] Bloqueado: Frente 2, homologação, migrations aditivas e Etapa 3 aguardam nova autorização expressa
+
 ## Etapa 2 — Planejamento da homologação (31/10, 03:36 UTC)
 - [x] Registrar aceite técnico da correção Etapa 2.1 e limites: apenas planejamento/inspeção, sem acesso a produção ou operações hospedadas
 - [x] Recuperar SQL v6 integral, conferir SHA-256 e inspecionar dependências, aplicação e rollback sem modificar SQL

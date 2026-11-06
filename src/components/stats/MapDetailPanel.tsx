@@ -27,7 +27,7 @@ export function MapDetailPanel({ title, mapSessionIds, onClose, matchesFor, mont
   mapSessionIds: string[];
   onClose: () => void;
   matchesFor?: { mapName: string; mapSessionId: string };
-  monthly?: MonthlyScope;
+  monthly?: MonthlyScope | undefined;
 }) {
   const version = monthly?.source.type === "official" ? monthly.source.version : monthly?.source.reason;
   const q = useQuery({

@@ -2,7 +2,7 @@ import { STATS_VERSION } from "./snapshots";
 
 /** Dez conjuntos relacionais que formam uma versão mensal oficial (SQL v6). */
 export interface MonthlySnapshotSets {
-  header: Record<string, any>;
+  header: any;
   sessions: any[];
   players: any[];
   teams: any[];
