@@ -96,7 +96,9 @@ export function validateMonthlySnapshotIntegrity(input: MonthlySnapshotSets, con
   checkPositions(players, "posições de jogadores");
   if (!players.length) fail("conjunto de jogadores vazio em snapshot fechado");
   if (players.length !== header.total_players) fail("jogadores divergem de header.total_players");
-  checkNumbers(players, PLAYER_FIELDS, "jogador");
+  checkNumbers(players, COUNT_FIELDS, "jogador", true);
+  checkNumbers(players, ["ranking_points", "kd", "period_score", "points_avg"], "jogador");
+  checkUnique(players, ["nickname"], "nomes de jogadores");
   for (const row of players) if (!isText(row.player_id) || !isText(row.nickname) || !isText(row.name)) fail("jogador sem identidade completa");
   const playerById = new Map(players.map((row) => [row.player_id, row]));
   for (const [field, total] of Object.entries(ADDITIVE_TOTALS)) {

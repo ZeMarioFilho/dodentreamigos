@@ -125,7 +125,7 @@ describe("Rankings", () => {
   });
   it("Campeões mensais = 1º da classificação oficial do mês (sem recalcular); estado vem da origem real, não do calendário", () => {
     const months = recentMonths(new Date(2026, 9, 13));
-    const official = (snapshotId: string) => ({ type: "official", snapshotId, version: 1 }) as const;
+    const official = (_snapshotId: string) => ({ type: "official", version: 1 }) as const;
     const provisional = { type: "provisional", reason: "open" } as const;
     const r = buildMonthlyChampions(months, {
       "2026-10": { rows: [y("Flávio", { ranking_points: 20 }), y("Zé", { ranking_points: 25 })], source: provisional },

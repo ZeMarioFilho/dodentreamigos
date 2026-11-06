@@ -43,6 +43,23 @@ export async function monthlyRows(client: Client, table: string, snapshotId: str
 }
 
 const identity = (row: any) => ({ name: row.name, secondary: row.secondary, avatarUrl: row.avatar_url, since: row.since_label });
+const publicPlayer = (row: any) => ({
+  player_id: row.player_id, nickname: row.nickname, avatar_url: row.avatar_url, identity: identity(row),
+  ranking_points: row.ranking_points, nights: row.nights, maps_played: row.maps_played, rounds_played: row.rounds_played,
+  victory: row.victory, victory_bonus: row.victory_bonus, captures: row.captures, capblocks: row.capblocks,
+  conquests: row.conquests, kills: row.kills, deaths: row.deaths, team_kills: row.team_kills, kd: row.kd,
+  score: row.score, period_score: row.period_score, points_avg: row.points_avg,
+});
+const publicTeam = (row: any) => ({
+  team: row.team, rounds: row.rounds, rounds_won: row.rounds_won, rounds_lost: row.rounds_lost, rounds_draw: row.rounds_draw,
+  kills: row.kills, deaths: row.deaths, team_kills: row.team_kills, captures: row.captures, capblocks: row.capblocks, conquests: row.conquests,
+});
+const publicMap = (row: any, occurrences: any[]) => ({
+  map_id: row.map_id, name: row.name, technical_name: row.technical_name, code: row.code, image_url: row.image_url,
+  sessions: row.sessions, rounds: row.rounds, allies_wins: row.allies_wins, axis_wins: row.axis_wins, draws: row.draws,
+  map_session_ids: orderedRows(occurrences.filter((item) => item.map_id === row.map_id)).map((item) => item.map_session_id),
+});
+const orderedRows = (rows: any[]) => [...rows].sort((a, b) => a.position - b.position);
 
 async function readPublicControl(client: Client, key: string, mode: MonthlyDeploymentMode) {
   const { data: control, error } = await client.from("monthly_public_status").select(CONTROL_PROJECTION).eq("period_month", `${key}-01`).maybeSingle();
