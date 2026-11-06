@@ -3,7 +3,7 @@ import { useState } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
 import { CalendarDays, CheckCheck, Eye, Lock, RefreshCw } from "lucide-react";
-import { getMonthlySituation, generateMonthlyPreview, approveMonthlyPreview, publishMonthlyClosure } from "@/lib/admin/monthly.functions";
+import { getMonthlySituation, generateMonthlyPreview, approveMonthlyPreview, publishMonthlyClosure, reopenMonthlyClosure } from "@/lib/admin/monthly.functions";
 import { invalidatePublicPeriodQueries } from "@/lib/dea/period.cache";
 import { AdminPageHeader } from "@/components/admin/AdminPageHeader";
 import { Button } from "@/components/ui/button";
@@ -16,7 +16,7 @@ export const Route = createFileRoute("/_authenticated/admin/fechamento-mensal")(
     { property: "og:type", content: "website" }, { name: "twitter:card", content: "summary_large_image" },
   ] }),
 });
-const labels = { open: "Aberto", waiting: "Aguardando validação", ready: "Pronto para conferência", closed: "Fechado", reopened: "Reaberto" };
+const labels = { not_provisioned: "Não provisionado", open: "Aberto", waiting: "Aguardando validação", ready: "Pronto para conferência", closed: "Fechado", reopened: "Reaberto" };
 type Preview = Awaited<ReturnType<typeof generateMonthlyPreview>>;
 type Approval = Awaited<ReturnType<typeof approveMonthlyPreview>>;
 
@@ -30,11 +30,14 @@ function MonthlyClosurePage() {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [published, setPublished] = useState(false);
+  const [reopenReason, setReopenReason] = useState("");
+  const [reopenConfirmed, setReopenConfirmed] = useState(false);
   const queryClient = useQueryClient();
   const consult = useServerFn(getMonthlySituation);
   const generate = useServerFn(generateMonthlyPreview);
   const approve = useServerFn(approveMonthlyPreview);
   const publish = useServerFn(publishMonthlyClosure);
+  const reopen = useServerFn(reopenMonthlyClosure);
   const query = useQuery({ queryKey: ["admin-monthly", selected], queryFn: () => consult({ data: { month: selected } }), enabled: Boolean(selected), retry: false });
   const status = query.data?.situation;
   const writable = query.data?.writesEnabled === true;

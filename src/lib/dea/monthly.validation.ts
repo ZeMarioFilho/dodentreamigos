@@ -116,6 +116,9 @@ export function validateMonthlySnapshotIntegrity(input: MonthlySnapshotSets, con
     if (isNum(team.rounds) && team.rounds !== team.rounds_won + team.rounds_lost + team.rounds_draw) fail(`rounds da equipe ${team.team} não batem com vitórias+derrotas+empates`);
     if (team.rounds !== header.total_rounds) fail(`rounds da equipe ${team.team} divergem de header.total_rounds`);
   }
+  const allies = teams.find((row) => row.team === "allies");
+  const axis = teams.find((row) => row.team === "axis");
+  if (allies && axis && (allies.rounds_won !== axis.rounds_lost || allies.rounds_lost !== axis.rounds_won || allies.rounds_draw !== axis.rounds_draw)) fail("vitórias, derrotas e empates não são simétricos entre equipes");
   for (const [field, total] of Object.entries(ADDITIVE_TOTALS)) {
     const sum = teams.reduce((acc, row) => acc + (isNum(row[field]) ? row[field] : 0), 0);
     if (sum !== header[total]) fail(`soma de ${field} das equipes diverge de header.${total}`);

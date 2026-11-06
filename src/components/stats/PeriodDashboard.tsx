@@ -295,6 +295,7 @@ function PeriodReport({ data }: { data: PeriodData }) {
           <MapDetailPanel
             title={`${mapSel.name} em ${data.period.label}`}
             mapSessionIds={mapSel.map_session_ids}
+            monthly={month ? { month: data.period.key, mapId: mapSel.map_id, source: data.source } : undefined}
             onClose={() => setSelectedMap(null)}
           />
         )}
