@@ -1,5 +1,14 @@
 # DEA — Roadmap
 
+## Etapa 2 — Frente 2: proteção SQL aditiva (06/11, autorização expressa)
+- [ ] Inspecionar SQL v6 real e schema-base; preservar SHA-256 aprovado
+- [ ] Desenvolver provisionamento idempotente/auditável, proteção TRUNCATE, privacidade por superfícies mínimas e reabertura com ator autenticado
+- [ ] Integrar somente o código necessário à Frente 1, sem alterar cálculos/rankings
+- [ ] Criar e executar suíte em cluster PostgreSQL local novo, sem TCP, isolado e descartável; incluir concorrência, casos negativos e regressões
+- [ ] Propor executor Workerd independente com manifesto/lockfile fixados, sem alterar dependências principais
+- [ ] Entregar migration separada com hash, inventário, aplicação/rollback, revisão de segurança, matriz final e relatório; parar antes de qualquer ambiente hospedado
+- [ ] Bloqueado até autorização posterior: aplicar SQL v6/aditiva, provisionar meses reais, backfill, prévias/publicações, homologação e Etapa 3
+
 ## Etapa 2 — Frente 1: correções em código (06/11, autorização expressa)
 - [x] Ler estado pela view pública, resolver mês + versão vigente, reler controle e remover campos administrativos dos DTOs
 - [x] Carregar e validar os dez conjuntos relacionais; detalhe oficial de mapa sob demanda e cache por origem/mês/versão/mapa
