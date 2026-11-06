@@ -103,8 +103,8 @@ export async function readMonthlySnapshot(client: Client, key: string, mode: Mon
   if (!after || after.status !== "closed" || after.current_version !== control.current_version || after.period_month !== `${key}-01`)
     throw new Error(`O estado oficial de ${key} mudou durante a leitura. Consulte novamente.`);
 
-  const ordered = (rows: any[]) => [...rows].sort((a, b) => a.position - b.position);
-  const playerRows = ordered(players).map((row) => ({ ...row, identity: identity(row) }));
+  const ordered = orderedRows;
+  const playerRows = ordered(players).map(publicPlayer);
   const nameById = new Map<string, string>();
   const pairRows: { player_id: string; target_player_id: string; quantity: number }[] = [];
   for (const row of humiliations) {
