@@ -1,6 +1,6 @@
 import { useQuery } from "@tanstack/react-query";
 import { X } from "lucide-react";
-import { fetchMapDetail, type MapDetailRow } from "@/lib/dea/mapdetail.queries";
+import { fetchMapDetail, mapDetailQueryKey, type MapDetailRow } from "@/lib/dea/mapdetail.queries";
 import { getPublicMonthlyMapDetail } from "@/lib/dea/period.functions";
 import type { PeriodSource } from "@/lib/dea/period.queries";
 import { PUBLIC_LABELS as L } from "@/lib/dea/temporal";
@@ -29,11 +29,8 @@ export function MapDetailPanel({ title, mapSessionIds, onClose, matchesFor, mont
   matchesFor?: { mapName: string; mapSessionId: string };
   monthly?: MonthlyScope | undefined;
 }) {
-  const version = monthly?.source.type === "official" ? monthly.source.version : monthly?.source.reason;
   const q = useQuery({
-    queryKey: monthly
-      ? ["dea", "map-detail", "month", monthly.month, monthly.source.type, version, monthly.mapId]
-      : ["dea", "map-detail", "dynamic", mapSessionIds.join(",")],
+    queryKey: mapDetailQueryKey(monthly, mapSessionIds),
     queryFn: async () => monthly
       ? getPublicMonthlyMapDetail({ data: { month: monthly.month, mapId: monthly.mapId } })
       : { source: { type: "provisional" as const, reason: "dynamic-year" as const }, rows: await fetchMapDetail(mapSessionIds) },

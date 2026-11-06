@@ -15,7 +15,7 @@ export type MonthlyRead =
 
 /** Projeções mínimas: fingerprints, hashes, aprovações, autoria e timestamps administrativos nunca entram no contrato público. */
 const PROJECTIONS: Record<string, string> = {
-  monthly_snapshot_sessions: "snapshot_id,game_session_id,game_date,source_revision,position",
+  monthly_snapshot_sessions: "snapshot_id,game_session_id,game_date,position",
   monthly_snapshot_players: "snapshot_id,player_id,position,nickname,name,secondary,avatar_url,since_label,ranking_points,nights,maps_played,rounds_played,victory,victory_bonus,captures,capblocks,conquests,kills,deaths,team_kills,kd,score,period_score,points_avg",
   monthly_snapshot_teams: "snapshot_id,team,position,rounds,rounds_won,rounds_lost,rounds_draw,kills,deaths,team_kills,captures,capblocks,conquests",
   monthly_snapshot_maps: "snapshot_id,map_id,position,name,technical_name,code,image_url,sessions,rounds,allies_wins,axis_wins,draws",
@@ -27,7 +27,7 @@ const PROJECTIONS: Record<string, string> = {
   monthly_snapshot_conquerors: "snapshot_id,position,player_id,nickname,quantity",
 };
 const HEADER_PROJECTION = "id,period_month,version,stats_version,period_label,total_nights,total_maps,total_rounds,total_players,total_kills,total_team_kills,total_captures,total_capblocks,total_conquests";
-const CONTROL_PROJECTION = "period_month,status,current_version,closed_at";
+const CONTROL_PROJECTION = "period_month,status,current_version";
 
 export async function monthlyRows(client: Client, table: string, snapshotId: string) {
   const projection = PROJECTIONS[table];

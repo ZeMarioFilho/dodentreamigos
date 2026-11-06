@@ -33,7 +33,11 @@ const isNonNegative = (v: unknown) => isNum(v) && v >= 0;
 const isCount = (v: unknown) => Number.isInteger(v) && (v as number) >= 0;
 const isPosInt = (v: unknown): v is number => Number.isInteger(v) && (v as number) > 0;
 const isText = (v: unknown): v is string => typeof v === "string" && v.trim().length > 0;
-const isDate = (v: unknown): v is string => typeof v === "string" && /^\d{4}-\d{2}-\d{2}$/.test(v) && Number.isFinite(Date.parse(`${v}T00:00:00Z`));
+const isDate = (v: unknown): v is string => {
+  if (typeof v !== "string" || !/^\d{4}-\d{2}-\d{2}$/.test(v)) return false;
+  const time = Date.parse(`${v}T00:00:00Z`);
+  return Number.isFinite(time) && new Date(time).toISOString().slice(0, 10) === v;
+};
 const keyOf = (row: any, fields: readonly string[]) => fields.map((field) => String(row?.[field])).join("\u0000");
 
 /** Valida somente coerência interna dos resultados aprovados; nunca reordena ou recalcula o ranking. */
@@ -84,7 +88,6 @@ export function validateMonthlySnapshotIntegrity(input: MonthlySnapshotSets, con
   for (let i = 0; i < orderedSessions.length; i++) {
     const row = orderedSessions[i];
     if (!isText(row.game_session_id) || !isDate(row.game_date) || !row.game_date.startsWith(`${control.periodMonth}-`)) fail("noite com identificador ou data inválida");
-    if (!isCount(row.source_revision)) fail("noite com source_revision ausente ou inválida");
     const previous = orderedSessions[i - 1];
     if (previous && (previous.game_date > row.game_date || (previous.game_date === row.game_date && String(previous.game_session_id).localeCompare(String(row.game_session_id)) > 0))) fail("noites fora da ordem oficial por data e identificador");
   }
