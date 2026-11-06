@@ -96,7 +96,7 @@ export async function readMonthlySnapshot(client: Client, key: string, mode: Mon
   ) as [any[], any[], any[], any[], any[], any[], any[], any[], any[], any[]];
   const sets: MonthlySnapshotSets = { header, sessions, players, teams, maps, occurrences, mapPlayers, evolution, trend, humiliations, conquerors };
   const failures = validateMonthlySnapshotIntegrity(sets, { periodMonth: key, status: control.status, currentVersion: control.current_version });
-  if (failures.length) throw new Error(`Snapshot mensal ${id} (${key}) incompleto ou inconsistente: ${failures.join("; ")}`);
+  if (failures.length) throw new Error(`Snapshot mensal (${key}) incompleto ou inconsistente: ${failures.join("; ")}`);
 
   // Reabertura/republicação concorrente invalida toda esta leitura; nunca apresenta uma versão antiga como vigente.
   const after = await readPublicControl(client, key, mode);
