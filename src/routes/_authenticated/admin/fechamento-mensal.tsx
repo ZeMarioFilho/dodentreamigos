@@ -3,7 +3,7 @@ import { useState } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
 import { CalendarDays, CheckCheck, Eye, Lock, RefreshCw } from "lucide-react";
-import { getMonthlySituation, generateMonthlyPreview, approveMonthlyPreview, publishMonthlyClosure, reopenMonthlyClosure } from "@/lib/admin/monthly.functions";
+import { getMonthlySituation, generateMonthlyPreview, approveMonthlyPreview, publishMonthlyClosure, reopenMonthlyClosure, provisionMonthlyControl } from "@/lib/admin/monthly.functions";
 import { invalidatePublicPeriodQueries } from "@/lib/dea/period.cache";
 import { AdminPageHeader } from "@/components/admin/AdminPageHeader";
 import { Button } from "@/components/ui/button";
@@ -38,14 +38,19 @@ function MonthlyClosurePage() {
   const approve = useServerFn(approveMonthlyPreview);
   const publish = useServerFn(publishMonthlyClosure);
   const reopen = useServerFn(reopenMonthlyClosure);
+  const provision = useServerFn(provisionMonthlyControl);
   const query = useQuery({ queryKey: ["admin-monthly", selected], queryFn: () => consult({ data: { month: selected } }), enabled: Boolean(selected), retry: false });
   const status = query.data?.situation;
   const writable = query.data?.writesEnabled === true;
 
   function clearPreview() { setPreview(null); setApproval(null); setConfirmed(false); setPublishConfirmed(false); setPublished(false); setReopenConfirmed(false); }
-  async function action(kind: "generate" | "approve" | "publish" | "reopen") {
+  async function action(kind: "generate" | "approve" | "publish" | "reopen" | "provision") {
     setBusy(true); setError(null);
     try {
+      if (kind === "provision") {
+        await provision({ data: { month: selected } });
+        await queryClient.invalidateQueries({ queryKey: ["admin-monthly", selected] });
+      }
       if (kind === "generate") { clearPreview(); setPreview(await generate({ data: { month: selected } })); }
       if (kind === "reopen" && reopenConfirmed && reopenReason.trim()) {
         await reopen({ data: { month: selected, reason: reopenReason } });
@@ -81,7 +86,7 @@ function MonthlyClosurePage() {
         {status.issues.length ? <ul className="space-y-1 text-sm text-destructive">{status.issues.map((i, index) => <li key={`${index}:${i}`}>{i}</li>)}</ul> : <p className="text-sm text-muted-foreground">Nenhuma pendência identificada{status.eligible ? "." : "; mês sem noites elegíveis."}</p>}
         <div className="overflow-x-auto"><table className="w-full text-left text-sm"><thead><tr className="border-b border-border"><th className="py-2">Noite</th><th>Partidas</th><th>Fechamento</th><th>Integridade</th></tr></thead><tbody>{status.nights.map(n => <tr key={n.id} className="border-b border-border"><td className="py-2">{n.date.split("-").reverse().join("/")}</td><td>{n.eligible ? "Com partidas" : "Sem partidas"}</td><td>{n.closed ? "Fechada" : "Aberta"}</td><td>{n.issues.length ? "Pendente" : n.eligible ? "Conferida" : "Não elegível"}</td></tr>)}</tbody></table></div>
       </section>
-      {status.state === "not_provisioned" && <div role="alert" className="border-l-4 border-destructive bg-muted p-4 text-sm">O controle deste mês ainda não foi provisionado. Ele não está aberto nem pronto; prévia, aprovação e publicação permanecem bloqueadas.</div>}
+      {status.state === "not_provisioned" && <div role="alert" className="border-l-4 border-destructive bg-muted p-4 text-sm">O controle deste mês ainda não foi provisionado. Ele não está aberto nem pronto; prévia, aprovação e publicação permanecem bloqueadas.{writable && <div className="mt-3"><Button type="button" variant="outline" disabled={busy} onClick={() => void action("provision")}>Provisionar controle do mês</Button></div>}</div>}
       {status.controlStatus === "closed" && <section className="space-y-3 border-t border-border pt-4"><h2 className="text-lg font-semibold">Reabertura mensal</h2>
         <p className="text-sm text-muted-foreground">Reabrir o mês não reabre automaticamente suas noites. Depois, quando autorizado: reabra a noite necessária, corrija, feche a noite e gere uma nova prévia para publicar outra versão. Todas as versões anteriores serão preservadas.</p>
         <label className="grid gap-1 text-sm">Justificativa obrigatória<textarea aria-label="Justificativa da reabertura" required minLength={3} maxLength={2000} value={reopenReason} onChange={e => setReopenReason(e.target.value)} className="min-h-24 rounded border border-border bg-background px-3 py-2 text-foreground" /></label>

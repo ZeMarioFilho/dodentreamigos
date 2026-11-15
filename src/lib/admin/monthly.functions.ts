@@ -91,9 +91,21 @@ export const reopenMonthlyClosure = createServerFn({ method: "POST" })
     const actor = await assertAdmin(context);
     setResponseHeader("Cache-Control", "private, no-store");
     await requireStaging();
-    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+    void actor;
     const { rpc } = await import("./monthly.server");
-    // O ator vem somente da sessão validada; o contrato estrito não aceita actor/userId do navegador.
-    await rpc(supabaseAdmin, "dea_monthly_reopen", { p_month: `${data.month}-01`, p_actor: actor, p_reason: data.reason });
+    // Frente 2: a RPC roda com o JWT do administrador; o banco deriva o ator de auth.uid().
+    await rpc(context.supabase, "dea_monthly_reopen_authenticated", { p_month: `${data.month}-01`, p_reason: data.reason });
     return { month: data.month, state: "reopened" as const, nightsReopened: false as const };
+  });
+
+export const provisionMonthlyControl = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth]).inputValidator(input => monthInput.parse(input))
+  .handler(async ({ data, context }) => {
+    await assertAdmin(context);
+    setResponseHeader("Cache-Control", "private, no-store");
+    await requireStaging();
+    const { rpc } = await import("./monthly.server");
+    // Cria somente open/0 ou preserva o controle existente; ator e auditoria vêm do banco.
+    const out = await rpc(context.supabase, "dea_provision_monthly_control", { p_month: `${data.month}-01` }) as { result: "created" | "existing"; status: string; currentVersion: number };
+    return { month: data.month, result: out.result, status: out.status, currentVersion: out.currentVersion };
   });

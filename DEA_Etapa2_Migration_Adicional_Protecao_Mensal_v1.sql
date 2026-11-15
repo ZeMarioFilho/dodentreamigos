@@ -30,7 +30,7 @@ DECLARE
   ];
   t text;
   f text;
-  executor public.pg_roles%ROWTYPE;
+  executor pg_catalog.pg_roles%ROWTYPE;
 BEGIN
   SELECT * INTO executor FROM pg_catalog.pg_roles WHERE rolname = 'dea_monthly_executor';
   IF executor.rolname IS NULL OR executor.rolcanlogin OR executor.rolinherit THEN
@@ -64,7 +64,8 @@ BEGIN
   END IF;
   IF to_regprocedure('public.dea_provision_monthly_control(date)') IS NOT NULL
      OR to_regprocedure('public.dea_monthly_reopen_authenticated(date,text)') IS NOT NULL
-     OR to_regprocedure('public.dea_reject_truncate()') IS NOT NULL THEN
+     OR to_regprocedure('public.dea_reject_truncate()') IS NOT NULL
+     OR to_regprocedure('public.dea_monthly_snapshot_published(uuid)') IS NOT NULL THEN
     RAISE EXCEPTION 'Objetos da proteção aditiva já existem; não reaplique nem substitua objetos sem revisão';
   END IF;
 END
@@ -77,8 +78,8 @@ SET search_path = public, pg_catalog
 AS $$
 BEGIN
   IF TG_OP = 'TRUNCATE' THEN
-    RAISE EXCEPTION 'TRUNCATE proibido em %.% (papel %)')
-      USING DETAIL = format('Operação %; tabela protegida %s.%s; current_user=%s; session_user=%s',
+    RAISE EXCEPTION 'TRUNCATE proibido em %.% (papel %)', TG_TABLE_SCHEMA, TG_TABLE_NAME, current_user
+      USING DETAIL = format('Operação %s; tabela protegida %s.%s; current_user=%s; session_user=%s',
         TG_OP, TG_TABLE_SCHEMA, TG_TABLE_NAME, current_user, session_user);
   END IF;
   RAISE EXCEPTION 'dea_reject_truncate instalada em contexto inesperado: %', TG_OP;
@@ -130,6 +131,28 @@ GRANT SELECT (
 REVOKE SELECT ON public.monthly_snapshot_sessions FROM PUBLIC, anon, authenticated;
 GRANT SELECT (snapshot_id,game_session_id,game_date,position)
   ON public.monthly_snapshot_sessions TO anon, authenticated;
+
+-- 2b. Child-table policies must not need column access to approved_at. A narrow definer
+-- predicate returns only a boolean and replaces the v6 subquery in the ten child policies.
+CREATE FUNCTION public.dea_monthly_snapshot_published(p_snapshot uuid) RETURNS boolean
+LANGUAGE sql STABLE SECURITY DEFINER
+SET search_path = public, pg_catalog
+AS $$ SELECT EXISTS (SELECT 1 FROM public.monthly_snapshots s WHERE s.id = p_snapshot AND s.approved_at IS NOT NULL) $$;
+ALTER FUNCTION public.dea_monthly_snapshot_published(uuid) OWNER TO dea_monthly_executor;
+REVOKE ALL ON FUNCTION public.dea_monthly_snapshot_published(uuid) FROM PUBLIC;
+GRANT EXECUTE ON FUNCTION public.dea_monthly_snapshot_published(uuid) TO anon, authenticated;
+
+DO $child_policies$
+DECLARE t text;
+BEGIN
+  FOREACH t IN ARRAY ARRAY['monthly_snapshot_sessions','monthly_snapshot_players','monthly_snapshot_teams',
+    'monthly_snapshot_maps','monthly_snapshot_map_sessions','monthly_snapshot_map_players','monthly_snapshot_evolution',
+    'monthly_snapshot_trend','monthly_snapshot_humiliations','monthly_snapshot_conquerors'] LOOP
+    EXECUTE format('ALTER POLICY %I ON public.%I USING (public.dea_monthly_snapshot_published(snapshot_id))',
+      'Read published ' || t, t);
+  END LOOP;
+END
+$child_policies$;
 
 -- 3. Authenticated, canonical, idempotent and auditable provisioning.
 -- The browser supplies only the month. The actor is derived from the verified JWT.

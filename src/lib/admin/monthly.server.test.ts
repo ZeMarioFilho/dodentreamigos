@@ -6,7 +6,7 @@ import { buildMonthlyPreview, consultMonth } from "./monthly.server";
 import { SNAPSHOT_SETS } from "./monthly.contracts";
 
 function sql(q: string) {
-  return execFileSync("psql", ["-h", "/tmp/v4", "-p", "55440", "-U", "lovable", "-d", "dea_v6", "-v", "ON_ERROR_STOP=1", "-Atq", "-c", q], { encoding: "utf8" }).trim() || "null";
+  return execFileSync("psql", ["-h", process.env["PGSOCK"] ?? "/tmp/v4", "-p", process.env["PGPORT_V4"] ?? "55440", "-U", "lovable", "-d", process.env["PGDB"] ?? "dea_v6", "-v", "ON_ERROR_STOP=1", "-Atq", "-c", q], { encoding: "utf8" }).trim() || "null";
 }
 const literal = (v: unknown) => `'${String(v).replaceAll("'", "''")}'`;
 const playerNames: Record<string, string> = { "00000000-0000-0000-0000-000000000011": "Alfa", "00000000-0000-0000-0000-000000000012": "Bravo", "00000000-0000-0000-0000-000000000013": "Charlie" };

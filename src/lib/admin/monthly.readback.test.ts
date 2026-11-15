@@ -12,7 +12,7 @@ const name = (value: string) => { if (!/^[a-z_]+$/.test(value)) throw new Error(
 describe.skipIf(process.env["MONTHLY_ISOLATED_SQL"] !== "true")("published snapshot application readback / isolated transactional PostgreSQL", () => {
   it("closed reader uses official snapshot, preserves versions across reopening, and rolls back every change", async () => {
     // Hardcoded local socket/fixture: never reads hosted credentials or PG environment.
-    const db = new Client({ host: "/tmp/v4", port: 55440, user: "lovable", database: "dea_v6" });
+    const db = new Client({ host: process.env["PGSOCK"] ?? "/tmp/v4", port: Number(process.env["PGPORT_V4"] ?? 55440), user: "lovable", database: process.env["PGDB"] ?? "dea_v6" });
     await db.connect();
     const queried: string[] = [];
     const adapter = {
@@ -78,7 +78,7 @@ describe.skipIf(process.env["MONTHLY_ISOLATED_SQL"] !== "true")("published snaps
       expect((await db.query("SELECT version FROM monthly_snapshots ORDER BY version")).rows.map(r => r.version)).toEqual([1, 2]);
       expect((await db.query("SELECT total_kills FROM monthly_snapshots WHERE id=$1", [firstId])).rows[0].total_kills).toBe(25);
     } finally { await db.query("ROLLBACK"); await db.end(); }
-    const verify = new Client({ host: "/tmp/v4", port: 55440, user: "lovable", database: "dea_v6" });
+    const verify = new Client({ host: process.env["PGSOCK"] ?? "/tmp/v4", port: Number(process.env["PGPORT_V4"] ?? 55440), user: "lovable", database: process.env["PGDB"] ?? "dea_v6" });
     await verify.connect();
     try { for (const table of ["monthly_snapshots", "monthly_closures", "monthly_preview_approvals", "monthly_closure_history"]) expect((await verify.query(`SELECT count(*)::int AS n FROM ${name(table)}`)).rows[0].n).toBe(0); }
     finally { await verify.end(); }

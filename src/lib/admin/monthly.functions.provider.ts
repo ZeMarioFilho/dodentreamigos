@@ -50,7 +50,7 @@ beforeEach(() => {
   vi.stubEnv("SUPABASE_URL", "https://isolated.supabase.co"); vi.stubEnv("SUPABASE_PUBLISHABLE_KEY", "artificial-public-key"); vi.stubEnv("DEA_MONTHLY_ENVIRONMENT", "staging");
 });
 describe("official compiler providers + real auth middleware and admin check (external boundaries simulated)", () => {
-  for (const name of ["getMonthlySituation", "generateMonthlyPreview", "approveMonthlyPreview", "publishMonthlyClosure", "reopenMonthlyClosure"]) {
+  for (const name of ["getMonthlySituation", "generateMonthlyPreview", "approveMonthlyPreview", "publishMonthlyClosure", "reopenMonthlyClosure", "provisionMonthlyControl"]) {
     const input = name === "publishMonthlyClosure" ? { approvalId: ID } : name === "approveMonthlyPreview" ? { month: "2026-09", fingerprint: state.fingerprint, seenHash: state.hash } : name === "reopenMonthlyClosure" ? { month: "2026-09", reason: "Correção autorizada" } : { month: "2026-09" };
     it(`${name}: no bearer is rejected before admin/data`, async () => { await expect(invoke(name, input, "")).rejects.toBeDefined(); expect(state.calls).toEqual([]); });
     it(`${name}: authenticated non-admin rejected`, async () => { state.role = false; await expect(invoke(name, input)).rejects.toThrow("Forbidden"); expect(state.calls).toEqual(["role:admin-a"]); });
@@ -71,12 +71,19 @@ describe("official compiler providers + real auth middleware and admin check (ex
   it("browser cannot inject actor or official result", async () => { await expect(invoke("approveMonthlyPreview", { month: "2026-09", fingerprint: state.fingerprint, seenHash: state.hash, actor: "admin-b", rows: [] })).rejects.toBeDefined(); expect(state.approval).toBeNull(); });
   it("reopening derives actor from the session and does not reopen nights", async () => {
     expect(await invoke("reopenMonthlyClosure", { month: "2026-09", reason: "Correção autorizada" })).toEqual({ month: "2026-09", state: "reopened", nightsReopened: false });
-    expect(state.calls).toEqual(["role:admin-a", "dea_monthly_reopen"]);
+    expect(state.calls).toEqual(["role:admin-a", "dea_monthly_reopen_authenticated"]);
   });
   it("reopening rejects a forged browser actor and blank reason", async () => {
     await expect(invoke("reopenMonthlyClosure", { month: "2026-09", reason: "Correção autorizada", actor: "admin-b" })).rejects.toBeDefined();
     await expect(invoke("reopenMonthlyClosure", { month: "2026-09", reason: "   " })).rejects.toBeDefined();
     expect(state.calls).toEqual([]);
+  });
+  it("provisioning sends only the month and is staging-gated", async () => {
+    expect((await invoke("provisionMonthlyControl", { month: "2026-09" })).month).toBe("2026-09");
+    expect(state.calls).toEqual(["role:admin-a", "dea_provision_monthly_control"]);
+    state.calls = []; state.allowed = false;
+    await expect(invoke("provisionMonthlyControl", { month: "2026-09" })).rejects.toThrow("blocked environment");
+    await expect(invoke("provisionMonthlyControl", { month: "2026-09", actor: "admin-b" })).rejects.toBeDefined();
   });
   it("reopening is blocked outside authorized staging", async () => {
     state.allowed = false;
