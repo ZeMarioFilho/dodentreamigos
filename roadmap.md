@@ -1,5 +1,10 @@
 # DEA — Roadmap
 
+## Revisão spectator/unknown — 16/11/2026
+- [x] Revisar filtros e casts da SQL pendente, preservando a proposta anterior
+- [x] Testar dados individuais, equipes e paridade dos estados com consultas artificiais sem migrations (13 adicionais; 82 regressões + 3 handlers aprovados)
+- [x] Entregar SQL v2 e relatório; sem Supabase, escrita hospedada ou deploy
+
 ## Consolidação por equipe — 16/11/2026
 - [x] Corrigir validação e diagnósticos do motor sem inventar equipes ou alterar pontuação
 - [x] Preparar SQL pendente com consistência dos seis conjuntos e diagnósticos atômicos; não aplicar
