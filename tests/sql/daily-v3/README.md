@@ -16,8 +16,9 @@ schema. It is not a complete production baseline. Five necessary versioned
 migrations are applied unchanged, followed by the hash-pinned v3 proposal.
 Neither daily v2 nor monthly v6/additional v1 is applied.
 
-The suite executes 136 checks: A=8, B=56, C=25, D=21, E=12, F=12,
-plus two daily closure regression checks. C compares all fields across six
+The reviewed suite executes 154 checks: the original 136 plus ownership,
+MAINTAIN, negative ACL/owner cases, restrictive deletion and explicit lock
+observations. C compares all fields across six
 snapshot sets, normalizing numeric(12,4) K/D and excluding generated IDs and
 calculated_at. Diagnostic identity/status is compared; reason wording differs
 by design. Rollback compares nine full surfaces, including generated metadata.
@@ -27,3 +28,21 @@ B21 checks memberships of anon/authenticated/service_role only.
 
 Passing local checks does not certify production schema parity, UI flows,
 statistical-engine correctness beyond fixtures, or broad concurrency stress.
+
+EvidenceRunner persists every outcome immediately. Exit codes: 0 completed
+without failures, 1 completed with failures, 2 infrastructure/incomplete.
+Skipped cases are separate. Run runner self-tests with Vitest; they spawn real
+processes with pass/fail/skip/infrastructure fixtures, never a database.
+Shell initialization failures emit shell-summary.json; suite failures preserve
+summary.json and the original process code. Every exit destroys the cluster.
+
+Concurrency uses pg_stat_activity, pg_blocking_pids and pg_locks with a bounded
+observation loop; timing alone never proves blocking. Both clients have a
+15-second statement timeout and transactions are rolled back on failure.
+Different payloads test two valid internally consistent derived results, not
+an independent SQL recomputation of individual event facts.
+
+The v3 hash remains unchanged. Its final DO does not cover MAINTAIN (PG17+),
+function ownership/security flags or role capabilities explicitly. Independent
+local preflight ownershipGuard rejects these cases; it is NOT deployed by v3.
+Do not treat a successful v3 installation as proof of these additional checks.

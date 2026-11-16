@@ -2,6 +2,8 @@ import { Client } from 'pg';
 import { readFileSync, writeFileSync, mkdirSync } from 'node:fs';
 import { createHash } from 'node:crypto';
 import { buildSnapshots, type SnapshotInput } from '../../../src/lib/dea/snapshots';
+import { EvidenceRunner } from './runner';
+import { observeBlocking } from './locks';
 
 const socket = process.env.DEA_LOCAL_SOCKET;
 const output = process.env.DEA_TEST_OUTPUT;
@@ -9,12 +11,11 @@ if (!socket?.startsWith('/tmp/dea-daily-v3.') || !output) throw new Error('Local
 mkdirSync(output, { recursive: true });
 const config = { host: socket, port: 55489, user: 'local_owner', database: 'dea_daily_v3' };
 const db = new Client(config);
+const runner = new EvidenceRunner(output);
+const evidence = runner.evidence;
+const check = runner.check.bind(runner);
+try {
 await db.connect();
-const evidence: { id: string; status: string; detail: string }[] = [];
-const check = async (id: string, fn: () => Promise<unknown>) => {
-  try { await fn(); evidence.push({ id, status: 'aprovado', detail: 'OK' }); }
-  catch (e) { evidence.push({ id, status: 'reprovado', detail: String(e) }); }
-};
 const assert = (value: unknown, message = 'Assertion failed') => { if (!value) throw new Error(message); };
 const q = async (sql: string, values: unknown[] = []) => (await db.query(sql, values)).rows;
 const uuid = (n: number) => `00000000-0000-0000-0000-${String(n).padStart(12, '0')}`;
@@ -169,11 +170,87 @@ const oneTeam=await source(['allies'],null);await rpc(oneTeam);
 await reject('closure-one-team-denied',oneTeam,()=>q('INSERT INTO game_session_closures(game_session_id,status,closed_by,stats_version) VALUES($1,\'closed\',$2,\'DEA-STATS-1.0\')',[oneTeam.g,admin]),'Consolidação incompleta');
 await check('F10',async()=>{
  const f=await source();await rpc(f);const a=new Client(config),b=new Client(config);await a.connect();await b.connect();
- try{await a.query('BEGIN');await rpc(f,f.payload,admin,[f.g],f.revision,a);let done=false;const pending=rpc(f,f.payload,admin,[f.g],f.revision,b).then(()=>{done=true;});await new Promise(r=>setTimeout(r,120));assert(!done,'Second writer did not block');await a.query('COMMIT');await pending;await rpc(f);writeFileSync(`${output}/F10.json`,JSON.stringify({secondWriterBlocked:true,final:JSON.parse(await photo(f.g))}));}finally{await a.end();await b.end();}
+ try{await a.query("SET statement_timeout='15s'");await b.query("SET statement_timeout='15s'");const apid=(await a.query('SELECT pg_backend_pid() pid')).rows[0].pid,bpid=(await b.query('SELECT pg_backend_pid() pid')).rows[0].pid;await a.query('BEGIN');await rpc(f,f.payload,admin,[f.g],f.revision,a);const pending=rpc(f,f.payload,admin,[f.g],f.revision,b).then(()=>null,error=>String(error));const blocking=await observeBlocking(db,bpid,apid);await a.query('COMMIT');assert(await pending===null,'Second identical payload failed');await rpc(f);writeFileSync(`${output}/F10.json`,JSON.stringify({blocking,final:JSON.parse(await photo(f.g))},null,2));}finally{await a.query('ROLLBACK');await a.end();await b.end();}
 });
 await check('F12',async()=>{const a=await source(),b=await source();const c1=new Client(config),c2=new Client(config);await c1.connect();await c2.connect();try{await Promise.all([rpc(a,a.payload,admin,[a.g],a.revision,c1),rpc(b,b.payload,admin,[b.g],b.revision,c2)]);assert((await q('SELECT count(*) n FROM daily_snapshot_diagnostics WHERE game_session_id=ANY($1::uuid[])',[[a.g,b.g]]))[0].n==='2');}finally{await c1.end();await c2.end();}});
+// Additional review: ownership and privileges are checked independently of immutable v3.
+const functionNames=['dea_diagnostic_updated_at','dea_guard_diagnostic_write','dea_validate_daily_snapshots','dea_replace_daily_snapshots'];
+const version=Number((await q("SHOW server_version_num"))[0].server_version_num);
+async function ownershipGuard(){
+ const table=(await q("SELECT pg_get_userbyid(relowner) owner FROM pg_class WHERE oid='daily_snapshot_diagnostics'::regclass"))[0];
+ assert(table.owner==='local_owner','Unexpected table owner');
+ const functions=await q("SELECT proname,pg_get_userbyid(proowner) owner,prosecdef FROM pg_proc WHERE proname=ANY($1::text[])",[functionNames]);
+ assert(functions.length===4&&functions.every(f=>f.owner==='local_owner'&&!f.prosecdef),'Unexpected function owner/security');
+ for(const role of roles){
+  const capabilities=(await q('SELECT rolsuper,rolcreaterole FROM pg_roles WHERE rolname=$1',[role]))[0];
+  assert(!capabilities.rolsuper&&!capabilities.rolcreaterole,'Unexpected role capability');
+  assert((await q('SELECT * FROM pg_auth_members WHERE member=(SELECT oid FROM pg_roles WHERE rolname=$1)',[role])).length===0,'Unexpected membership');
+  if(version>=170000)assert(!(await q("SELECT has_table_privilege($1,'daily_snapshot_diagnostics','MAINTAIN') allowed",[role]))[0].allowed,'Unexpected MAINTAIN');
+ }
+ await db.query(block);
+}
+await check('G-owner-functions',ownershipGuard);
+for(const role of roles){
+ if(version>=170000)await check(`G-MAINTAIN-${role}`,async()=>assert(!(await q("SELECT has_table_privilege($1,'daily_snapshot_diagnostics','MAINTAIN') allowed",[role]))[0].allowed));
+ else runner.skip(`G-MAINTAIN-${role}`,'PostgreSQL before 17');
+}
+for(const [id,alter,expected] of [
+ ['G-unexpected-direct','GRANT DELETE ON daily_snapshot_diagnostics TO authenticated','ACL efetiva inesperada'],
+ ['G-unexpected-inherited','CREATE ROLE unexpected_parent NOLOGIN; GRANT DELETE ON daily_snapshot_diagnostics TO unexpected_parent; GRANT unexpected_parent TO authenticated','Unexpected membership'],
+ ['G-unexpected-table-owner','ALTER TABLE daily_snapshot_diagnostics OWNER TO service_role','Unexpected table owner'],
+ ['G-unexpected-function-owner','ALTER FUNCTION dea_validate_daily_snapshots(uuid,jsonb) OWNER TO service_role','Unexpected function owner'],
+ ...(version>=170000?[['G-unexpected-maintain','GRANT MAINTAIN ON daily_snapshot_diagnostics TO authenticated','Unexpected MAINTAIN']]:[]),
+] as string[][])await check(id,async()=>{
+ await q('BEGIN');try{await q(alter);let error='';try{await ownershipGuard();}catch(e){error=String(e);}assert(error.includes(expected),`Guard missed ${id}: ${error}`);writeFileSync(`${output}/${id}.json`,JSON.stringify({error,transactionRolledBack:true}));}finally{await q('ROLLBACK');}await ownershipGuard();
+});
+await check('G-v3-maintain-gap',async()=>{
+ if(version<170000)return;
+ await q('BEGIN');try{await q('GRANT MAINTAIN ON daily_snapshot_diagnostics TO authenticated');await db.query(block);assert((await q("SELECT has_table_privilege('authenticated','daily_snapshot_diagnostics','MAINTAIN') allowed"))[0].allowed);writeFileSync(`${output}/G-v3-maintain-gap.json`,JSON.stringify({v3PostconditionMissesMaintain:true,independentGuardRejects:true}));}finally{await q('ROLLBACK');}
+});
+// Restrictive FK is intentional pending the user's retention decision.
+const diagnosticOnly=uuid(sequence++);
+await q("INSERT INTO game_sessions(id,game_date) VALUES($1,'2031-01-01')",[diagnosticOnly]);
+await q("INSERT INTO daily_snapshot_diagnostics(game_session_id,diagnostics,source_revision,stats_version) VALUES($1,'[]',0,'DEA-STATS-1.0')",[diagnosticOnly]);
+const deletionFixture={...basic,g:diagnosticOnly};
+await reject('H-delete-diagnostic-session',deletionFixture,()=>q('DELETE FROM game_sessions WHERE id=$1',[diagnosticOnly]),'foreign key constraint');
+await reject('H-delete-dependent-session',singleArmy,()=>q('DELETE FROM game_sessions WHERE id=$1',[singleArmy.g]),'foreign key constraint');
+await check('H-fk-no-action',async()=>assert((await q("SELECT confdeltype FROM pg_constraint WHERE conrelid='daily_snapshot_diagnostics'::regclass AND contype='f'"))[0].confdeltype==='a'));
+// Explicit two-session synchronization; failed competitors retain all nine surfaces.
+for(const scenario of ['different-payload','source-change','operation-running','operation-failed'] as const)await check(`I-${scenario}`,async()=>{
+ const f=await source();await rpc(f);const a=new Client(config),b=new Client(config);await a.connect();await b.connect();
+ try{
+  await a.query("SET statement_timeout='15s'");await b.query("SET statement_timeout='15s'");
+  const apid=(await a.query('SELECT pg_backend_pid() pid')).rows[0].pid,bpid=(await b.query('SELECT pg_backend_pid() pid')).rows[0].pid;
+  await a.query('BEGIN');
+  let contender=f.payload;
+  if(scenario==='different-payload'){
+   await rpc(f,f.payload,admin,[f.g],f.revision,a);
+   const changed=structuredClone(f.input);changed.events.push({...changed.events[0],id:999});contender=buildSnapshots(changed);
+   assert(JSON.stringify(contender)!==JSON.stringify(f.payload),'Payloads must differ');
+  }else if(scenario==='source-change')await a.query('UPDATE rounds SET allies_tickpoints=allies_tickpoints+1 WHERE id=$1',[f.input.rounds[0].id]);
+  else {await a.query('SELECT dea_assert_night_mutable($1)',[f.g]);await a.query("INSERT INTO dea_night_operations(game_session_id,actor_user_id,operation,status) VALUES($1,$2,'synthetic',$3)",[f.g,admin,scenario==='operation-running'?'running':'failed']);}
+  const before=await photo(f.g);
+  const pending=rpc(f,contender,admin,[f.g],f.revision,b).then(()=>null,error=>String(error));
+  const blocking=await observeBlocking(db,bpid,apid);
+  assert(blocking.locks.some((l:any)=>l.locktype==='advisory'&&!l.granted),'Expected month advisory lock waiter');
+  assert(before===await photo(f.g),'Uncommitted writer exposed partial changes');
+  await a.query('COMMIT');const error=await pending;
+  if(scenario==='different-payload'){
+   assert(error===null,String(error));f.payload=contender;await parity('I-different-parity',f);
+  }else{
+   assert(error?.includes(scenario==='source-change'?'Origem alterada':'Origem em operação'),String(error));
+   const after=JSON.parse(await photo(f.g)),original=JSON.parse(before);
+   for(const t of [...tables,'daily_snapshot_diagnostics'])assert(JSON.stringify(after[t])===JSON.stringify(original[t]),`Partial write ${t}`);
+   assert(JSON.stringify(after.dea_operation_history)===JSON.stringify(original.dea_operation_history),'Unexpected RPC history');
+   if(scenario==='source-change')assert(Number(after.game_sessions[0].row.source_revision)===Number(original.game_sessions[0].row.source_revision)+1,'Revision increment');
+  }
+  writeFileSync(`${output}/I-${scenario}.json`,JSON.stringify({blocking,error,before:JSON.parse(before),after:JSON.parse(await photo(f.g))},null,2));
+ }finally{await a.query('ROLLBACK');await a.end();await b.end();}
+});
+
 writeFileSync(`${output}/results.json`,JSON.stringify(evidence,null,2));
 writeFileSync(`${output}/catalog.json`,JSON.stringify({table:await q("SELECT * FROM pg_policies WHERE tablename='daily_snapshot_diagnostics'"),roles:await q("SELECT rolname,rolsuper,rolinherit,rolbypassrls FROM pg_roles WHERE rolname IN ('anon','authenticated','service_role','local_owner')"),triggers:await q("SELECT tgname,tgenabled,pg_get_triggerdef(oid) definition FROM pg_trigger WHERE tgrelid='daily_snapshot_diagnostics'::regclass")},null,2));
 console.log(JSON.stringify(evidence,null,2));
-console.log('SUMMARY',evidence.reduce((a,e)=>({...a,[e.status]:(a[e.status]??0)+1}),{} as Record<string,number>));
-await db.end();
+runner.finish();
+} catch (error) { runner.finish(error); }
+finally { await db.end(); }

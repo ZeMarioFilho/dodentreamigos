@@ -83,6 +83,28 @@ export interface LoadedSnapshotScope {
   };
 }
 
+/** Unique-ID cursor pagination also tolerates an API cap below PAGE. */
+export async function loadSnapshotPlayers(supabase: Client): Promise<StatsPlayerRow[]> {
+  const rows = new Map<string, StatsPlayerRow>();
+  let cursor: string | undefined;
+  for (;;) {
+    let query = supabase.from("players").select("id, nickname, steam_id").order("id", { ascending: true });
+    if (cursor !== undefined) query = query.gt("id", cursor);
+    const { data, error } = await query.range(0, PAGE - 1);
+    if (error) throw new Error(`Falha ao ler players: ${error.message}`);
+    const page = (data ?? []) as StatsPlayerRow[];
+    if (page.length === 0) return [...rows.values()];
+    let last = cursor;
+    for (const row of page) {
+      if (!row.id || (last !== undefined && row.id < last)) throw new Error("Paginação de players sem ordenação estável");
+      rows.set(row.id, row);
+      last = row.id;
+    }
+    if (last === undefined || last === cursor) throw new Error("Paginação de players sem avanço");
+    cursor = last;
+  }
+}
+
 /** Carrega tudo o que o motor de snapshot precisa para uma ou mais day sessions. */
 export async function loadSnapshotInput(
   supabase: Client,
@@ -138,11 +160,7 @@ export async function loadSnapshotInput(
     roundIds,
   );
 
-  const { data: playersData, error: playersErr } = await supabase
-    .from("players")
-    .select("id, nickname, steam_id");
-  if (playersErr) throw new Error(`Falha ao ler players: ${playersErr.message}`);
-  const players = (playersData ?? []) as StatsPlayerRow[];
+  const players = await loadSnapshotPlayers(supabase);
 
   return {
     input: { gameSessions, mapSessions, rounds, participations, events, conquerors, players },

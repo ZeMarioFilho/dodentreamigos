@@ -6,6 +6,13 @@ OUT=${DEA_TEST_OUTPUT:-/tmp/dea-daily-v3-evidence}
 mkdir -p "$OUT" "$WORK/socket"
 chown -R 1000:1000 "$WORK"
 runpg() { setpriv --reuid=1000 --regid=1000 --clear-groups "$@"; }
+on_error() {
+  local code=$?
+  echo "Execution incomplete: infrastructure failure (exit $code, line $1)" | tee -a "$OUT/runner-error.log"
+  printf '{"completed":false,"infrastructureError":"shell infrastructure failure","exitCode":2}\n' >"$OUT/shell-summary.json"
+  exit 2
+}
+trap 'on_error $LINENO' ERR
 cleanup() {
   runpg pg_ctl -D "$WORK/data" -m fast stop >>"$OUT/cleanup.log" 2>&1 || true
   cp "$WORK/postgres.log" "$OUT/postgres.log" 2>/dev/null || true
@@ -20,5 +27,7 @@ runpg pg_ctl -D "$WORK/data" -l "$WORK/postgres.log" start >"$OUT/start.log"
 P=(psql -X -h "$WORK/socket" -p 55489 -U local_owner -d postgres -v ON_ERROR_STOP=1)
 "${P[@]}" -c "CREATE ROLE anon NOLOGIN; CREATE ROLE authenticated NOLOGIN; CREATE ROLE service_role NOLOGIN BYPASSRLS" -c "CREATE DATABASE dea_daily_v3" >"$OUT/roles.log"
 export DEA_LOCAL_SOCKET="$WORK/socket" DEA_TEST_OUTPUT="$OUT"
-bun tests/sql/daily-v3/suite.ts >"$OUT/suite.log" 2>&1
+code=0
+bun tests/sql/daily-v3/suite.ts >"$OUT/suite.log" 2>&1 || code=$?
 cat "$OUT/suite.log"
+exit "$code"

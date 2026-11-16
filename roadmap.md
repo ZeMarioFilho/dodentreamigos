@@ -1,5 +1,13 @@
 # DEA — Roadmap
 
+## Fase 1 — revisão técnica complementar (16/11/2026)
+- [x] Corrigir executor e testar códigos de saída, infraestrutura e ignorados (4/4)
+- [x] Sincronizar concorrência por locks observados em PostgreSQL local descartável (154/154)
+- [x] Paginar jogadores sem perdas silenciosas e testar limites/erros (7 novos)
+- [x] Verificar ownership, ACLs, herança e MAINTAIN localmente; recomendar FK restritiva
+- [x] Regressões 381 aprovadas/17 ignoradas + 3 handlers + 33 ACL; relatório/evidências e hashes
+- [ ] Bloqueado por aprovação própria: reforço separado MAINTAIN/ownership, decisão de retenção e qualquer validação hospedada/próxima fase
+
 ## Homologação local SQL v3 — 16/11/2026 (autorizada)
 - [x] Preparar cluster novo sem TCP, baseline sintética explícita e cinco migrations versionadas necessárias
 - [x] Aplicar exclusivamente v3, testar grupos A–F (136 aprovados) e comparar payloads do motor com PostgreSQL
