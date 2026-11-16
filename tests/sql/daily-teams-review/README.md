@@ -16,3 +16,15 @@ against the versioned schema. DuckDB requires one explicit cast-column alias.
 
 This is artificial query-parity evidence, not PostgreSQL transactional,
 trigger, permission, concurrent-operation or hosted-schema certification.
+
+## v3 ACL review (no SQL execution)
+
+```sh
+python3 tests/sql/daily-teams-review/test_acl_v3.py
+```
+
+33 static tests replay explicit grants/revokes over a worst-case default ACL
+for PUBLIC and all three API roles. They are not a PostgreSQL effective-role
+test. The v3 proposal additionally contains a transaction-ending DO block
+that checks effective table/function privileges if application is separately
+authorized; the block has only been parsed, never executed.

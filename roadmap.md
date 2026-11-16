@@ -1,5 +1,9 @@
 # DEA — Roadmap
 
+## Revisão ACL dos diagnósticos — 16/11/2026
+- [x] Preparar SQL v3 completa com revogações explícitas e pós-condições de privilégios efetivos, preservando v2
+- [x] Testar ACLs estaticamente (33 aprovados), analisar sintaxe e entregar relatório atualizado; nenhum SQL executado
+
 ## Revisão spectator/unknown — 16/11/2026
 - [x] Revisar filtros e casts da SQL pendente, preservando a proposta anterior
 - [x] Testar dados individuais, equipes e paridade dos estados com consultas artificiais sem migrations (13 adicionais; 82 regressões + 3 handlers aprovados)
