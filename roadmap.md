@@ -1,5 +1,10 @@
 # DEA — Roadmap
 
+## Homologação local SQL v3 — 16/11/2026 (autorizada)
+- [x] Preparar cluster novo sem TCP, baseline sintética explícita e cinco migrations versionadas necessárias
+- [x] Aplicar exclusivamente v3, testar grupos A–F (136 aprovados) e comparar payloads do motor com PostgreSQL
+- [x] Entregar matriz, logs, rollback e parecer; cluster destruído, sem produção ou deploy
+
 ## Revisão ACL dos diagnósticos — 16/11/2026
 - [x] Preparar SQL v3 completa com revogações explícitas e pós-condições de privilégios efetivos, preservando v2
 - [x] Testar ACLs estaticamente (33 aprovados), analisar sintaxe e entregar relatório atualizado; nenhum SQL executado
@@ -14,7 +19,7 @@
 - [x] Preparar SQL pendente com consistência dos seis conjuntos e diagnósticos atômicos; não aplicar
 - [x] Integrar leitura administrativa dos diagnósticos persistidos e testar com serviços simulados, sem banco hospedado
 - [x] Entregar relatório com limites, pendências e testes; nenhuma publicação ou escrita real
-- [ ] Bloqueado por restrição expressa: executar testes transacionais SQL, validar catálogo hospedado, instalar a proposta e testar fluxo administrativo real; nenhuma migration autorizada
+- [ ] Bloqueado até autorização própria: catálogo hospedado, instalação real e fluxo administrativo hospedado; testes transacionais locais concluídos em 16/11
 
 ## Etapa 2 — Frente 2: proteção SQL aditiva (06/11, autorização expressa)
 - [ ] Inspecionar SQL v6 real e schema-base; preservar SHA-256 aprovado
