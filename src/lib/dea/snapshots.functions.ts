@@ -6,6 +6,7 @@ import {
   findGameSessionIdsByDate,
   loadSnapshotInput,
   persistSnapshots,
+  readSnapshotDiagnostics,
 } from "./snapshots.data";
 import { STATS_VERSION, buildSnapshots, summarizeSnapshots } from "./snapshots";
 
@@ -66,6 +67,7 @@ export const rebuildSessionSnapshots = createServerFn({ method: "POST" })
       source_counts: counts,
       persisted,
       totals: summarizeSnapshots(result),
+      diagnostics: result.diagnostics,
     };
   });
 
@@ -90,9 +92,20 @@ export const listSnapshotSessions = createServerFn({ method: "GET" })
       snapshot_players: number;
       snapshot_calculated_at: string | null;
       stats_version: string | null;
+      diagnostics: import("./snapshots").SnapshotDiagnostic[];
+      consolidation_status: import("./snapshots").ConsolidationStatus | "unverified";
+      diagnostics_available: boolean;
+      map_labels: Record<string, string>;
     }[] = [];
 
     for (const s of sessions ?? []) {
+      const diagnosticRead = await readSnapshotDiagnostics(supabaseAdmin, s.id);
+      const diagnostics = (diagnosticRead.record?.diagnostics ?? []) as import("./snapshots").SnapshotDiagnostic[];
+      const { data: revision, error: revisionError } = await supabaseAdmin.from("game_sessions").select("source_revision, snapshot_source_revision").eq("id", s.id).single();
+      if (revisionError) throw new Error(revisionError.message);
+      const current = diagnosticRead.record && String(diagnosticRead.record.source_revision) === String(revision?.source_revision) && String(revision?.source_revision) === String(revision?.snapshot_source_revision);
+      const { data: mapRows, error: mapError } = await supabaseAdmin.from("map_sessions").select("id, maps(name)").eq("game_session_id", s.id);
+      if (mapError) throw new Error(mapError.message);
       const { count } = await supabaseAdmin
         .from("game_session_player_stats")
         .select("id", { count: "exact", head: true })
@@ -110,6 +123,10 @@ export const listSnapshotSessions = createServerFn({ method: "GET" })
         snapshot_players: count ?? 0,
         snapshot_calculated_at: one?.[0]?.calculated_at ?? null,
         stats_version: one?.[0]?.stats_version ?? null,
+        diagnostics: current ? diagnostics : [],
+        consolidation_status: current ? diagnostics.find((d) => d.scope === "game")?.status ?? "unverified" : "unverified",
+        diagnostics_available: diagnosticRead.available,
+        map_labels: Object.fromEntries((mapRows ?? []).map((m: any) => [m.id, m.maps?.name ?? m.id])),
       });
     }
 

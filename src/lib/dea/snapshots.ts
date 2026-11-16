@@ -215,6 +215,63 @@ export interface SnapshotResult {
   mapTeam: MapTeamStatsRow[];
   gamePlayer: GamePlayerStatsRow[];
   gameTeam: GameTeamStatsRow[];
+  diagnostics: SnapshotDiagnostic[];
+}
+
+export type ConsolidationStatus = "complete" | "partial" | "inconclusive";
+export interface SnapshotDiagnostic {
+  scope: "round" | "map" | "game";
+  scopeId: string;
+  game_session_id: string;
+  map_session_id: string | null;
+  status: ConsolidationStatus;
+  reason: string;
+  stats_version: string;
+}
+
+/** Completeness is independent of record validity and never creates statistical rows. */
+export function buildSnapshotDiagnostics(input: SnapshotInput, result: Pick<SnapshotResult, "roundPlayer" | "roundTeam" | "mapTeam" | "gameTeam">, version = STATS_VERSION): SnapshotDiagnostic[] {
+  const diagnostics: SnapshotDiagnostic[] = [];
+  for (const map of [...input.mapSessions].sort((a, b) => a.id.localeCompare(b.id))) {
+    const rounds = input.rounds.filter((r) => r.map_session_id === map.id).sort((a, b) => a.id.localeCompare(b.id));
+    const children: SnapshotDiagnostic[] = [];
+    for (const round of rounds) {
+      const players = result.roundPlayer.filter((p) => p.round_id === round.id);
+      const teams = result.roundTeam.filter((t) => t.round_id === round.id);
+      const status: ConsolidationStatus = teams.length === 0 ? "inconclusive" : players.length === 0 || players.some((p) => p.team_at_end === null) ? "partial" : "complete";
+      const reason = teams.length === 0 ? "Nenhuma equipe identificável." : players.length === 0 ? "Vencedor identificado sem registros de jogadores; participação não apurada." : players.some((p) => p.team_at_end === null) ? "Participação sem equipe final identificável." : "Equipes identificadas e consolidadas.";
+      children.push({ scope: "round", scopeId: round.id, game_session_id: map.game_session_id, map_session_id: map.id, status, reason, stats_version: version });
+    }
+    diagnostics.push(...children);
+    const identified = result.mapTeam.some((t) => t.map_session_id === map.id);
+    const status: ConsolidationStatus = !identified ? "inconclusive" : children.some((d) => d.status !== "complete") ? "partial" : "complete";
+    diagnostics.push({ scope: "map", scopeId: map.id, game_session_id: map.game_session_id, map_session_id: map.id, status, reason: !identified ? "Nenhuma equipe identificável no mapa." : status === "partial" ? "Uma ou mais rodadas não foram apuradas integralmente." : "Todas as rodadas consolidadas.", stats_version: version });
+  }
+  for (const game of [...input.gameSessions].sort((a, b) => a.id.localeCompare(b.id))) {
+    const maps = diagnostics.filter((d) => d.scope === "map" && d.game_session_id === game.id);
+    const identified = result.gameTeam.some((t) => t.game_session_id === game.id);
+    const status: ConsolidationStatus = !identified ? "inconclusive" : maps.some((d) => d.status !== "complete") ? "partial" : "complete";
+    diagnostics.push({ scope: "game", scopeId: game.id, game_session_id: game.id, map_session_id: null, status, reason: !identified ? "Nenhuma equipe identificável na sessão." : status === "partial" ? "Uma ou mais partes da sessão não foram apuradas integralmente." : "Todos os mapas consolidados.", stats_version: version });
+  }
+  return diagnostics;
+}
+
+/** Reject mismatched team contributions without imposing an artificial two-team minimum. */
+export function validateTeamSnapshots(result: Pick<SnapshotResult, "roundPlayer" | "roundTeam" | "mapTeam" | "gameTeam">, version = STATS_VERSION): void {
+  const keys = new Set<string>();
+  for (const t of result.roundTeam) {
+    const key = `${t.round_id}|${t.team}`;
+    const players = result.roundPlayer.filter((p) => p.round_id === t.round_id && p.team_at_end === t.team);
+    if (keys.has(key) || asTeam(t.team) === null || t.stats_version !== version || t.players !== players.length || players.some((p) => p.map_session_id !== t.map_session_id || p.game_session_id !== t.game_session_id)) throw new Error("Estatísticas de equipe da rodada incoerentes.");
+    keys.add(key);
+  }
+  for (const p of result.roundPlayer) {
+    if (p.team_at_end !== null && (asTeam(p.team_at_end) === null || !keys.has(`${p.round_id}|${p.team_at_end}`))) throw new Error("Participação sem estatística de equipe correspondente.");
+  }
+  const expectedMap = aggregateMapTeamStats(result.roundPlayer, result.roundTeam, version);
+  const expectedGame = aggregateGameTeamStats(expectedMap, version);
+  const canonical = (rows: (MapTeamStatsRow | GameTeamStatsRow)[]) => rows.map((row) => Object.entries(row).sort(([a], [b]) => a.localeCompare(b))).map((row) => JSON.stringify(row)).sort();
+  if (JSON.stringify(canonical(expectedMap)) !== JSON.stringify(canonical(result.mapTeam)) || JSON.stringify(canonical(expectedGame)) !== JSON.stringify(canonical(result.gameTeam))) throw new Error("Consolidação de equipes de mapa ou sessão incoerente.");
 }
 
 // ---------------------------------------------------------------------------
@@ -606,12 +663,13 @@ export function applyDailyRanking(rows: GamePlayerStatsRow[]): GamePlayerStatsRo
     let i = 0;
     while (i < sorted.length) {
       let end = i + 1;
-      const head = sorted[i]!;
+      const head = sorted[i];
+      if (!head) break;
       while (
         end < sorted.length &&
-        sorted[end]!.score === head.score &&
-        sorted[end]!.captures === head.captures &&
-        sorted[end]!.kd === head.kd
+        sorted[end]?.score === head.score &&
+        sorted[end]?.captures === head.captures &&
+        sorted[end]?.kd === head.kd
       )
         end += 1;
       const position = i + 1;
@@ -735,6 +793,8 @@ export function aggregateGameTeamStats(
 
 /** Gera os seis conjuntos de snapshot a partir dos dados reconstruídos. */
 export function buildSnapshots(input: SnapshotInput, version = STATS_VERSION): SnapshotResult {
+  const sessionIds = new Set(input.gameSessions.map((s) => s.id));
+  if (input.mapSessions.some((m) => !sessionIds.has(m.game_session_id))) throw new Error("Mapa fora do escopo da sessão.");
   const gameSessionByMapSession = new Map(input.mapSessions.map((m) => [m.id, m.game_session_id]));
   const playerIndex = buildPlayerIndex(input.players);
 
@@ -766,7 +826,7 @@ export function buildSnapshots(input: SnapshotInput, version = STATS_VERSION): S
   const rounds = [...input.rounds].sort((a, b) => a.id.localeCompare(b.id));
   for (const round of rounds) {
     const gameSessionId = gameSessionByMapSession.get(round.map_session_id);
-    if (!gameSessionId) continue; // round fora do escopo carregado
+    if (!gameSessionId) throw new Error("Rodada fora do escopo dos mapas.");
     const snap = buildRoundSnapshot({
       round,
       gameSessionId,
@@ -785,7 +845,9 @@ export function buildSnapshots(input: SnapshotInput, version = STATS_VERSION): S
   const gamePlayer = applyDailyRanking(aggregateGamePlayerStats(roundPlayer, version));
   const gameTeam = aggregateGameTeamStats(mapTeam, version);
 
-  return { roundPlayer, roundTeam, mapPlayer, mapTeam, gamePlayer, gameTeam };
+  const result = { roundPlayer, roundTeam, mapPlayer, mapTeam, gamePlayer, gameTeam };
+  validateTeamSnapshots(result, version);
+  return { ...result, diagnostics: buildSnapshotDiagnostics(input, result, version) };
 }
 
 /** Totais agregados úteis para validação/consistência. */
@@ -799,6 +861,7 @@ export function summarizeSnapshots(result: SnapshotResult) {
     map_team_rows: result.mapTeam.length,
     game_player_rows: result.gamePlayer.length,
     game_team_rows: result.gameTeam.length,
+    consolidation: Object.fromEntries((["round", "map", "game"] as const).map((scope) => [scope, Object.fromEntries((["complete", "partial", "inconclusive"] as const).map((status) => [status, result.diagnostics.filter((d) => d.scope === scope && d.status === status).length]))])),
     kills: sum("kills"),
     deaths: sum("deaths"),
     team_kills: sum("team_kills"),

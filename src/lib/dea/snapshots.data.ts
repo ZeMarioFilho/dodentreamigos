@@ -24,6 +24,15 @@ import type { SnapParticipationRow, SnapRoundRow, SnapshotInput, SnapshotResult 
 
 type Client = any;
 
+export async function readSnapshotDiagnostics(supabase: Client, sessionId: string) {
+  const { data, error } = await supabase.from("daily_snapshot_diagnostics").select("diagnostics, source_revision, stats_version, calculated_at").eq("game_session_id", sessionId).maybeSingle();
+  if (error) {
+    if (["42P01", "PGRST205"].includes(error.code)) return { available: false, record: null };
+    throw new Error(`Falha ao ler diagnósticos: ${error.message}`);
+  }
+  return { available: true, record: data ?? null };
+}
+
 const PAGE = 1000;
 const CHUNK = 100;
 
@@ -185,6 +194,11 @@ export async function persistSnapshots(
   revisions: Record<string, number>,
   actorId: string,
 ): Promise<PersistedCounts> {
+  // Never publish corrected payloads through the old, incompatible RPC.
+  for (const id of gameSessionIds) {
+    const diagnostics = await readSnapshotDiagnostics(supabase, id);
+    if (!diagnostics.available) throw new Error("Correção da consolidação pendente de revisão e instalação no banco. Nenhum snapshot foi alterado.");
+  }
   const { error } = await supabase.rpc("dea_replace_daily_snapshots", {
     p_sessions: gameSessionIds, p_payload: result, p_revisions: revisions, p_actor: actorId,
   });

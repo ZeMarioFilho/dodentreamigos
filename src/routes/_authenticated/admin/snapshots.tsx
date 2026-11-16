@@ -12,7 +12,16 @@ import { Button } from "@/components/ui/button";
 
 export const Route = createFileRoute("/_authenticated/admin/snapshots")({
   component: AdminSnapshotsPage,
+  head: () => ({ meta: [
+    { title: "Consolidação de equipes — DEA Admin" },
+    { name: "description", content: "Consolidação e diagnósticos de rodadas, mapas e sessões do DEA." },
+    { property: "og:title", content: "Consolidação de equipes — DEA Admin" },
+    { property: "og:description", content: "Diagnósticos administrativos da consolidação estatística do DEA." },
+    { property: "og:type", content: "website" }, { name: "twitter:card", content: "summary" },
+  ] }),
 });
+
+const statusLabels: Record<string, string> = { complete: "Completo", partial: "Parcial", inconclusive: "Inconclusivo", unverified: "Não verificado" };
 
 function AdminSnapshotsPage() {
   const queryClient = useQueryClient();
@@ -108,8 +117,8 @@ function AdminSnapshotsPage() {
               <Td className="whitespace-nowrap">{formatDateTimeBR(s.snapshot_calculated_at)}</Td>
               <Td className="font-mono">{s.stats_version ?? "—"}</Td>
               <Td>
-                <StatusBadge tone={s.snapshot_players > 0 ? "success" : "warning"}>
-                  {s.snapshot_players > 0 ? "Consolidada" : "Pendente"}
+                <StatusBadge tone={s.consolidation_status === "complete" ? "success" : "warning"}>
+                  {statusLabels[s.consolidation_status] ?? "Não verificado"}
                 </StatusBadge>
               </Td>
             </Tr>
@@ -119,6 +128,10 @@ function AdminSnapshotsPage() {
 
       {selected && (
         <AdminCard title={`Consolidar — ${formatDateBR(selected.game_date)}`}>
+          {!selected.diagnostics_available && <p className="text-sm text-muted-foreground">Correção pendente de instalação no banco; recálculo indisponível.</p>}
+          <div className="space-y-2 text-sm text-foreground">
+            {selected.diagnostics?.map((d: any) => <div key={`${d.scope}:${d.scopeId}`} className="break-words">{d.scope === "game" ? "Sessão" : d.scope === "map" ? "Mapa" : "Rodada"} {d.scope === "game" ? "" : d.scope === "map" ? selected.map_labels?.[d.scopeId] ?? d.scopeId : d.scopeId} — {statusLabels[d.status]}: {d.reason}</div>)}
+          </div>
           <p className="text-xs text-slate-400">
             As estatísticas desta noite serão recalculadas a partir dos dados reconstruídos. Os
             números anteriores desta noite serão substituídos.
@@ -127,7 +140,7 @@ function AdminSnapshotsPage() {
             <input type="checkbox" checked={checked} onChange={(e) => setChecked(e.target.checked)} />
             Confirmo o recálculo das estatísticas desta noite.
           </label>
-          <Button className="mt-3" onClick={handleRebuild} disabled={!checked || running}>
+          <Button className="mt-3" onClick={handleRebuild} disabled={!checked || running || !selected.diagnostics_available}>
             {running ? "Calculando..." : "Recalcular estatísticas"}
           </Button>
         </AdminCard>
@@ -135,6 +148,12 @@ function AdminSnapshotsPage() {
 
       {result && (
         <AdminCard title="Resultado da consolidação">
+          <div className="space-y-2 text-sm text-foreground">
+            {result.diagnostics?.map((d: any) => <div key={`${d.scope}:${d.scopeId}`} className="break-words">{d.scope === "game" ? "Sessão" : d.scope === "map" ? "Mapa" : "Rodada"} {d.scope === "game" ? "" : d.scope === "map" ? selected?.map_labels?.[d.scopeId] ?? d.scopeId : d.scopeId} — {statusLabels[d.status]}: {d.reason}</div>)}
+            {["round", "map"].map((scope) => <div key={scope}>
+              {scope === "round" ? "Rodadas" : "Mapas"}: {result.totals.consolidation?.[scope]?.complete ?? 0} completos · {result.totals.consolidation?.[scope]?.partial ?? 0} parciais · {result.totals.consolidation?.[scope]?.inconclusive ?? 0} inconclusivos
+            </div>)}
+          </div>
           <div className="space-y-1 font-mono text-xs text-slate-300">
             <div>versão: {result.stats_version}</div>
             <div>rounds lidos: {result.source_counts.rounds}</div>

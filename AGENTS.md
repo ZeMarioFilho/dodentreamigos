@@ -18,6 +18,7 @@
 - Podium metallic gradients derive their tokens on each contender, and SVG finishes use unique IDs. Why: inherited variables must resolve to each placement's metal without cross-podium collisions.
 - Podium soldier images remain uncropped in a lower stacking layer beneath opaque player cards. Why: the card, not an image crop, hides the lower body.
 - Daily snapshot publication uses a single database transaction with source revision checks; closed-night guards apply in the database even to service-role writes. Why: partial publication and silent historical mutation must be impossible.
+- Daily consolidation diagnostics are persisted by the replacement RPC in the same transaction, with source revision checks on read; pending SQL stays outside supabase/migrations. Why: completeness must survive reloads without stale claims or accidental deployment of unreviewed SQL.
 - Monthly integration must reuse the existing period/map assemblers and visual components with relational immutable versions. Why: official monthly snapshots must reproduce current calculations without a parallel scoring engine.
 - Monthly state changes run only through a no-login definer role, and month guards cover every source link before night guards. Why: privileged callers must not forge versions or bypass closed months through reopened nights.
 - Monthly preview assembly reuses period/map assemblers; approval accepts only month and comparison tokens, and publication accepts only an approval ID. Why: browser input must never determine official results or the approval actor.

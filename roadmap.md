@@ -1,5 +1,12 @@
 # DEA — Roadmap
 
+## Consolidação por equipe — 16/11/2026
+- [x] Corrigir validação e diagnósticos do motor sem inventar equipes ou alterar pontuação
+- [x] Preparar SQL pendente com consistência dos seis conjuntos e diagnósticos atômicos; não aplicar
+- [x] Integrar leitura administrativa dos diagnósticos persistidos e testar com serviços simulados, sem banco hospedado
+- [x] Entregar relatório com limites, pendências e testes; nenhuma publicação ou escrita real
+- [ ] Bloqueado por restrição expressa: executar testes transacionais SQL, validar catálogo hospedado, instalar a proposta e testar fluxo administrativo real; nenhuma migration autorizada
+
 ## Etapa 2 — Frente 2: proteção SQL aditiva (06/11, autorização expressa)
 - [ ] Inspecionar SQL v6 real e schema-base; preservar SHA-256 aprovado
 - [ ] Desenvolver provisionamento idempotente/auditável, proteção TRUNCATE, privacidade por superfícies mínimas e reabertura com ator autenticado
