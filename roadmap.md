@@ -3,7 +3,7 @@
 ## Selected security findings — 24/11/2026
 - [x] Restrict reads of internal bonuses, log files, unrecognized events and conqueror source rows to administrators; preserve existing administrator writes.
 - [x] Verify live policies and anonymous denial; public Dia/Mês/Rankings remain populated; four selected warnings absent from the verification scan.
-- [ ] Blocked by user confirmation: limit public reads of game_sessions, map_sessions, rounds, round_events and round_player_participation without breaking rankings, humiliation statistics and match details; do not ignore these findings.
+- [ ] Authorized continuation: limit game_sessions, map_sessions, rounds and participation reads to consolidated history; expose only melee events and public columns, preserving rankings and match details.
 - Only the nine selected findings are in scope; other findings and monthly work remain untouched.
 
 ## Rollback controlado do fechamento mensal — 24/11/2026
