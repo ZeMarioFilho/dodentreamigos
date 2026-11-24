@@ -10,7 +10,11 @@ import { AdminModal, Field, inputCls } from "@/components/admin/AdminModal";
 import { Button } from "@/components/ui/button";
 
 export const Route = createFileRoute("/_authenticated/admin/avatares-militares")({
-  head: () => ({ meta: [{ title: "Avatares Militares — DEA Admin" }] }),
+  head: () => ({ meta: [
+    { title: "Avatares Militares — DEA Admin" }, { name: "description", content: "Biblioteca administrativa de avatares militares do DEA." },
+    { property: "og:title", content: "Avatares Militares — DEA Admin" }, { property: "og:description", content: "Biblioteca administrativa de avatares militares do DEA." },
+    { property: "og:type", content: "website" }, { name: "twitter:card", content: "summary" },
+  ] }),
   component: Page,
 });
 

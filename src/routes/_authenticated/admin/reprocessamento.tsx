@@ -10,6 +10,11 @@ import { AdminTable, Td, Th, Tr, formatDateBR } from "@/components/admin/AdminTa
 import { Button } from "@/components/ui/button";
 
 export const Route = createFileRoute("/_authenticated/admin/reprocessamento")({
+  head: () => ({ meta: [
+    { title: "Reprocessamento de arquivos — DEA Admin" }, { name: "description", content: "Conferência administrativa dos arquivos e seu reprocessamento no DEA." },
+    { property: "og:title", content: "Reprocessamento de arquivos — DEA Admin" }, { property: "og:description", content: "Conferência administrativa dos arquivos e seu reprocessamento no DEA." },
+    { property: "og:type", content: "website" }, { name: "twitter:card", content: "summary" },
+  ] }),
   component: AdminReprocessPage,
 });
 

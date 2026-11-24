@@ -24,6 +24,11 @@ import {
 } from "@/components/admin/improvements/ImprovementUI";
 
 export const Route = createFileRoute("/_authenticated/admin/melhorias/lista")({
+  head: () => ({ meta: [
+    { title: "Lista de melhorias — DEA Admin" }, { name: "description", content: "Consulta administrativa das solicitações de melhoria do DEA." },
+    { property: "og:title", content: "Lista de melhorias — DEA Admin" }, { property: "og:description", content: "Consulta administrativa das solicitações de melhoria do DEA." },
+    { property: "og:type", content: "website" }, { name: "twitter:card", content: "summary" },
+  ] }),
   component: ImprovementsList,
 });
 

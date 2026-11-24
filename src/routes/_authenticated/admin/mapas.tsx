@@ -17,7 +17,11 @@ import { AdminModal, Field, ReadOnly, inputCls } from "@/components/admin/AdminM
 import { Button } from "@/components/ui/button";
 
 export const Route = createFileRoute("/_authenticated/admin/mapas")({
-  head: () => ({ meta: [{ title: "Mapas — DEA Admin" }] }),
+  head: () => ({ meta: [
+    { title: "Mapas — DEA Admin" }, { name: "description", content: "Cadastro e consulta administrativa dos mapas do DEA." },
+    { property: "og:title", content: "Mapas — DEA Admin" }, { property: "og:description", content: "Cadastro e consulta administrativa dos mapas do DEA." },
+    { property: "og:type", content: "website" }, { name: "twitter:card", content: "summary" },
+  ] }),
   component: MapasPage,
 });
 

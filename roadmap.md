@@ -1,5 +1,13 @@
 # DEA — Roadmap
 
+## Rollback controlado do fechamento mensal — 24/11/2026
+- [x] Criar checkpoint do estado atual: 86b38a1b472325d499ed49398bc26a8cb2784229 (estado de aplicação idêntico a 899a0de)
+- [x] Base funcional de referência: 326321e3e2275636c49c2132b475124f37d69188; primeira integração mensal em 7b9d6a2, preservando proteções diárias
+- [x] Retirar fluxo mensal e restaurar consultas/apresentação; 45 arquivos exclusivos preservados em arquivo inerte verificado
+- [x] Regressões: 284/284 + 3/3 handlers diários + 4/4 executor + 33/33 ACL estáticas; Mês/Ano/Rankings/Visão Geral e detalhe de mapa verificados somente leitura; build OK
+- [x] Relatório entregue; sem SQL/migration/escrita hospedada ou deploy; validação de importação e painel logado não executada, pois exige sessão administrativa e escrita real
+- Iniciativa mensal definitivamente encerrada: tarefas mensais abaixo são histórico cancelado, não autorização nem pendências a executar.
+
 ## Fase 1 — revisão técnica complementar (16/11/2026)
 - [x] Corrigir executor e testar códigos de saída, infraestrutura e ignorados (4/4)
 - [x] Sincronizar concorrência por locks observados em PostgreSQL local descartável (154/154)

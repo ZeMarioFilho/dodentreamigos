@@ -123,22 +123,19 @@ describe("Rankings", () => {
     expect(formatRankingValue(1.23456, "avg")).toBe("1,235");
     expect(formatRankingValue(1618, "int")).toBe("1.618");
   });
-  it("Campeões mensais = 1º da classificação oficial do mês (sem recalcular); estado vem da origem real, não do calendário", () => {
+  it("Campeões preservam o primeiro da classificação e o estado legado do mês atual e anteriores", () => {
     const months = recentMonths(new Date(2026, 9, 13));
-    const official = (_snapshotId: string) => ({ type: "official", version: 1 }) as const;
-    const provisional = { type: "provisional", reason: "open" } as const;
     const r = buildMonthlyChampions(months, {
-      "2026-10": { rows: [y("Flávio", { ranking_points: 20 }), y("Zé", { ranking_points: 25 })], source: provisional },
-      "2026-09": { rows: [y("Zé", { ranking_points: 40 }), y("Ricardo", { ranking_points: 40 })], source: official("s9") },
-      // Mês passado ABERTO (provisório): não pode aparecer como fechado/oficial.
-      "2026-08": { rows: [y("Zé", { ranking_points: 30 })], source: provisional },
+      "2026-10": [y("Flávio", { ranking_points: 20 }), y("Zé", { ranking_points: 25 })],
+      "2026-09": [y("Zé", { ranking_points: 40 }), y("Ricardo", { ranking_points: 40 })],
+      "2026-08": [y("Zé", { ranking_points: 30 })],
       "2026-07": null,
     });
     expect(r.map((m) => [m.month, m.status, m.champion?.name ?? null])).toEqual([
-      ["2026-10", "current", "Flávio"], ["2026-09", "closed", "Zé"], ["2026-08", "current", "Zé"],
+      ["2026-10", "current", "Flávio"], ["2026-09", "closed", "Zé"], ["2026-08", "closed", "Zé"],
       ["2026-07", "nodata", null], ["2026-06", "nodata", null],
     ]);
-    expect(r[1]!.ranking.map((e) => e.position)).toEqual([1, 2]);
+    expect(r[1]?.ranking.map((e) => e.position)).toEqual([1, 2]);
   });
 });
 

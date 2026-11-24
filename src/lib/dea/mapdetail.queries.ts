@@ -6,13 +6,6 @@
 import { supabase } from "@/integrations/supabase/client";
 import { resolvePlayerIdentity, type PlayerIdentityView } from "@/lib/admin/cadastros";
 import { periodKd } from "./period.rules";
-import type { PeriodSource } from "./period.queries";
-
-export function mapDetailQueryKey(monthly: { month: string; mapId: string; source: PeriodSource } | undefined, mapSessionIds: string[]) {
-  if (!monthly) return ["dea", "map-detail", "dynamic", mapSessionIds.join(",")] as const;
-  const version = monthly.source.type === "official" ? monthly.source.version : monthly.source.reason;
-  return ["dea", "map-detail", "month", monthly.month, monthly.source.type, version, monthly.mapId] as const;
-}
 
 export interface MapDetailRow {
   player_id: string;

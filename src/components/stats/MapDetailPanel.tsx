@@ -1,8 +1,6 @@
 import { useQuery } from "@tanstack/react-query";
 import { X } from "lucide-react";
-import { fetchMapDetail, mapDetailQueryKey, type MapDetailRow } from "@/lib/dea/mapdetail.queries";
-import { getPublicMonthlyMapDetail } from "@/lib/dea/period.functions";
-import type { PeriodSource } from "@/lib/dea/period.queries";
+import { fetchMapDetail, type MapDetailRow } from "@/lib/dea/mapdetail.queries";
 import { PUBLIC_LABELS as L } from "@/lib/dea/temporal";
 import { MapMatches } from "./MapMatches";
 import { RankingTable, fmtDec, type RankColumn } from "./StatsBlocks";
@@ -19,32 +17,24 @@ const COLUMNS: RankColumn<MapDetailRow>[] = [
   { key: "kd", label: "K/D", value: (r) => r.kd, format: fmtDec },
 ];
 
-type MonthlyScope = { month: string; mapId: string; source: PeriodSource };
-
-/** Estatísticas de um mapa no recorte selecionado; mês fechado nunca consulta fontes dinâmicas. */
-export function MapDetailPanel({ title, mapSessionIds, onClose, matchesFor, monthly }: {
+/** Estatísticas de um mapa no recorte selecionado, sobre os snapshots das noites. */
+export function MapDetailPanel({ title, mapSessionIds, onClose, matchesFor }: {
   title: string;
   mapSessionIds: string[];
   onClose: () => void;
   matchesFor?: { mapName: string; mapSessionId: string };
-  monthly?: MonthlyScope | undefined;
 }) {
   const q = useQuery({
-    queryKey: mapDetailQueryKey(monthly, mapSessionIds),
-    queryFn: async () => monthly
-      ? getPublicMonthlyMapDetail({ data: { month: monthly.month, mapId: monthly.mapId } })
-      : { source: { type: "provisional" as const, reason: "dynamic-year" as const }, rows: await fetchMapDetail(mapSessionIds) },
-    enabled: monthly ? Boolean(monthly.month && monthly.mapId) : mapSessionIds.length > 0,
+    queryKey: ["dea", "map-detail", mapSessionIds.join(",")],
+    queryFn: () => fetchMapDetail(mapSessionIds),
+    enabled: mapSessionIds.length > 0,
   });
-  const rows = q.data?.rows;
+  const rows = q.data;
   return (
     <div className="mt-4 border border-heat-gold/40 rounded-sm bg-stats-bg/60 p-4">
       <div className="flex items-start justify-between gap-3 mb-4">
         <div>
           <h3 className="text-xl leading-none">{title}</h3>
-          {monthly && <p className="mt-2 font-mono text-[10px] uppercase tracking-widest text-muted-foreground">
-            {monthly.source.type === "official" ? `Detalhe oficial do snapshot · versão ${monthly.source.version}` : "Detalhe provisório · apuração dinâmica"}
-          </p>}
         </div>
         <button type="button" onClick={onClose} aria-label="Fechar estatísticas do mapa" className="text-muted-foreground hover:text-off-white"><X className="w-4 h-4" /></button>
       </div>

@@ -20,6 +20,11 @@ import { AdminCard, AdminMetric } from "@/components/admin/AdminCard";
 import { Button } from "@/components/ui/button";
 
 export const Route = createFileRoute("/_authenticated/admin/importacao-lote")({
+  head: () => ({ meta: [
+    { title: "Importação em lote — DEA Admin" }, { name: "description", content: "Importação administrativa em lote dos arquivos das partidas do DEA." },
+    { property: "og:title", content: "Importação em lote — DEA Admin" }, { property: "og:description", content: "Importação administrativa em lote dos arquivos das partidas do DEA." },
+    { property: "og:type", content: "website" }, { name: "twitter:card", content: "summary" },
+  ] }),
   component: BatchImportPage,
 });
 

@@ -11,7 +11,7 @@ export default defineConfig(async () => {
     lookupKinds: compilerModule.getLookupKindsForEnv("server"),
     resolveId: async (id: string) => id, loadModule: async () => {}, getKnownServerFns: () => ({}),
   });
-  const empty = resolve(root, "tests/monthly-empty-entry.ts");
+  const empty = resolve(root, "tests/snapshot-empty-entry.ts");
   return {
     resolve: { alias: { "@": resolve(root, "src"), "#tanstack-router-entry": empty, "#tanstack-start-entry": empty, "#tanstack-start-plugin-adapters": empty, "#tanstack-start-server-fn-resolver": empty }, conditions: ["react-server", "node"] },
     plugins: [{ name: "snapshots-official-start-provider", enforce: "pre" as const, async transform(code: string, id: string) {

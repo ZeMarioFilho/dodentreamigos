@@ -11,7 +11,11 @@ import { AdminModal, Field, inputCls } from "@/components/admin/AdminModal";
 import { Button } from "@/components/ui/button";
 
 export const Route = createFileRoute("/_authenticated/admin/armas")({
-  head: () => ({ meta: [{ title: "Armas — DEA Admin" }] }),
+  head: () => ({ meta: [
+    { title: "Armas — DEA Admin" }, { name: "description", content: "Cadastro e consulta administrativa das armas do DEA." },
+    { property: "og:title", content: "Armas — DEA Admin" }, { property: "og:description", content: "Cadastro e consulta administrativa das armas do DEA." },
+    { property: "og:type", content: "website" }, { name: "twitter:card", content: "summary" },
+  ] }),
   component: ArmasPage,
 });
 

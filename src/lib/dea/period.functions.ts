@@ -7,7 +7,6 @@ export const periodKeySchema = z.string().regex(/^\d{4}(-(0[1-9]|1[0-2]))?$/);
 export const periodDataInput = z.object({ kind: periodKindSchema, key: periodKeySchema }).strict()
   .refine((value) => (value.kind === "month" ? value.key.length === 7 : value.key.length === 4), { message: "Chave incompatível com o tipo de período." });
 export const periodRefsInput = z.object({ kind: periodKindSchema }).strict();
-export const monthlyMapDetailInput = z.object({ month: z.string().regex(/^\d{4}-(0[1-9]|1[0-2])$/), mapId: z.string().uuid() }).strict();
 
 /** Configuração exclusivamente server-side; nenhuma chave ou URL administrativa chega ao navegador. */
 export function resolvePublicReadConfig(env: Record<string, string | undefined>) {
@@ -38,8 +37,7 @@ export const getPublicPeriodData = createServerFn({ method: "GET" })
   .handler(async ({ data }) => {
     const client = await publicReadClient();
     const { fetchPeriodData } = await import("./period.queries");
-    const { resolveMonthlyDeploymentMode } = await import("./monthly.deployment.server");
-    return fetchPeriodData(data.kind, data.key, client, resolveMonthlyDeploymentMode(process.env));
+    return fetchPeriodData(data.kind, data.key, client);
   });
 
 export const getPublicPeriodRefs = createServerFn({ method: "GET" })
@@ -48,18 +46,4 @@ export const getPublicPeriodRefs = createServerFn({ method: "GET" })
     const client = await publicReadClient();
     const { fetchPeriodRefs } = await import("./period.queries");
     return fetchPeriodRefs(data.kind, client);
-  });
-
-/** Resolve mês/versão/mapa no servidor. O navegador nunca escolhe snapshot, ator ou tabela. */
-export const getPublicMonthlyMapDetail = createServerFn({ method: "GET" })
-  .inputValidator((input) => monthlyMapDetailInput.parse(input))
-  .handler(async ({ data }) => {
-    const client = await publicReadClient();
-    const { readMonthlyMapDetail } = await import("./monthly.queries");
-    const { resolveMonthlyDeploymentMode } = await import("./monthly.deployment.server");
-    const result = await readMonthlyMapDetail(client, data.month, data.mapId, resolveMonthlyDeploymentMode(process.env));
-    return {
-      source: result.source.type === "official" ? { type: "official" as const, version: result.source.version } : result.source,
-      rows: result.rows,
-    };
   });

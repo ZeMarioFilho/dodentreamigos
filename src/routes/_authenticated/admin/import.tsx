@@ -12,6 +12,11 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 
 export const Route = createFileRoute("/_authenticated/admin/import")({
+  head: () => ({ meta: [
+    { title: "Importação de partidas — DEA Admin" }, { name: "description", content: "Importação administrativa dos arquivos das partidas do DEA." },
+    { property: "og:title", content: "Importação de partidas — DEA Admin" }, { property: "og:description", content: "Importação administrativa dos arquivos das partidas do DEA." },
+    { property: "og:type", content: "website" }, { name: "twitter:card", content: "summary" },
+  ] }),
   component: AdminImportPage,
 });
 

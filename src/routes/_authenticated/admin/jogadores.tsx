@@ -11,7 +11,11 @@ import { AdminModal, Field, ReadOnly, inputCls } from "@/components/admin/AdminM
 import { Button } from "@/components/ui/button";
 
 export const Route = createFileRoute("/_authenticated/admin/jogadores")({
-  head: () => ({ meta: [{ title: "Jogadores — DEA Admin" }] }),
+  head: () => ({ meta: [
+    { title: "Jogadores — DEA Admin" }, { name: "description", content: "Cadastro e consulta administrativa dos jogadores do DEA." },
+    { property: "og:title", content: "Jogadores — DEA Admin" }, { property: "og:description", content: "Cadastro e consulta administrativa dos jogadores do DEA." },
+    { property: "og:type", content: "website" }, { name: "twitter:card", content: "summary" },
+  ] }),
   component: JogadoresPage,
 });
 

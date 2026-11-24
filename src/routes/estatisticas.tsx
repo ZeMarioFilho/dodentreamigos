@@ -3,7 +3,16 @@ import { Navbar } from "@/components/layout/Navbar";
 import { Footer } from "@/components/layout/Footer";
 import { StatsSidebar } from "@/components/layout/StatsSidebar";
 
-export const Route = createFileRoute("/estatisticas")({ component: StatisticsLayout });
+export const Route = createFileRoute("/estatisticas")({
+  component: StatisticsLayout,
+  head: () => ({ meta: [
+    { title: "Estatísticas de partidas | DEA" },
+    { name: "description", content: "Estatísticas públicas de noites, jogadores, mapas e períodos do DEA." },
+    { property: "og:title", content: "Estatísticas de partidas | DEA" },
+    { property: "og:description", content: "Estatísticas públicas de noites, jogadores, mapas e períodos do DEA." },
+    { property: "og:type", content: "website" }, { name: "twitter:card", content: "summary" },
+  ] }),
+});
 
 function StatisticsLayout() {
   return (

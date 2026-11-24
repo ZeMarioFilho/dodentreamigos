@@ -4,7 +4,6 @@
  */
 import { supabase } from "@/integrations/supabase/client";
 import { compareOfficialRanking, cumulativePoints, findAbsoluteTies, periodKd, periodScore, pointsPerNight, yearAxis, type HumiliationMatrix } from "./period.rules";
-import type { MonthlyDeploymentMode } from "./monthly.deployment.server";
 import { fetchHumiliations } from "./humiliations.queries";
 import { resolveMapIdentity, resolvePlayerIdentity, type MapIdentitySource, type PlayerIdentitySource, type PlayerIdentityView } from "@/lib/admin/cadastros";
 
@@ -78,18 +77,7 @@ export interface PeriodTrendPoint {
   captures: number;
 }
 
-/**
- * Origem do resultado do período (Etapa 2.1 — correção da auditoria):
- * - official: snapshot mensal publicado, com identificação e versão.
- * - provisional: cálculo dinâmico, com motivo explícito. Ano é sempre
- *   provisório ("dynamic-year"): não existe snapshot anual.
- */
-export type PeriodSource =
-  | { type: "official"; version: number }
-  | { type: "provisional"; reason: "legacy" | "open" | "reopened" | "dynamic-year" };
-
 export interface PeriodData {
-  source: PeriodSource;
   /** IDs dos jogadores em empate absoluto, identificados no servidor. */
   absoluteTiePlayerIds: string[];
   kind: PeriodKind;
@@ -186,22 +174,11 @@ export async function fetchPeriodData(
   kind: PeriodKind,
   key: string,
   client: any = supabase,
-  mode: MonthlyDeploymentMode = "v6-required",
 ): Promise<PeriodData | null> {
-  if (kind === "month") {
-    const { readMonthlySnapshot } = await import("./monthly.queries");
-    const read = await readMonthlySnapshot(client, key, mode);
-    if ("data" in read) return { ...read.data, source: { type: "official", version: read.source.version } };
-    // Provisório: o motivo (legacy/open/reopened) vem do controle mensal real,
-    // nunca de erros de leitura nem da posição do mês no calendário.
-    const dynamic = await fetchDynamicPeriodData(kind, key, client);
-    return dynamic ? { ...dynamic, source: read.source } : null;
-  }
-  const dynamic = await fetchDynamicPeriodData(kind, key, client);
-  return dynamic ? { ...dynamic, source: { type: "provisional", reason: "dynamic-year" } } : null;
+  return fetchDynamicPeriodData(kind, key, client);
 }
 
-export async function fetchDynamicPeriodData(kind: PeriodKind, key: string, client: any = supabase, monthlyFacts?: (ids: string[], names: Map<string, string>) => Promise<HumiliationMatrix>): Promise<Omit<PeriodData, "source"> | null> {
+export async function fetchDynamicPeriodData(kind: PeriodKind, key: string, client: any = supabase, humiliationReader?: (ids: string[], names: Map<string, string>) => Promise<HumiliationMatrix>): Promise<PeriodData | null> {
   const start = kind === "month" ? `${key}-01` : `${key}-01-01`;
   const [year, month = 1] = key.split("-").map(Number);
   if (!year) return null;
@@ -340,8 +317,8 @@ export async function fetchDynamicPeriodData(kind: PeriodKind, key: string, clie
     seriesPlayers,
   );
 
-  const humiliations = monthlyFacts
-    ? await monthlyFacts(sessionIds, nameById)
+  const humiliations = humiliationReader
+    ? await humiliationReader(sessionIds, nameById)
     : await fetchHumiliations((await selectIn<{ id: string }>(client, "rounds", "id", "map_session_id", mapSessions.map((m) => m.id))).map((r) => r.id), nameById);
   const conquerors = players
     .filter((p) => p.conquests > 0)

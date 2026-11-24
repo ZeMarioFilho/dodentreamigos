@@ -9,6 +9,11 @@ import { StatusBadge } from "@/components/admin/StatusBadge";
 import { formatDateBR, formatDateTimeBR } from "@/components/admin/AdminTable";
 
 export const Route = createFileRoute("/_authenticated/admin/")({
+  head: () => ({ meta: [
+    { title: "Painel operacional — DEA Admin" }, { name: "description", content: "Acompanhamento administrativo das noites, arquivos e pendências do DEA." },
+    { property: "og:title", content: "Painel operacional — DEA Admin" }, { property: "og:description", content: "Acompanhamento administrativo das noites, arquivos e pendências do DEA." },
+    { property: "og:type", content: "website" }, { name: "twitter:card", content: "summary" },
+  ] }),
   component: AdminHome,
 });
 

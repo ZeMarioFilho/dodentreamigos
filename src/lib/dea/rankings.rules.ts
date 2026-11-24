@@ -3,7 +3,6 @@
  * Nenhuma regra oficial é recalculada: Ranking Geral usa a ordem de fetchPeriodData("year").
  */
 import { periodKd, pointsPerNight } from "./period.rules";
-import type { PeriodSource } from "./period.queries";
 import type { PlayerIdentityView } from "@/lib/admin/cadastros";
 
 export type RankingScope = "year" | "history" | "recent";
@@ -301,19 +300,15 @@ export interface MonthChampions {
 /**
  * Campeões mensais a partir da classificação oficial já ordenada por fetchPeriodData("month").
  * Nenhum cálculo novo: a 1ª linha da tela mensal é o campeão. Mês sem classificação = sem dados.
- * O estado vem da ORIGEM REAL do resultado (snapshot oficial × cálculo provisório),
- * nunca da posição do mês no calendário. Resultado provisório não é título oficial.
  */
 export function buildMonthlyChampions(
   months: string[],
-  official: Record<string, { rows: YearRow[] | null | undefined; source?: PeriodSource } | null | undefined>,
+  official: Record<string, YearRow[] | null | undefined>,
 ): MonthChampions[] {
-  return months.map((month) => {
-    const entry = official[month];
-    const rows = entry?.rows ?? [];
+  return months.map((month, i) => {
+    const rows = official[month] ?? [];
     const ranking = buildYearRanking("geral", rows);
-    const status: MonthStatus =
-      ranking.length === 0 ? "nodata" : entry?.source?.type === "official" ? "closed" : "current";
+    const status: MonthStatus = ranking.length === 0 ? "nodata" : i === 0 ? "current" : "closed";
     return { month, status, champion: ranking[0] ?? null, ranking };
   });
 }

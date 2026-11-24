@@ -10,6 +10,11 @@ import { AdminTable, Td, Th, Tr, formatDateBR } from "@/components/admin/AdminTa
 import { Button } from "@/components/ui/button";
 
 export const Route = createFileRoute("/_authenticated/admin/rebuild")({
+  head: () => ({ meta: [
+    { title: "Reconstrução de noites — DEA Admin" }, { name: "description", content: "Conferência administrativa da reconstrução das noites do DEA." },
+    { property: "og:title", content: "Reconstrução de noites — DEA Admin" }, { property: "og:description", content: "Conferência administrativa da reconstrução das noites do DEA." },
+    { property: "og:type", content: "website" }, { name: "twitter:card", content: "summary" },
+  ] }),
   component: AdminRebuildPage,
 });
 
