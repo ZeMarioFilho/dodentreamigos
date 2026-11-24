@@ -28,3 +28,4 @@
 - The official Mês/Ano comparator lives once in compareOfficialRanking (src/lib/dea/period.rules.ts). Why: a single expression preserves the existing order across public period views.
 - Absolute-tie IDs (absoluteTiePlayerIds) are computed server-side in fetchPeriodData/fetchDynamicPeriodData; the browser never derives ties. Why: tie identity must come from the single server comparator.
 - Admin daily mutations (consolidação, rebuild, reprocessamento, fechamento/reabertura) call invalidatePublicPeriodQueries. Why: public rankings must never serve stale daily data.
+- Internal bonuses, imported source files, unrecognized events and conqueror source rows are read through administrator-only access; public views use consolidated statistics. Why: raw import metadata must not be exposed to visitors.
