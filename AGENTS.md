@@ -29,3 +29,4 @@
 - Absolute-tie IDs (absoluteTiePlayerIds) are computed server-side in fetchPeriodData/fetchDynamicPeriodData; the browser never derives ties. Why: tie identity must come from the single server comparator.
 - Admin daily mutations (consolidação, rebuild, reprocessamento, fechamento/reabertura) call invalidatePublicPeriodQueries. Why: public rankings must never serve stale daily data.
 - Internal bonuses, imported source files, unrecognized events and conqueror source rows are read through administrator-only access; public views use consolidated statistics. Why: raw import metadata must not be exposed to visitors.
+- Public source reads are snapshot-scoped with column-level grants; event reads expose only melee kills with weapon-only metadata, while admin server reads retain full access. Why: rankings and match details must not expose unprocessed history, chat or raw logs.

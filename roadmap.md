@@ -3,7 +3,9 @@
 ## Selected security findings — 24/11/2026
 - [x] Restrict reads of internal bonuses, log files, unrecognized events and conqueror source rows to administrators; preserve existing administrator writes.
 - [x] Verify live policies and anonymous denial; public Dia/Mês/Rankings remain populated; four selected warnings absent from the verification scan.
-- [ ] Authorized continuation: limit game_sessions, map_sessions, rounds and participation reads to consolidated history; expose only melee events and public columns, preserving rankings and match details.
+- [x] Authorized continuation: restrict the five remaining public reads to consolidated history and public columns; melee events exclude chat, technical logs and extra metadata; service-role reads and existing writes preserved.
+- [x] Validation: 9 PostgreSQL tests in a destroyed socket-only synthetic cluster, 5 internal-policy tests and 71 ranking regressions passed; 29 nights, 311 maps, 1,331 rounds, 7,439 participation rows and 304 melee events remain publicly available. Dia/Mês/Ano/Rankings/Mapas and seven Vire matches verified without browser errors; selected findings cleared after rescan.
+- [x] No deployment or historical data change; unrelated function/password-protection warnings left untouched. Signed-in hosted checks unavailable for this external unmanaged authentication; administrator and non-admin rules verified locally.
 - Only the nine selected findings are in scope; other findings and monthly work remain untouched.
 
 ## Rollback controlado do fechamento mensal — 24/11/2026
