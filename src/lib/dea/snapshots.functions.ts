@@ -9,6 +9,7 @@ import {
   readSnapshotDiagnostics,
 } from "./snapshots.data";
 import { STATS_VERSION, buildSnapshots, summarizeSnapshots } from "./snapshots";
+import { snapshotDisplayStatus, snapshotMapCount } from "./snapshots.status";
 
 /**
  * DEA — Operações administrativas dos SNAPSHOTS ESTATÍSTICOS.
@@ -93,7 +94,7 @@ export const listSnapshotSessions = createServerFn({ method: "GET" })
       snapshot_calculated_at: string | null;
       stats_version: string | null;
       diagnostics: import("./snapshots").SnapshotDiagnostic[];
-      consolidation_status: import("./snapshots").ConsolidationStatus | "unverified";
+      consolidation_status: import("./snapshots.status").SnapshotDisplayStatus;
       diagnostics_available: boolean;
       map_labels: Record<string, string>;
     }[] = [];
@@ -119,12 +120,12 @@ export const listSnapshotSessions = createServerFn({ method: "GET" })
         id: s.id,
         game_date: s.game_date,
         status: s.status ?? null,
-        map_count: s.map_count ?? null,
+        map_count: snapshotMapCount((mapRows ?? []).length, s.map_count),
         snapshot_players: count ?? 0,
         snapshot_calculated_at: one?.[0]?.calculated_at ?? null,
         stats_version: one?.[0]?.stats_version ?? null,
         diagnostics: current ? diagnostics : [],
-        consolidation_status: current ? diagnostics.find((d) => d.scope === "game")?.status ?? "unverified" : "unverified",
+        consolidation_status: snapshotDisplayStatus({ diagnosticsAvailable: diagnosticRead.available, current: Boolean(current), diagnostics, snapshotRows: count ?? 0 }),
         diagnostics_available: diagnosticRead.available,
         map_labels: Object.fromEntries((mapRows ?? []).map((m: any) => [m.id, m.maps?.name ?? m.id])),
       });

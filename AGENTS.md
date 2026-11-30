@@ -30,3 +30,4 @@
 - Admin daily mutations (consolidação, rebuild, reprocessamento, fechamento/reabertura) call invalidatePublicPeriodQueries. Why: public rankings must never serve stale daily data.
 - Internal bonuses, imported source files, unrecognized events and conqueror source rows are read through administrator-only access; public views use consolidated statistics. Why: raw import metadata must not be exposed to visitors.
 - Public source reads are snapshot-scoped with column-level grants; event reads expose only melee kills with weapon-only metadata, while admin server reads retain full access. Why: rankings and match details must not expose unprocessed history, chat or raw logs.
+- Consolidation screen status comes from src/lib/dea/snapshots.status.ts: without the diagnostics table it shows "consolidated, no diagnostics" or "pending", and "complete" only from a current persisted diagnostic. Why: snapshot existence is never proof of verification.

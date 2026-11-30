@@ -9,6 +9,7 @@ import { AdminCard } from "@/components/admin/AdminCard";
 import { StatusBadge } from "@/components/admin/StatusBadge";
 import { AdminTable, Td, Th, Tr, formatDateBR, formatDateTimeBR } from "@/components/admin/AdminTable";
 import { Button } from "@/components/ui/button";
+import { SNAPSHOT_STATUS_LABELS } from "@/lib/dea/snapshots.status";
 
 export const Route = createFileRoute("/_authenticated/admin/snapshots")({
   component: AdminSnapshotsPage,
@@ -21,7 +22,8 @@ export const Route = createFileRoute("/_authenticated/admin/snapshots")({
   ] }),
 });
 
-const statusLabels: Record<string, string> = { complete: "Completo", partial: "Parcial", inconclusive: "Inconclusivo", unverified: "Não verificado" };
+const statusLabels: Record<string, string> = SNAPSHOT_STATUS_LABELS;
+const statusTone = (status: string) => (status === "complete" ? "success" : status === "consolidated_no_diagnostics" ? "info" : status === "pending" ? "pending" : "warning");
 
 function AdminSnapshotsPage() {
   const queryClient = useQueryClient();
@@ -117,7 +119,7 @@ function AdminSnapshotsPage() {
               <Td className="whitespace-nowrap">{formatDateTimeBR(s.snapshot_calculated_at)}</Td>
               <Td className="font-mono">{s.stats_version ?? "—"}</Td>
               <Td>
-                <StatusBadge tone={s.consolidation_status === "complete" ? "success" : "warning"}>
+                <StatusBadge tone={statusTone(s.consolidation_status)}>
                   {statusLabels[s.consolidation_status] ?? "Não verificado"}
                 </StatusBadge>
               </Td>
