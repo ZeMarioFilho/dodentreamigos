@@ -14,6 +14,44 @@ export type Database = {
   }
   public: {
     Tables: {
+      daily_snapshot_diagnostics: {
+        Row: {
+          calculated_at: string
+          created_at: string
+          diagnostics: Json
+          game_session_id: string
+          source_revision: number
+          stats_version: string
+          updated_at: string
+        }
+        Insert: {
+          calculated_at?: string
+          created_at?: string
+          diagnostics: Json
+          game_session_id: string
+          source_revision: number
+          stats_version: string
+          updated_at?: string
+        }
+        Update: {
+          calculated_at?: string
+          created_at?: string
+          diagnostics?: Json
+          game_session_id?: string
+          source_revision?: number
+          stats_version?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "daily_snapshot_diagnostics_game_session_id_fkey"
+            columns: ["game_session_id"]
+            isOneToOne: true
+            referencedRelation: "game_sessions"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       dea_night_operations: {
         Row: {
           actor_user_id: string
@@ -1700,6 +1738,10 @@ export type Database = {
       dea_row_session: {
         Args: { p_row: Json; p_table: string }
         Returns: string
+      }
+      dea_validate_daily_snapshots: {
+        Args: { s: string; supplied: Json }
+        Returns: Json
       }
       has_role: {
         Args: {
