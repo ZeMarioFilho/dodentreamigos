@@ -4,7 +4,9 @@
 - [x] Criar v3.1 separada; v3 preservada (hash 69bb5888…f179f7); diff somente aditivo (linha 4 e linhas 197–258)
 - [x] Homologar em PostgreSQL 17 local descartável: regressão 154/154 em v3 e v3.1; 57 verificações novas da v3.1 aprovadas (210/210)
 - [x] Entregar SQL, hashes, diff, relatório e evidências; cluster destruído
-- [ ] Aguardando autorização expressa: qualquer pré-voo ou instalação em produção
+- [x] Pré-voo read-only em produção: apta (30/11 05:00 UTC)
+- [x] Instalação autorizada em produção: COMMIT 30/11 05:07 UTC, texto idêntico ao hash f3d2f510…; auditoria 44/44 conforme; nenhuma noite reaberta/recalculada
+- [ ] Aguardando autorização: qualquer recálculo, reabertura ou mudança nas permissões das 29 tabelas existentes
 
 ## Selected security findings — 24/11/2026
 - [x] Restrict reads of internal bonuses, log files, unrecognized events and conqueror source rows to administrators; preserve existing administrator writes.
