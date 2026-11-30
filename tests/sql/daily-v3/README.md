@@ -46,3 +46,13 @@ The v3 hash remains unchanged. Its final DO does not cover MAINTAIN (PG17+),
 function ownership/security flags or role capabilities explicitly. Independent
 local preflight ownershipGuard rejects these cases; it is NOT deployed by v3.
 Do not treat a successful v3 installation as proof of these additional checks.
+
+## v3.1
+
+`DEA_LOCAL_OWNER=postgres DEA_SQL_VARIANT=v3_1 bash tests/sql/daily-v3/run.sh`
+runs the same 154 regression checks against the hash-pinned v3.1 (G-v3-maintain-gap
+becomes G-v3_1-maintain-detected) plus postconditions-v3_1.ts: J cases inject one
+unexpected owner/privilege/security condition inside a rolled-back transaction; K cases
+install the full script with psql -f ON_ERROR_STOP in fresh local databases and compare
+the public catalog before/after. v3.1 requires owner `postgres`, so run it with that owner.
+run.sh unsets ambient PG*/database URL variables before starting.

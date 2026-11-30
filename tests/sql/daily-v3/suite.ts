@@ -4,12 +4,22 @@ import { createHash } from 'node:crypto';
 import { buildSnapshots, type SnapshotInput } from '../../../src/lib/dea/snapshots';
 import { EvidenceRunner } from './runner';
 import { observeBlocking } from './locks';
+import { runV31Postconditions } from './postconditions-v3_1';
 
 const socket = process.env.DEA_LOCAL_SOCKET;
 const output = process.env.DEA_TEST_OUTPUT;
 if (!socket?.startsWith('/tmp/dea-daily-v3.') || !output) throw new Error('Local isolation required');
 mkdirSync(output, { recursive: true });
-const config = { host: socket, port: 55489, user: 'local_owner', database: 'dea_daily_v3' };
+// Variant/owner are explicit so v3 and v3.1 run the same regression under the same baseline.
+const variant = process.env.DEA_SQL_VARIANT ?? 'v3';
+const owner = process.env.DEA_LOCAL_OWNER ?? 'local_owner';
+const variants: Record<string, { path: string; hash: string }> = {
+  v3: { path: 'supabase/pending/DEA_Correcao_Consolidacao_Equipes_v3.sql', hash: '69bb5888d76f17a9fa152edbd775419d53c8a41c7300b4239a6c1b5065f179f7' },
+  v3_1: { path: 'supabase/pending/DEA_Correcao_Consolidacao_Equipes_v3_1.sql', hash: 'f3d2f510ed988a4f609e9622217af997d10fdcc7c5ba1362bcff78411b92d66f' },
+};
+const selected = variants[variant];
+if (!selected) throw new Error(`Unknown SQL variant ${variant}`);
+const config = { host: socket, port: 55489, user: owner, database: 'dea_daily_v3' };
 const db = new Client(config);
 const runner = new EvidenceRunner(output);
 const evidence = runner.evidence;
@@ -22,10 +32,11 @@ const uuid = (n: number) => `00000000-0000-0000-0000-${String(n).padStart(12, '0
 const admin = uuid(1), user = uuid(2);
 const tables = ['round_player_stats','round_team_stats','map_session_player_stats','map_session_team_stats','game_session_player_stats','game_session_team_stats'];
 const keys = ['roundPlayer','roundTeam','mapPlayer','mapTeam','gamePlayer','gameTeam'] as const;
-const sqlPath = 'supabase/pending/DEA_Correcao_Consolidacao_Equipes_v3.sql';
+const sqlPath = selected.path;
 const sql = readFileSync(sqlPath, 'utf8');
 const hash = createHash('sha256').update(sql).digest('hex');
-assert(hash === '69bb5888d76f17a9fa152edbd775419d53c8a41c7300b4239a6c1b5065f179f7', 'v3 hash');
+assert(hash === selected.hash, `${variant} hash`);
+assert(createHash('sha256').update(readFileSync(variants.v3.path)).digest('hex') === variants.v3.hash, 'original v3 hash');
 const isolation = await q("SELECT version(),current_setting('data_directory') directory,current_setting('listen_addresses') tcp,inet_server_addr() address");
 assert(isolation[0].tcp === '' && isolation[0].address === null, 'TCP disabled');
 await db.query(readFileSync('tests/sql/daily-v3/baseline.sql','utf8'));
@@ -117,7 +128,7 @@ await check('B13',async()=>{await asRole('service_role',admin,"INSERT INTO daily
 await check('B14',async()=>{await asRole('service_role',admin,"UPDATE daily_snapshot_diagnostics SET stats_version='y' WHERE game_session_id=$1",[fresh.g]);});
 await check('B21',async()=>assert((await q("SELECT * FROM pg_auth_members WHERE member IN (SELECT oid FROM pg_roles WHERE rolname IN ('anon','authenticated','service_role'))")).length===0));
 await check('B22',async()=>assert((await q("SELECT rolname,rolsuper FROM pg_roles WHERE rolname IN ('anon','authenticated','service_role')")).every(x=>!x.rolsuper)));
-await check('B23',async()=>assert((await q("SELECT pg_get_userbyid(relowner) owner FROM pg_class WHERE oid='daily_snapshot_diagnostics'::regclass"))[0].owner==='local_owner'));
+await check('B23',async()=>assert((await q("SELECT pg_get_userbyid(relowner) owner FROM pg_class WHERE oid='daily_snapshot_diagnostics'::regclass"))[0].owner===owner));
 const block=sql.slice(sql.indexOf('DO $$'),sql.lastIndexOf('COMMIT;'));
 await check('B24',async()=>{await db.query(block);});
 await check('B25',async()=>{await q('BEGIN');try{await q('CREATE ROLE excessive NOLOGIN; GRANT DELETE ON daily_snapshot_diagnostics TO excessive; GRANT excessive TO authenticated');let error='';try{await db.query(block);}catch(e){error=String(e);}assert(error.includes('ACL efetiva inesperada'),error);}finally{await q('ROLLBACK');}assert(!(await q("SELECT has_table_privilege('authenticated','daily_snapshot_diagnostics','DELETE') allowed"))[0].allowed);});
@@ -178,9 +189,9 @@ const functionNames=['dea_diagnostic_updated_at','dea_guard_diagnostic_write','d
 const version=Number((await q("SHOW server_version_num"))[0].server_version_num);
 async function ownershipGuard(){
  const table=(await q("SELECT pg_get_userbyid(relowner) owner FROM pg_class WHERE oid='daily_snapshot_diagnostics'::regclass"))[0];
- assert(table.owner==='local_owner','Unexpected table owner');
+ assert(table.owner===owner,'Unexpected table owner');
  const functions=await q("SELECT proname,pg_get_userbyid(proowner) owner,prosecdef FROM pg_proc WHERE proname=ANY($1::text[])",[functionNames]);
- assert(functions.length===4&&functions.every(f=>f.owner==='local_owner'&&!f.prosecdef),'Unexpected function owner/security');
+ assert(functions.length===4&&functions.every(f=>f.owner===owner&&!f.prosecdef),'Unexpected function owner/security');
  for(const role of roles){
   const capabilities=(await q('SELECT rolsuper,rolcreaterole FROM pg_roles WHERE rolname=$1',[role]))[0];
   assert(!capabilities.rolsuper&&!capabilities.rolcreaterole,'Unexpected role capability');
@@ -203,7 +214,11 @@ for(const [id,alter,expected] of [
 ] as string[][])await check(id,async()=>{
  await q('BEGIN');try{await q(alter);let error='';try{await ownershipGuard();}catch(e){error=String(e);}assert(error.includes(expected),`Guard missed ${id}: ${error}`);writeFileSync(`${output}/${id}.json`,JSON.stringify({error,transactionRolledBack:true}));}finally{await q('ROLLBACK');}await ownershipGuard();
 });
-await check('G-v3-maintain-gap',async()=>{
+if(variant==='v3_1')await check('G-v3_1-maintain-detected',async()=>{
+ await q('BEGIN');try{await q('GRANT MAINTAIN ON daily_snapshot_diagnostics TO authenticated');let error='';try{await db.query(block);}catch(e){error=String(e);}assert(error.includes('privilégio MAINTAIN inesperado'),error);writeFileSync(`${output}/G-v3_1-maintain-detected.json`,JSON.stringify({error,transactionRolledBack:true}));}finally{await q('ROLLBACK');}
+ assert(!(await q("SELECT has_table_privilege('authenticated','daily_snapshot_diagnostics','MAINTAIN') allowed"))[0].allowed);
+});
+else await check('G-v3-maintain-gap',async()=>{
  if(version<170000)return;
  await q('BEGIN');try{await q('GRANT MAINTAIN ON daily_snapshot_diagnostics TO authenticated');await db.query(block);assert((await q("SELECT has_table_privilege('authenticated','daily_snapshot_diagnostics','MAINTAIN') allowed"))[0].allowed);writeFileSync(`${output}/G-v3-maintain-gap.json`,JSON.stringify({v3PostconditionMissesMaintain:true,independentGuardRejects:true}));}finally{await q('ROLLBACK');}
 });
@@ -248,6 +263,7 @@ for(const scenario of ['different-payload','source-change','operation-running','
  }finally{await a.query('ROLLBACK');await a.end();await b.end();}
 });
 
+if(variant==='v3_1')await runV31Postconditions({db,q,check,sql,output,owner,socket,migrations,v3Path:variants.v3.path,v31Path:variants.v3_1.path});
 writeFileSync(`${output}/results.json`,JSON.stringify(evidence,null,2));
 writeFileSync(`${output}/catalog.json`,JSON.stringify({table:await q("SELECT * FROM pg_policies WHERE tablename='daily_snapshot_diagnostics'"),roles:await q("SELECT rolname,rolsuper,rolinherit,rolbypassrls FROM pg_roles WHERE rolname IN ('anon','authenticated','service_role','local_owner')"),triggers:await q("SELECT tgname,tgenabled,pg_get_triggerdef(oid) definition FROM pg_trigger WHERE tgrelid='daily_snapshot_diagnostics'::regclass")},null,2));
 console.log(JSON.stringify(evidence,null,2));
