@@ -10,7 +10,7 @@ export type Database = {
   // Allows to automatically instantiate createClient with right options
   // instead of createClient<Database, { PostgrestVersion: 'XX' }>(URL, KEY)
   __InternalSupabase: {
-    PostgrestVersion: "14.18"
+    PostgrestVersion: "17.1"
   }
   public: {
     Tables: {
@@ -18,16 +18,17 @@ export type Database = {
         Row: {
           calculated_at: string
           created_at: string
-          diagnostics: Json
+          diagnostics: NonNullable<Json>
           game_session_id: string
           source_revision: number
           stats_version: string
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           calculated_at?: string
           created_at?: string
-          diagnostics: Json
+          diagnostics: NonNullable<Json>
           game_session_id: string
           source_revision: number
           stats_version: string
@@ -36,7 +37,7 @@ export type Database = {
         Update: {
           calculated_at?: string
           created_at?: string
-          diagnostics?: Json
+          diagnostics?: NonNullable<Json>
           game_session_id?: string
           source_revision?: number
           stats_version?: string
@@ -62,6 +63,7 @@ export type Database = {
           status: string
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           actor_user_id: string
           created_at?: string
@@ -102,6 +104,7 @@ export type Database = {
           reason: string | null
           source_revision: number | null
         }
+        ComputedFields: never
         Insert: {
           actor_user_id: string
           created_at?: string
@@ -140,6 +143,7 @@ export type Database = {
           status: Database["public"]["Enums"]["session_closure_status"]
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           closed_at?: string | null
           closed_by?: string | null
@@ -203,6 +207,7 @@ export type Database = {
           victory: number
           victory_bonus: number
         }
+        ComputedFields: never
         Insert: {
           calculated_at?: string
           capblocks?: number
@@ -284,6 +289,7 @@ export type Database = {
           stats_version: string
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           content: string
           created_at?: string
@@ -335,6 +341,7 @@ export type Database = {
           team_kills: number
           tick_score: number
         }
+        ComputedFields: never
         Insert: {
           calculated_at?: string
           capblocks?: number
@@ -395,6 +402,7 @@ export type Database = {
           status: Database["public"]["Enums"]["game_session_status"]
           updated_at: string | null
         }
+        ComputedFields: never
         Insert: {
           created_at?: string | null
           ended_at?: string | null
@@ -436,6 +444,7 @@ export type Database = {
           storage_path: string
           uploaded_by: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           deleted_at?: string | null
@@ -483,6 +492,7 @@ export type Database = {
           old_value: string | null
           request_id: string
         }
+        ComputedFields: never
         Insert: {
           actor_user_id: string
           attachment_id?: string | null
@@ -547,11 +557,12 @@ export type Database = {
           updated_at: string
           updated_by: string
         }
+        ComputedFields: never
         Insert: {
           acceptance_criteria?: string | null
           cancelled_at?: string | null
           category: string
-          code?: string | null
+          code?: never
           code_number?: never
           completed_at?: string | null
           created_at?: string
@@ -573,7 +584,7 @@ export type Database = {
           acceptance_criteria?: string | null
           cancelled_at?: string | null
           category?: string
-          code?: string | null
+          code?: never
           code_number?: never
           completed_at?: string | null
           created_at?: string
@@ -604,6 +615,7 @@ export type Database = {
           reason: string | null
           round_id: string
         }
+        ComputedFields: never
         Insert: {
           bonus_type: Database["public"]["Enums"]["bonus_type"]
           created_at?: string | null
@@ -655,6 +667,7 @@ export type Database = {
           title: string | null
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           description?: string | null
@@ -701,6 +714,7 @@ export type Database = {
           round_id: string
           sequence: number
         }
+        ComputedFields: never
         Insert: {
           created_at?: string | null
           event_id?: number | null
@@ -768,6 +782,7 @@ export type Database = {
           victory: number
           victory_bonus: number
         }
+        ComputedFields: never
         Insert: {
           calculated_at?: string
           capblocks?: number
@@ -860,6 +875,7 @@ export type Database = {
           team_kills: number
           tick_score: number
         }
+        ComputedFields: never
         Insert: {
           calculated_at?: string
           capblocks?: number
@@ -927,6 +943,7 @@ export type Database = {
           sequence_number: number
           started_at: string | null
         }
+        ComputedFields: never
         Insert: {
           created_at?: string | null
           duration_seconds?: number | null
@@ -984,6 +1001,7 @@ export type Database = {
           updated_at: string | null
           video_url: string | null
         }
+        ComputedFields: never
         Insert: {
           code: string
           country?: string | null
@@ -1032,6 +1050,7 @@ export type Database = {
           sort_order: number
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           army: string
           combat_class: string
@@ -1067,6 +1086,7 @@ export type Database = {
           sort_order: number
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           category?: string
           created_at?: string
@@ -1105,6 +1125,7 @@ export type Database = {
           steam_id: string | null
           updated_at: string | null
         }
+        ComputedFields: never
         Insert: {
           avatar_id?: string | null
           avatar_url?: string | null
@@ -1174,6 +1195,7 @@ export type Database = {
           total_value: number | null
           value: number | null
         }
+        ComputedFields: never
         Insert: {
           created_at?: string | null
           event_hash?: string | null
@@ -1265,6 +1287,7 @@ export type Database = {
           victory_bonus: boolean
           victory_points: number | null
         }
+        ComputedFields: never
         Insert: {
           created_at?: string | null
           defeat_points?: number | null
@@ -1340,6 +1363,7 @@ export type Database = {
           victory: number
           victory_bonus: number
         }
+        ComputedFields: never
         Insert: {
           calculated_at?: string
           capblocks?: number
@@ -1430,6 +1454,7 @@ export type Database = {
           team: Database["public"]["Enums"]["stats_team"]
           tick_score: number
         }
+        ComputedFields: never
         Insert: {
           calculated_at?: string
           game_session_id: string
@@ -1496,6 +1521,7 @@ export type Database = {
           winner_event_id: number | null
           winner_team: Database["public"]["Enums"]["winner_team_type"] | null
         }
+        ComputedFields: never
         Insert: {
           allies_at_win?: number | null
           allies_tickpoints?: number | null
@@ -1563,6 +1589,7 @@ export type Database = {
           map_session_id: string | null
           storage_path: string | null
         }
+        ComputedFields: never
         Insert: {
           created_at?: string | null
           error_message?: string | null
@@ -1620,6 +1647,7 @@ export type Database = {
           source_file_id: string | null
           source_line_number: number | null
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           event_time?: string | null
@@ -1654,6 +1682,7 @@ export type Database = {
           role: Database["public"]["Enums"]["app_role"]
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           id?: string
           role: Database["public"]["Enums"]["app_role"]
@@ -1680,6 +1709,7 @@ export type Database = {
           sort_order: number
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           army?: string | null
           category?: string
