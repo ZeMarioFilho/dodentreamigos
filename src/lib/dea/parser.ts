@@ -27,6 +27,9 @@ export function parseLogLine(line: string, sourceLineNumber?: number): ParsedEve
   const timeStr = match[2];
   const content = match[3];
 
+  // Aviso administrativo do servidor: descartado antes de qualquer normalização.
+  if (isServerRestartNotice(content)) return null;
+
   const [m, d, y] = dateStr.split('/');
   // Horário local do servidor de jogo (UTC-3): armazenar com offset -03:00, não UTC (Z).
   const timestamp = `${y}-${m}-${d}T${timeStr}-03:00`;
@@ -303,6 +306,18 @@ export function parseLogLine(line: string, sourceLineNumber?: number): ParsedEve
   }
 
   return build(timestamp, ln, 'UNKNOWN_EVENT', line, { metadata: { content } });
+}
+
+/**
+ * Aviso de atualização/reinicialização do servidor. Não é ação de jogo:
+ * a linha é ignorada por inteiro (sem evento normalizado, técnico ou desconhecido).
+ * Só a mensagem exata é aceita; espaços nas pontas são tolerados.
+ */
+const SERVER_RESTART_NOTICE =
+  'Your server needs to be restarted in order to receive the latest update.';
+
+export function isServerRestartNotice(content: string): boolean {
+  return content.trim() === SERVER_RESTART_NOTICE;
 }
 
 /** Linhas técnicas conhecidas do servidor — reconhecidas, mas fora de round_events. */
