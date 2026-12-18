@@ -3,7 +3,7 @@
  * Pontos são somados das classificações já fechadas de cada noite.
  */
 import { supabase } from "@/integrations/supabase/client";
-import { compareOfficialRanking, cumulativePoints, findAbsoluteTies, periodKd, periodScore, pointsPerNight, yearAxis, type HumiliationMatrix } from "./period.rules";
+import { cumulativePoints, findAbsoluteTies, periodKd, pointsPerNight, rankOfficial, yearAxis, type HumiliationMatrix } from "./period.rules";
 import { fetchHumiliations } from "./humiliations.queries";
 import { resolveMapIdentity, resolvePlayerIdentity, type MapIdentitySource, type PlayerIdentitySource, type PlayerIdentityView } from "@/lib/admin/cadastros";
 
@@ -34,8 +34,8 @@ export interface PeriodPlayerRow {
   team_kills: number;
   kd: number;
   score: number;
-  /** Pontuação Mês/Ano = (Pontos × 100000) + ((V + VB) × 1000) + Bandeiras + Bloqueios. */
-  period_score: number;
+  /** Posição oficial; empatados nos cinco critérios dividem a posição. */
+  position: number;
   /** Média de Pontos por Noite = Pontos ÷ Noites. */
   points_avg: number;
 }
@@ -220,7 +220,7 @@ export async function fetchDynamicPeriodData(kind: PeriodKind, key: string, clie
       avatar_url: identity.avatarUrl,
       identity,
       ranking_points: 0, nights: 0, maps_played: 0, rounds_played: 0, victory: 0, victory_bonus: 0,
-      captures: 0, capblocks: 0, conquests: 0, kills: 0, deaths: 0, team_kills: 0, kd: 0, score: 0, period_score: 0, points_avg: 0,
+      captures: 0, capblocks: 0, conquests: 0, kills: 0, deaths: 0, team_kills: 0, kd: 0, score: 0, position: 0, points_avg: 0,
     };
     current.ranking_points += row.ranking_points ?? 0;
     current.nights += 1;
@@ -237,12 +237,11 @@ export async function fetchDynamicPeriodData(kind: PeriodKind, key: string, clie
     current.score += row.score;
     playerMap.set(row.player_id, current);
   }
-  const players = Array.from(playerMap.values()).map((player) => ({
+  const players = rankOfficial(Array.from(playerMap.values()).map((player) => ({
     ...player,
     kd: periodKd(player.kills, player.deaths),
-    period_score: periodScore(player),
     points_avg: pointsPerNight(player.ranking_points, player.nights),
-  })).sort(compareOfficialRanking);
+  })));
 
   const emptyTeam = (team: "allies" | "axis"): PeriodTeamRow => ({ team, rounds: 0, rounds_won: 0, rounds_lost: 0, rounds_draw: 0, kills: 0, deaths: 0, team_kills: 0, captures: 0, capblocks: 0, conquests: 0 });
   const teamMap = new Map<"allies" | "axis", PeriodTeamRow>([["allies", emptyTeam("allies")], ["axis", emptyTeam("axis")]]);

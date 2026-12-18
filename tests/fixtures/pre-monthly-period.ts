@@ -4,7 +4,7 @@
  * Pontos são somados das classificações já fechadas de cada noite.
  */
 import { supabase } from "@/integrations/supabase/client";
-import { cumulativePoints, periodKd, periodScore, pointsPerNight, yearAxis, type HumiliationMatrix } from "@/lib/dea/period.rules";
+import { cumulativePoints, periodKd, pointsPerNight, yearAxis, type HumiliationMatrix } from "@/lib/dea/period.rules";
 import { fetchHumiliations } from "@/lib/dea/humiliations.queries";
 import { resolveMapIdentity, resolvePlayerIdentity, type MapIdentitySource, type PlayerIdentitySource, type PlayerIdentityView } from "@/lib/admin/cadastros";
 
@@ -231,7 +231,7 @@ export async function fetchPeriodData(kind: PeriodKind, key: string): Promise<Pe
   const players = Array.from(playerMap.values()).map((player) => ({
     ...player,
     kd: periodKd(player.kills, player.deaths),
-    period_score: periodScore(player),
+    period_score: player.ranking_points * 100000 + (player.victory + player.victory_bonus) * 1000 + player.captures + player.capblocks,
     points_avg: pointsPerNight(player.ranking_points, player.nights),
   })).sort((a, b) => b.period_score - a.period_score || b.ranking_points - a.ranking_points || b.score - a.score || b.captures - a.captures || b.kd - a.kd || a.nickname.localeCompare(b.nickname));
 

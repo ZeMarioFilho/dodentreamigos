@@ -8,7 +8,8 @@
  * - A identificação acompanha a ordem oficial produzida pelo montador.
  *
  * Caracterização (comportamento atual preservado, sem nova regra):
- * - A ordem de entrada decide a sequência estável entre empatados absolutos;
+ * - Empatados nos cinco critérios dividem a posição. Entre eles, o nickname
+ *   ordena só a exibição; com localeCompare zero, a ordem de entrada decide;
  *   os IDs das linhas estatísticas afetam apenas essa entrada, nunca o
  *   comparador.
  */
@@ -65,10 +66,8 @@ function tablesFor(stats: any[]) {
 describe("empates absolutos identificados no servidor (aceitação)", () => {
   it("três jogadores Unicode distintos com comparação zero têm todos os IDs no contrato", async () => {
     // Confirma que os três nomes empatam de fato neste runtime.
-    expect(compareOfficialRanking(
-      { period_score: 1, ranking_points: 1, score: 1, captures: 1, kd: 1, nickname: UNICODE_TIE_NAMES[0] },
-      { period_score: 1, ranking_points: 1, score: 1, captures: 1, kd: 1, nickname: UNICODE_TIE_NAMES[1] },
-    )).toBe(0);
+    const row = { ranking_points: 1, victory: 1, victory_bonus: 0, captures: 1, capblocks: 0, kills: 1, kd: 1 };
+    expect(compareOfficialRanking(row, { ...row })).toBe(0);
 
     const stats = [
       ...tiedStats(["p1", "p2", "p3"], UNICODE_TIE_NAMES),
@@ -78,6 +77,8 @@ describe("empates absolutos identificados no servidor (aceitação)", () => {
     expect(data).not.toBeNull();
     // Os três empatados absolutos lideram (mais pontos) e todos são marcados.
     expect(data!.players.slice(0, 3).map((p) => p.player_id)).toEqual(["p1", "p2", "p3"]);
+    // Empatados dividem a 1ª posição; o próximo fica em 4º.
+    expect(data!.players.map((p) => p.position)).toEqual([1, 1, 1, 4]);
     expect([...data!.absoluteTiePlayerIds].sort()).toEqual(["p1", "p2", "p3"]);
     // O quarto jogador, fora do empate, não é marcado.
     expect(data!.absoluteTiePlayerIds).not.toContain("p9");

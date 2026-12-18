@@ -130,7 +130,8 @@ export interface YearRow {
   player_id: string;
   nickname: string;
   identity: PlayerIdentityView;
-  period_score: number;
+  /** Posição oficial do Por Ano (empatados dividem a posição). */
+  position: number;
   ranking_points: number;
   captures: number;
   capblocks: number;
@@ -191,8 +192,8 @@ const YEAR_VALUE: Record<string, (r: YearRow) => number> = {
 
 export function buildYearRanking(slug: string, rows: YearRow[]): RankingEntry[] {
   if (slug === "geral") {
-    // Mesma ordem e posições sequenciais da tela Por Ano.
-    return rows.map((r, i) => ({ player_id: r.player_id, name: r.nickname, identity: r.identity, value: r.ranking_points, position: i + 1 }));
+    // Mesma ordem e mesmas posições (com empates) da tela Por Ano.
+    return rows.map((r) => ({ player_id: r.player_id, name: r.nickname, identity: r.identity, value: r.ranking_points, position: r.position }));
   }
   const get = YEAR_VALUE[slug];
   if (!get) return [];

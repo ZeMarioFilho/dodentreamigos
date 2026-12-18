@@ -5,7 +5,8 @@ import {
   dailyScore,
   heatIntensity,
   periodKd,
-  periodScore,
+  compareOfficialRanking,
+  rankOfficial,
   pointsPerNight,
   yearAxis,
 } from "./period.rules";
@@ -14,8 +15,28 @@ describe("Sprint 2 — regras de apresentação", () => {
   it("Pontuação diária = ((V + VB) × 1000) + Bandeiras + Bloqueios", () => {
     expect(dailyScore({ victory: 26, victory_bonus: 3, captures: 111, capblocks: 11 })).toBe(29122);
   });
-  it("Pontuação mensal/anual = Pontos × 100000 + diária", () => {
-    expect(periodScore({ ranking_points: 47, victory: 82, victory_bonus: 12, captures: 1142, capblocks: 186 })).toBe(4_795_328);
+  it("Mês/Ano compara critério a critério: muitas vitórias nunca superam 1 Ponto", () => {
+    const zero = { victory: 0, victory_bonus: 0, captures: 0, capblocks: 0, kills: 0, kd: 0 };
+    const a = { ...zero, nickname: "A", ranking_points: 100, victory: 100 };
+    const b = { ...zero, nickname: "B", ranking_points: 99, victory: 250, captures: 5000 };
+    expect(rankOfficial([b, a]).map((r) => r.nickname)).toEqual(["A", "B"]);
+  });
+  it("Desempate: Pontos → V+VB → Bandeiras+Bloqueios → Matou → K/D", () => {
+    const base = { ranking_points: 10, victory: 5, victory_bonus: 1, captures: 3, capblocks: 2, kills: 20, kd: 1.5 };
+    expect(compareOfficialRanking(base, { ...base, victory: 4, victory_bonus: 2 })).toBe(0);
+    expect(compareOfficialRanking(base, { ...base, victory_bonus: 0 })).toBeLessThan(0);
+    expect(compareOfficialRanking(base, { ...base, captures: 1, capblocks: 3 })).toBeLessThan(0);
+    expect(compareOfficialRanking(base, { ...base, kills: 19 })).toBeLessThan(0);
+    expect(compareOfficialRanking(base, { ...base, kd: 1.4 })).toBeLessThan(0);
+  });
+  it("Empate nos cinco critérios divide a posição (1, 1, 3), sem desempate por nome", () => {
+    const row = { ranking_points: 10, victory: 5, victory_bonus: 1, captures: 3, capblocks: 2, kills: 20, kd: 1.5 };
+    const ranked = rankOfficial([
+      { ...row, nickname: "Zulu" },
+      { ...row, nickname: "Alfa" },
+      { ...row, nickname: "Mike", ranking_points: 9 },
+    ]);
+    expect(ranked.map((r) => [r.nickname, r.position])).toEqual([["Alfa", 1], ["Zulu", 1], ["Mike", 3]]);
   });
   it("K/D do período é total/total, não média", () => {
     expect(periodKd(300, 200)).toBe(1.5);

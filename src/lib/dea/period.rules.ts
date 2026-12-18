@@ -11,17 +11,6 @@ export function dailyScore(p: { victory: number; victory_bonus: number; captures
   return (p.victory + p.victory_bonus) * 1000 + p.captures + p.capblocks;
 }
 
-/** Pontuação de Mês/Ano: (Pontos × 100000) + ((Vitórias + Vitórias Bônus) × 1000) + Bandeiras + Bloqueios. */
-export function periodScore(p: {
-  ranking_points: number;
-  victory: number;
-  victory_bonus: number;
-  captures: number;
-  capblocks: number;
-}) {
-  return p.ranking_points * 100000 + dailyScore(p);
-}
-
 /** Média de Pontos por Noite = Pontos ÷ Noites (0 quando não participou). */
 export function pointsPerNight(points: number, nights: number) {
   return nights > 0 ? points / nights : 0;
@@ -98,38 +87,52 @@ export function buildHumiliationMatrix(
 }
 
 /**
- * Comparador OFICIAL da classificação de Mês/Ano (Etapa 2.1 — centralizado).
- * Expressão preservada exatamente como aprovada: period_score DESC,
- * ranking_points DESC, score DESC, captures DESC, kd DESC, nickname
- * localeCompare ASC. Sem locale, opções ou normalização explícitos.
- * Retorna zero SOMENTE em empate absoluto (os cinco critérios numéricos
- * iguais e localeCompare zero); nesse caso o Array.sort estável preserva a
- * ordem de entrada do montador.
+ * Classificação OFICIAL de Mês/Ano, critério a critério (nunca soma ponderada):
+ *   1. Pontos (ranking_points)        DESC
+ *   2. Vitórias + Vitórias Bônus      DESC
+ *   3. Bandeiras + Bloqueios          DESC
+ *   4. Matou (kills)                  DESC
+ *   5. K/D                            DESC
+ * Retorna zero quando os cinco critérios são iguais: os jogadores dividem a
+ * mesma posição (mesma regra do ranking da noite). Não há desempate por nome.
  */
 export interface OfficialRankingRow {
-  period_score: number;
   ranking_points: number;
-  score: number;
+  victory: number;
+  victory_bonus: number;
   captures: number;
+  capblocks: number;
+  kills: number;
   kd: number;
-  nickname: string;
 }
 
 export function compareOfficialRanking(a: OfficialRankingRow, b: OfficialRankingRow): number {
   return (
-    b.period_score - a.period_score ||
     b.ranking_points - a.ranking_points ||
-    b.score - a.score ||
-    b.captures - a.captures ||
-    b.kd - a.kd ||
-    a.nickname.localeCompare(b.nickname)
+    b.victory + b.victory_bonus - (a.victory + a.victory_bonus) ||
+    b.captures + b.capblocks - (a.captures + a.capblocks) ||
+    b.kills - a.kills ||
+    b.kd - a.kd
   );
 }
 
 /**
- * Identifica EMPATES ABSOLUTOS na classificação já ordenada: linhas cuja
- * comparação oficial com um vizinho retorna zero. Usado apenas para
- * apresentação (selo informativo); nunca altera a ordem.
+ * Ordena pela classificação oficial e atribui as posições. Empatados nos cinco
+ * critérios dividem a posição (1, 1, 3...). Entre empatados, o nickname só
+ * define a ordem de exibição, nunca a posição.
+ */
+export function rankOfficial<T extends OfficialRankingRow & { nickname: string }>(rows: T[]): (T & { position: number })[] {
+  const sorted = [...rows].sort((a, b) => compareOfficialRanking(a, b) || a.nickname.localeCompare(b.nickname));
+  let position = 0;
+  return sorted.map((row, i) => {
+    if (i === 0 || compareOfficialRanking(sorted[i - 1]!, row) !== 0) position = i + 1;
+    return { ...row, position };
+  });
+}
+
+/**
+ * Jogadores que dividem a posição com alguém (empate nos cinco critérios).
+ * Usado apenas para apresentação (selo informativo).
  */
 export function findAbsoluteTies<T extends OfficialRankingRow & { player_id: string }>(rows: T[]): Set<string> {
   const ties = new Set<string>();

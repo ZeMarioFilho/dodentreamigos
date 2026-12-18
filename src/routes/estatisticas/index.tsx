@@ -206,9 +206,9 @@ function YearRanking() {
             </tr>
           </thead>
           <tbody>
-            {top.map((p, i) => (
+            {top.map((p) => (
               <tr key={p.player_id} className="border-b border-border/50 last:border-0">
-                <td className="py-2"><Pos n={i + 1} /></td>
+                <td className="py-2"><Pos n={p.position} /></td>
                 <td className="py-2 min-w-0"><PlayerIdentity identity={p.identity} /></td>
                 <td className="py-2 text-right text-heat-gold font-mono">{nf.format(p.ranking_points)}</td>
                 <td className="py-2 text-right text-heat-good font-mono">{nf.format(p.victory)}</td>
