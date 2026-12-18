@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { ALL_TIME, filterByPeriod, rankingPeriodLabel, buildHistoryRanking, buildLeadersRanking, buildMonthlyChampions, buildYearRanking, formatRankingValue, rankingsOf, recentMonths, sectionFromPath, RANKINGS, RANKING_SECTIONS, type NightRow, type YearRow } from "./rankings.rules";
+import { ALL_TIME, filterByPeriod, rankingPeriodLabel, buildHistoryRanking, buildLeadersRanking, buildMonthlyChampions, buildYearRanking, formatRankingValue, rankingsOf, recentMonths, yearMonths, sectionFromPath, RANKINGS, RANKING_SECTIONS, type NightRow, type YearRow } from "./rankings.rules";
 
 const id = (name: string) => ({ name, secondary: null, avatarUrl: null, since: null });
 const y = (p: string, o: Partial<YearRow> = {}): YearRow => ({
@@ -68,6 +68,11 @@ describe("Rankings", () => {
   it("Últimos 5 meses: mês atual + 4 anteriores, cruzando o ano", () => {
     expect(recentMonths(new Date(2026, 9, 13))).toEqual(["2026-10", "2026-09", "2026-08", "2026-07", "2026-06"]);
     expect(recentMonths(new Date(2027, 1, 2))).toEqual(["2027-02", "2027-01", "2026-12", "2026-11", "2026-10"]);
+  });
+  it("Ano inteiro: do mês atual até janeiro do mesmo ano", () => {
+    expect(yearMonths(new Date(2026, 11, 18))).toHaveLength(12);
+    expect(yearMonths(new Date(2026, 11, 18)).slice(-2)).toEqual(["2026-02", "2026-01"]);
+    expect(yearMonths(new Date(2027, 0, 5))).toEqual(["2027-01"]);
   });
   it("Destaque: lideranças oficiais no período, empate no 1º conta para todos, uma por noite", () => {
     const rows = [

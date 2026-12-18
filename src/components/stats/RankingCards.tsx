@@ -294,8 +294,7 @@ function formatMonthShort(key: string) {
 }
 
 /** Classificação oficial de Resultados por Mês (mesmas consultas e cache da tela mensal). */
-export function useMonthlyChampions() {
-  const months = recentMonths();
+export function useMonthlyChampions(months: string[] = recentMonths()) {
   const refs = useQuery({
     queryKey: periodQueryKeys.refs("month"),
     queryFn: () => getPublicPeriodRefs({ data: { kind: "month" } }),
