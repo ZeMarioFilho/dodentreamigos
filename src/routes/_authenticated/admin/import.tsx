@@ -10,6 +10,7 @@ import { StatusBadge } from "@/components/admin/StatusBadge";
 import { AdminTable, Td, Th, Tr, formatDateTimeBR } from "@/components/admin/AdminTable";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { NightDateField } from "@/components/admin/NightDateField";
 
 export const Route = createFileRoute("/_authenticated/admin/import")({
   head: () => ({ meta: [
@@ -45,6 +46,7 @@ function renderPlayers(e: {
 function AdminImportPage() {
   const [fileA, setFileA] = useState<File | null>(null);
   const [fileB, setFileB] = useState<File | null>(null);
+  const [gameDate, setGameDate] = useState("");
   const [isImporting, setIsImporting] = useState(false);
   const [result, setResult] = useState<any>(null);
   const [error, setError] = useState<string | null>(null);
@@ -89,7 +91,7 @@ function AdminImportPage() {
     setError(null);
     try {
       const [a, b] = await Promise.all([readFile(fileA), readFile(fileB)]);
-      const res: any = await importFn({ data: { fileA: a, fileB: b } });
+      const res: any = await importFn({ data: { fileA: a, fileB: b, gameDate: gameDate || undefined } });
       setResult(res);
       recent.refetch();
       unknown.refetch();
@@ -146,6 +148,7 @@ function AdminImportPage() {
       <div className="grid gap-4 sm:grid-cols-2">
         {slot("Arquivo A", "mapa / sessão", fileA, setFileA)}
         {slot("Arquivo B", "eventos", fileB, setFileB)}
+        <NightDateField value={gameDate} onChange={setGameDate} disabled={isImporting} />
       </div>
 
       <Button onClick={handleImport} disabled={!fileA || !fileB || isImporting} className="w-full">

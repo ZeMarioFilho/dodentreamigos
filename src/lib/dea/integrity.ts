@@ -11,6 +11,23 @@ export function operationalDate(timestamp: string): string {
   return `${value("year")}-${value("month")}-${value("day")}`;
 }
 
+/**
+ * Data da noite (game_sessions.game_date) na importação. A data escolhida pelo
+ * admin prevalece; sem ela, vale a data local do primeiro registro do
+ * Arquivo A (o log já traz o horário do servidor com offset -03:00).
+ */
+export function resolveNightDate(chosen: string | null | undefined, firstTimestamp: string | null | undefined): string {
+  if (chosen) {
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(chosen) || Number.isNaN(Date.parse(`${chosen}T12:00:00Z`))) {
+      throw new Error("Data da noite inválida.");
+    }
+    return chosen;
+  }
+  const detected = firstTimestamp?.split("T")[0];
+  if (!detected) throw new Error("O Arquivo A não tem horário. Informe a data da noite.");
+  return detected;
+}
+
 export function requireClosedNight(status: string | null | undefined): void {
   if (status !== "closed") throw new Error("Esta noite não está fechada.");
 }

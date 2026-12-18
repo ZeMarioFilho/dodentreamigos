@@ -6,6 +6,7 @@ import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 import { assertAdmin } from "@/lib/admin/auth.functions";
 import { createHash } from "crypto";
 import type { ParsedEvent } from "./types";
+import { resolveNightDate } from "./integrity";
 
 /**
  * Importação A+B transportada do DEA Importador (Etapa 3B).
@@ -41,13 +42,9 @@ interface FileResult {
 }
 
 /** Resolve o mapa/session/map_session a partir do Arquivo A. */
-async function resolveMapSession(supabaseAdmin: AdminClient, parsedA: ParsedEvent[]) {
-  let sessionDate: string = (new Date().toISOString().split('T')[0]) || "";
+async function resolveMapSession(supabaseAdmin: AdminClient, parsedA: ParsedEvent[], chosenDate?: string) {
   const firstTimestamp = parsedA.find((e) => e.timestamp)?.timestamp;
-  if (firstTimestamp) {
-    const parts = firstTimestamp.split('T');
-    if (parts[0]) sessionDate = parts[0];
-  }
+  const sessionDate = resolveNightDate(chosenDate, firstTimestamp);
 
   const mapEvent = parsedA.find(
     (e) => e.type === 'Map_Load' && typeof (e.metadata as any)?.map === 'string'
@@ -347,6 +344,8 @@ export const importLogPair = createServerFn({ method: "POST" })
   .inputValidator((data) => z.object({
     fileA: fileInput,
     fileB: fileInput,
+    /** Data da noite escolhida pelo admin (YYYY-MM-DD); vazia = data do Arquivo A. */
+    gameDate: z.string().regex(/^\d{4}-\d{2}-\d{2}$/).optional(),
   }).parse(data))
   .handler(async ({ data, context }) => {
     const actorId = await assertAdmin(context);
@@ -368,7 +367,7 @@ export const importLogPair = createServerFn({ method: "POST" })
     let resolved;
     try {
       const parsedA = parseLogContent(data.fileA.content);
-      resolved = await resolveMapSession(supabaseAdmin, parsedA);
+      resolved = await resolveMapSession(supabaseAdmin, parsedA, data.gameDate);
       steps.push({
         step: 'resolucao_map_session',
         status: 'ok',
