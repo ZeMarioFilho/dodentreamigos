@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { monthlyPending, operationalDate, publicChampionPeriod, requireClosedNight, resolveNightDate, type MonthlyNightValidation } from "./integrity";
+import { monthlyPending, pickPairMapSession, operationalDate, publicChampionPeriod, requireClosedNight, resolveNightDate, type MonthlyNightValidation } from "./integrity";
 
 const night: MonthlyNightValidation = { id: "night", date: "2026-08-01", rounds: 3, closed: true, complete: true, versions: ["DEA-STATS-1.0"], running: false, humiliationFacts: true };
 describe("Etapa 2 — regras aprovadas", () => {
@@ -31,5 +31,42 @@ describe("resolveNightDate", () => {
   });
   it("recusa data inválida", () => {
     expect(() => resolveNightDate("2026-13-40", undefined)).toThrow("Data da noite inválida");
+  });
+});
+
+describe("pickPairMapSession", () => {
+  const night = "night-1";
+  it("par novo cria partida nova, mesmo com o mapa já jogado na noite", () => {
+    expect(pickPairMapSession([], night)).toBeNull();
+  });
+  it("reimportação do mesmo par reaproveita a partida", () => {
+    expect(
+      pickPairMapSession(
+        [
+          { game_session_id: night, map_session_id: "ms-3" },
+          { game_session_id: night, map_session_id: "ms-3" },
+        ],
+        night,
+      ),
+    ).toBe("ms-3");
+  });
+  it("ignora arquivo registrado sem partida", () => {
+    expect(pickPairMapSession([{ game_session_id: night, map_session_id: null }], night)).toBeNull();
+  });
+  it("recusa par cujos arquivos estão em partidas diferentes", () => {
+    expect(() =>
+      pickPairMapSession(
+        [
+          { game_session_id: night, map_session_id: "ms-1" },
+          { game_session_id: night, map_session_id: "ms-2" },
+        ],
+        night,
+      ),
+    ).toThrow(/partidas diferentes/);
+  });
+  it("recusa par já importado em outra noite", () => {
+    expect(() =>
+      pickPairMapSession([{ game_session_id: "outra", map_session_id: "ms-9" }], night),
+    ).toThrow(/outra noite/);
   });
 });

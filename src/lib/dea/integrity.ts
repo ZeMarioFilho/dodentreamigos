@@ -28,6 +28,24 @@ export function resolveNightDate(chosen: string | null | undefined, firstTimesta
   return detected;
 }
 
+/**
+ * Map Session de um par A+B. Cada par é uma partida: um par novo sempre cria
+ * uma Map Session nova, mesmo que o mapa já tenha sido jogado na noite.
+ * Só reaproveita a Map Session quando um dos arquivos do par já foi registrado
+ * nesta noite (reimportação ou reprocessamento do mesmo par).
+ */
+export function pickPairMapSession(
+  known: { game_session_id: string | null; map_session_id: string | null }[],
+  gameSessionId: string,
+): string | null {
+  const linked = known.filter((row) => row.map_session_id);
+  if (linked.some((row) => row.game_session_id !== gameSessionId))
+    throw new Error("Este par já foi importado em outra noite. Confira a data da noite.");
+  const ids = new Set(linked.map((row) => row.map_session_id as string));
+  if (ids.size > 1) throw new Error("Os arquivos A e B já pertencem a partidas diferentes. Verifique o par.");
+  return ids.size === 1 ? [...ids][0]! : null;
+}
+
 export function requireClosedNight(status: string | null | undefined): void {
   if (status !== "closed") throw new Error("Esta noite não está fechada.");
 }

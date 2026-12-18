@@ -6,7 +6,7 @@ import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 import { assertAdmin } from "@/lib/admin/auth.functions";
 import { createHash } from "crypto";
 import type { ParsedEvent } from "./types";
-import { resolveNightDate } from "./integrity";
+import { pickPairMapSession, resolveNightDate } from "./integrity";
 
 /**
  * Importação A+B transportada do DEA Importador (Etapa 3B).
@@ -39,10 +39,14 @@ interface FileResult {
   reprocessed?: boolean;
   error?: string;
   timings?: Record<string, number>;
+  /** Registro de source_files criado nesta importação (não existia antes). */
+  createdNow?: boolean;
+  /** Log enviado ao Storage nesta importação. */
+  storagePath?: string | null;
 }
 
-/** Resolve o mapa/session/map_session a partir do Arquivo A. */
-async function resolveMapSession(supabaseAdmin: AdminClient, parsedA: ParsedEvent[], chosenDate?: string) {
+/** Resolve a noite e o mapa a partir do Arquivo A (sem criar a Map Session). */
+async function resolveNightAndMap(supabaseAdmin: AdminClient, parsedA: ParsedEvent[], chosenDate?: string) {
   const firstTimestamp = parsedA.find((e) => e.timestamp)?.timestamp;
   const sessionDate = resolveNightDate(chosenDate, firstTimestamp);
 
@@ -76,45 +80,95 @@ async function resolveMapSession(supabaseAdmin: AdminClient, parsedA: ParsedEven
     .single();
   if (mapErr) throw new Error(`Falha ao garantir o mapa: ${mapErr.message}`);
 
-  const { data: existingMapSession } = await supabaseAdmin
+  return { mapCode, mapName, mapId: map.id as string, gameSessionId: session.id as string, sessionDate, firstTimestamp };
+}
+
+/**
+ * Map Session do par. Cada par A+B é uma partida: um par novo ganha sempre a
+ * próxima Map Session da noite, mesmo que o mapa já tenha sido jogado antes.
+ * Só reaproveita quando o próprio par já foi registrado (reimportação).
+ */
+async function resolvePairMapSession(
+  supabaseAdmin: AdminClient,
+  night: { gameSessionId: string; mapId: string; firstTimestamp?: string | undefined },
+  hashes: string[],
+) {
+  const { data: known, error: knownErr } = await supabaseAdmin
+    .from('source_files')
+    .select('game_session_id, map_session_id')
+    .in('file_hash', hashes);
+  if (knownErr) throw new Error(`Falha ao consultar arquivos já importados: ${knownErr.message}`);
+  const reused = pickPairMapSession(known ?? [], night.gameSessionId);
+  if (reused) return { mapSessionId: reused, mapSessionCreated: false };
+
+  const { data: seqRow } = await supabaseAdmin
     .from('map_sessions')
-    .select('id')
-    .eq('game_session_id', session.id)
-    .eq('map_id', map.id)
-    .order('sequence_number', { ascending: true })
+    .select('sequence_number')
+    .eq('game_session_id', night.gameSessionId)
+    .order('sequence_number', { ascending: false })
     .limit(1)
     .maybeSingle();
+  const nextSeq = (seqRow?.sequence_number ?? 0) + 1;
 
-  let mapSessionId: string;
-  let mapSessionCreated = false;
-  if (existingMapSession) {
-    mapSessionId = existingMapSession.id;
-  } else {
-    const { data: seqRow } = await supabaseAdmin
-      .from('map_sessions')
-      .select('sequence_number')
-      .eq('game_session_id', session.id)
-      .order('sequence_number', { ascending: false })
-      .limit(1)
-      .maybeSingle();
-    const nextSeq = (seqRow?.sequence_number ?? 0) + 1;
+  const { data: mapSession, error: mapSessionErr } = await supabaseAdmin
+    .from('map_sessions')
+    .insert({
+      game_session_id: night.gameSessionId,
+      map_id: night.mapId,
+      sequence_number: nextSeq,
+      started_at: night.firstTimestamp || null,
+    })
+    .select()
+    .single();
+  if (mapSessionErr) throw new Error(`Falha ao criar map session: ${mapSessionErr.message}`);
+  return { mapSessionId: mapSession.id as string, mapSessionCreated: true };
+}
 
-    const { data: mapSession, error: mapSessionErr } = await supabaseAdmin
-      .from('map_sessions')
-      .insert({
-        game_session_id: session.id,
-        map_id: map.id,
-        sequence_number: nextSeq,
-        started_at: firstTimestamp || null,
-      })
-      .select()
-      .single();
-    if (mapSessionErr) throw new Error(`Falha ao criar map session: ${mapSessionErr.message}`);
-    mapSessionId = mapSession.id;
-    mapSessionCreated = true;
+/**
+ * Desfaz o que este par gravou quando a ingestão falha, para que a noite
+ * nunca fique com só metade do par. Arquivos que já existiam antes (par
+ * duplicado) não são tocados; um arquivo reprocessado fica marcado com erro
+ * e sem eventos.
+ */
+async function rollbackPair(
+  supabaseAdmin: AdminClient,
+  results: FileResult[],
+  mapSession: { mapSessionId: string; mapSessionCreated: boolean } | null,
+): Promise<string | null> {
+  const problems: string[] = [];
+  const check = (label: string, error: { message: string } | null) => { if (error) problems.push(`${label}: ${error.message}`); };
+  for (const r of results) {
+    if (!r.sourceFileId || r.status === 'duplicate') continue;
+    const { error: evErr } = await supabaseAdmin.from('round_events').delete().eq('source_file_id', r.sourceFileId);
+    check('eventos', evErr);
+    const { error: unkErr } = await supabaseAdmin.from('unrecognized_events').delete().eq('source_file_id', r.sourceFileId);
+    check('auditoria', unkErr);
+    if (r.createdNow) {
+      if (r.storagePath) {
+        const { error: stErr } = await supabaseAdmin.storage.from('dea-logs').remove([r.storagePath]);
+        check('storage', stErr);
+      }
+      const { error: sfErr } = await supabaseAdmin.from('source_files').delete().eq('id', r.sourceFileId);
+      check('arquivo', sfErr);
+    } else {
+      const { error: sfErr } = await supabaseAdmin
+        .from('source_files')
+        .update({ import_status: 'error', error_message: r.error ?? 'Par desfeito por falha no outro arquivo.', imported_at: null })
+        .eq('id', r.sourceFileId);
+      check('arquivo', sfErr);
+    }
   }
-
-  return { mapCode, mapName, mapSessionId, mapSessionCreated, gameSessionId: session.id, sessionDate };
+  if (mapSession?.mapSessionCreated) {
+    const { count } = await supabaseAdmin
+      .from('source_files')
+      .select('id', { count: 'exact', head: true })
+      .eq('map_session_id', mapSession.mapSessionId);
+    if ((count ?? 0) === 0) {
+      const { error: msErr } = await supabaseAdmin.from('map_sessions').delete().eq('id', mapSession.mapSessionId);
+      check('partida', msErr);
+    }
+  }
+  return problems.length ? problems.join('; ') : null;
 }
 
 /** Ingere um arquivo individual dentro de uma Map Session já resolvida. */
@@ -129,6 +183,8 @@ async function ingestFile(
 
   const lineCount = file.content.split(/\r?\n/).filter((l) => l.trim().length > 0).length;
   let sourceFileId: string | null = null;
+  let createdNow = false;
+  let storagePath: string | null = null;
   const base = {
     role: ctx.role,
     fileNumber: ctx.fileNumber,
@@ -206,17 +262,19 @@ async function ingestFile(
         .single();
       if (fileErr) throw new Error(`Falha ao registrar source file: ${fileErr.message}`);
       sourceFileId = sourceFile.id;
+      createdNow = true;
     }
     lap('registro');
 
     // Storage: upload individual, apenas se ainda não houver raw log preservado.
     if (!existing?.storage_path) {
-      const storagePath = `logs/${Date.now()}_${file.filename}`;
+      const path = `logs/${Date.now()}_${file.filename}`;
       const { error: uploadError } = await supabaseAdmin.storage
         .from('dea-logs')
-        .upload(storagePath, file.content, { contentType: 'text/plain', upsert: false });
+        .upload(path, file.content, { contentType: 'text/plain', upsert: false });
       if (uploadError) throw new Error(`Erro no upload do log: ${uploadError.message}`);
-      await supabaseAdmin.from('source_files').update({ storage_path: storagePath }).eq('id', sourceFileId);
+      storagePath = path;
+      await supabaseAdmin.from('source_files').update({ storage_path: path }).eq('id', sourceFileId);
     }
     lap('storage');
 
@@ -313,6 +371,8 @@ async function ingestFile(
       playerCount: playerCache.size,
       reprocessed,
       timings,
+      createdNow,
+      storagePath,
     };
   } catch (err: any) {
     if (sourceFileId) {
@@ -328,6 +388,8 @@ async function ingestFile(
       lineCount,
       error: err?.message || 'Erro desconhecido',
       timings,
+      createdNow,
+      storagePath,
     };
   }
 }
@@ -363,11 +425,30 @@ export const importLogPair = createServerFn({ method: "POST" })
       };
     }
 
-    // 1. Resolver Map Session a partir do Arquivo A (uma única vez).
-    let resolved;
+    // 1. Resolver a noite e o mapa a partir do Arquivo A (uma única vez).
+    let night;
     try {
       const parsedA = parseLogContent(data.fileA.content);
-      resolved = await resolveMapSession(supabaseAdmin, parsedA, data.gameDate);
+      night = await resolveNightAndMap(supabaseAdmin, parsedA, data.gameDate);
+    } catch (err: any) {
+      steps.push({ step: 'resolucao_map_session', status: 'error', detail: err?.message });
+      return {
+        status: 'error' as const,
+        error: err?.message || 'Falha ao resolver a noite pelo Arquivo A.',
+        steps,
+        totalMs: Date.now() - t0,
+      };
+    }
+
+    const { beginNightOperation, finishNightOperation } = await import("./integrity.server");
+    const operationId = await beginNightOperation(supabaseAdmin, night.gameSessionId, actorId, "import");
+    let succeeded = false;
+    try {
+    // 2. Map Session do par: nova partida, ou a mesma se o par já foi registrado.
+    let resolved;
+    try {
+      const ms = await resolvePairMapSession(supabaseAdmin, night, [data.fileA.fileHash, data.fileB.fileHash]);
+      resolved = { ...night, ...ms };
       steps.push({
         step: 'resolucao_map_session',
         status: 'ok',
@@ -385,24 +466,47 @@ export const importLogPair = createServerFn({ method: "POST" })
 
     const ctxBase = { gameSessionId: resolved.gameSessionId, mapSessionId: resolved.mapSessionId };
 
-    const { beginNightOperation, finishNightOperation } = await import("./integrity.server");
-    const operationId = await beginNightOperation(supabaseAdmin, resolved.gameSessionId, actorId, "import");
-    let succeeded = false;
-    try {
-    // 2. Ingestão A → 3. Ingestão B
+    // 3. Ingestão A → B. Se qualquer um falhar, o par inteiro é desfeito.
     const resultA = await ingestFile(supabaseAdmin, data.fileA, { ...ctxBase, fileNumber: 1, role: 'A' });
     steps.push({ step: 'ingestao_A', status: resultA.status, detail: resultA.error });
 
-    const resultB = await ingestFile(supabaseAdmin, data.fileB, { ...ctxBase, fileNumber: 2, role: 'B' });
-    steps.push({ step: 'ingestao_B', status: resultB.status, detail: resultB.error });
+    const resultB = resultA.status === 'error'
+      ? null
+      : await ingestFile(supabaseAdmin, data.fileB, { ...ctxBase, fileNumber: 2, role: 'B' });
+    if (resultB) steps.push({ step: 'ingestao_B', status: resultB.status, detail: resultB.error });
+    else steps.push({ step: 'ingestao_B', status: 'skipped', detail: 'Arquivo A falhou' });
 
-    // 4. Rebuild único — nunca quando houver falha parcial.
-    const hasError = resultA.status === 'error' || resultB.status === 'error';
-    const anyImported = resultA.status === 'imported' || resultB.status === 'imported';
+    const failed = resultA.status === 'error' || resultB?.status === 'error';
+    if (failed) {
+      const rollbackError = await rollbackPair(supabaseAdmin, resultB ? [resultA, resultB] : [resultA], resolved);
+      steps.push({
+        step: 'desfazer_par',
+        status: rollbackError ? 'error' : 'ok',
+        detail: rollbackError ?? 'nada deste par ficou gravado',
+      });
+      const cause = resultA.error || resultB?.error || 'Falha na importação do par.';
+      return {
+        status: 'error' as const,
+        error: rollbackError
+          ? `${cause} Não foi possível desfazer tudo (${rollbackError}); use o Reprocessamento desta noite.`
+          : `${cause} Nada deste par foi gravado; corrija e importe de novo.`,
+        mapCode: resolved.mapCode,
+        mapName: resolved.mapName,
+        sessionDate: resolved.sessionDate,
+        fileA: resultA,
+        fileB: resultB,
+        steps,
+        totalMs: Date.now() - t0,
+      };
+    }
+    const okB = resultB as FileResult;
+
+    // 4. Rebuild único.
+    const anyImported = resultA.status === 'imported' || okB.status === 'imported';
     let rebuild: any = null;
     let rebuildError: string | null = null;
 
-    if (!hasError && anyImported) {
+    if (anyImported) {
       try {
         const { rebuildMapSession } = await import('./reconstruct.server');
         rebuild = await rebuildMapSession(resolved.mapSessionId);
@@ -412,19 +516,13 @@ export const importLogPair = createServerFn({ method: "POST" })
         steps.push({ step: 'rebuild', status: 'error', detail: rebuildError ?? undefined });
       }
     } else {
-      steps.push({
-        step: 'rebuild',
-        status: 'skipped',
-        detail: hasError ? 'falha parcial no par' : 'nenhum arquivo novo (par duplicado)',
-      });
+      steps.push({ step: 'rebuild', status: 'skipped', detail: 'nenhum arquivo novo (par duplicado)' });
     }
 
-    const pairStatus: 'success' | 'partial' | 'duplicate' | 'error' =
-      hasError || rebuildError
-        ? (anyImported ? 'partial' : 'error')
-        : anyImported
-          ? 'success'
-          : 'duplicate';
+    // Arquivos gravados mas reconstrução falhou: o par fica completo e pode ser
+    // reconstruído depois (Rebuild/Reprocessamento), por isso é "partial".
+    const pairStatus: 'success' | 'partial' | 'duplicate' =
+      rebuildError ? 'partial' : anyImported ? 'success' : 'duplicate';
 
     succeeded = pairStatus === "success" || pairStatus === "duplicate";
     return {
@@ -435,7 +533,7 @@ export const importLogPair = createServerFn({ method: "POST" })
       mapSessionCreated: resolved.mapSessionCreated,
       sessionDate: resolved.sessionDate,
       fileA: resultA,
-      fileB: resultB,
+      fileB: okB,
       rebuild,
       rebuildError,
       rebuildFileNames: rebuild?.fileNames ?? null,
