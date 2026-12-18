@@ -1,12 +1,13 @@
+import { useState } from "react";
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { ArrowLeft } from "lucide-react";
+import { ArrowLeft, ChevronDown, ChevronUp } from "lucide-react";
 import { RankingList } from "@/components/stats/RankingList";
 import { MONTH_STATUS_LABEL, RankingStatus, useMonthlyChampions } from "@/components/stats/RankingCards";
-import { recentMonths } from "@/lib/dea/rankings.rules";
+import { yearMonths, type MonthChampions } from "@/lib/dea/rankings.rules";
 import { formatMonthKey } from "@/lib/dea/temporal";
 
-const TITLE = "Campeões dos últimos meses | Rankings DEA";
-const DESC = "Campeões de cada um dos últimos cinco meses no DEA, pela classificação oficial de Resultados por Mês.";
+const TITLE = "Campeões mês a mês | Rankings DEA";
+const DESC = "Pódio de cada mês do ano no DEA, pela classificação oficial de Resultados por Mês.";
 
 export const Route = createFileRoute("/rankings/destaque")({ component: Destaque,
   head: () => ({
@@ -22,17 +23,17 @@ export const Route = createFileRoute("/rankings/destaque")({ component: Destaque
 });
 
 function Destaque() {
-  const months = recentMonths();
-  const { loading, failed, data } = useMonthlyChampions();
+  const months = yearMonths();
+  const { loading, failed, data } = useMonthlyChampions(months);
   return (
     <div className="max-w-3xl space-y-6">
       <Link to="/rankings" className="inline-flex items-center gap-2 text-xs font-mono uppercase tracking-widest text-sand hover:text-off-white">
         <ArrowLeft className="w-4 h-4" /> Voltar aos Rankings
       </Link>
       <div>
-        <h1 className="text-4xl text-off-white">Campeões dos últimos meses</h1>
+        <h1 className="text-4xl text-off-white">Campeões mês a mês</h1>
         <p className="text-sm font-mono uppercase tracking-widest text-muted-foreground mt-1">
-          {formatMonthKey(months[4]!)} a {formatMonthKey(months[0]!)} · Classificação oficial de Resultados por Mês
+          {formatMonthKey(months[months.length - 1]!)} a {formatMonthKey(months[0]!)} · Pódio de cada mês, clique para ver a classificação completa
         </p>
       </div>
       {data.map((m) => (
@@ -50,10 +51,36 @@ function Destaque() {
           ) : m.status === "nodata" ? (
             <p className="p-4 font-mono text-xs text-muted-foreground">Sem dados disponíveis.</p>
           ) : (
-            <RankingList entries={m.ranking} format="int" unit="Pontos" />
+            <MonthRanking month={m} />
           )}
         </section>
       ))}
     </div>
+  );
+}
+
+/** Mostra o pódio (posições 1 a 3, com empates) e abre a classificação completa ao clicar. */
+function MonthRanking({ month }: { month: MonthChampions }) {
+  const [open, setOpen] = useState(false);
+  const podium = month.ranking.filter((e) => e.position <= 3);
+  const hasMore = month.ranking.length > podium.length;
+  return (
+    <>
+      <RankingList entries={open ? month.ranking : podium} format="int" unit="Pontos" />
+      {hasMore && (
+        <button
+          type="button"
+          onClick={() => setOpen((v) => !v)}
+          aria-expanded={open}
+          className="w-full flex items-center justify-center gap-2 px-4 py-2.5 border-t border-border text-xs font-mono uppercase tracking-widest text-sand hover:text-off-white hover:bg-military-green/10"
+        >
+          {open ? (
+            <>Mostrar só o pódio <ChevronUp className="w-4 h-4" /></>
+          ) : (
+            <>Ver classificação completa ({month.ranking.length} jogadores) <ChevronDown className="w-4 h-4" /></>
+          )}
+        </button>
+      )}
+    </>
   );
 }

@@ -301,6 +301,11 @@ export function recentMonths(now: Date = new Date(), count = 5): string[] {
   return out;
 }
 
+/** Meses do ano corrente, do mês atual (parcial) até janeiro, do mais recente ao mais antigo. */
+export function yearMonths(now: Date = new Date()): string[] {
+  return recentMonths(now, now.getMonth() + 1);
+}
+
 /** Noites em 1º lugar oficial (ranking_position = 1), uma por noite, nos meses indicados. */
 export function buildLeadersRanking(rows: NightRow[], months: string[]): RankingEntry[] {
   const set = new Set(months);
