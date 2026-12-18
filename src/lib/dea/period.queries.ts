@@ -161,6 +161,8 @@ export async function fetchPeriodRefs(kind: PeriodKind, client: any = supabase):
 }
 
 type SessionRow = { id: string; game_date: string };
+const PLAYER_COLUMNS =
+  "game_session_id, player_id, team, ranking_points, maps_played, rounds_played, victory, victory_bonus, captures, capblocks, conquests, kills, deaths, team_kills, score, players(nickname, display_name, avatar_url, dea_name, dea_start_year, player_avatars(image_url))";
 type PlayerSnapshot = {
   game_session_id: string; player_id: string; team: "allies" | "axis" | "total"; ranking_points: number | null; maps_played: number; rounds_played: number;
   victory: number; victory_bonus: number; captures: number; capblocks: number; conquests: number; kills: number;
@@ -169,6 +171,63 @@ type PlayerSnapshot = {
 type TeamSnapshot = Omit<PeriodTeamRow, "team"> & { game_session_id: string; team: "allies" | "axis" };
 type MapSession = { id: string; map_id: string; game_session_id: string; maps: MapIdentitySource | null };
 type MapTeamSnapshot = { map_session_id: string; team: "allies" | "axis"; rounds: number; rounds_won: number; rounds_draw: number };
+
+/** Soma as linhas diárias (team = 'total') por jogador e aplica a classificação oficial. */
+export function aggregatePlayerRows(rows: PlayerSnapshot[]): PeriodPlayerRow[] {
+  const playerMap = new Map<string, PeriodPlayerRow>();
+  for (const row of rows) {
+    const identity = resolvePlayerIdentity(row.players);
+    const current = playerMap.get(row.player_id) ?? {
+      player_id: row.player_id,
+      nickname: identity.name,
+      avatar_url: identity.avatarUrl,
+      identity,
+      ranking_points: 0, nights: 0, maps_played: 0, rounds_played: 0, victory: 0, victory_bonus: 0,
+      captures: 0, capblocks: 0, conquests: 0, kills: 0, deaths: 0, team_kills: 0, kd: 0, score: 0, position: 0, points_avg: 0,
+    };
+    current.ranking_points += row.ranking_points ?? 0;
+    current.nights += 1;
+    current.maps_played += row.maps_played;
+    current.rounds_played += row.rounds_played;
+    current.victory += row.victory;
+    current.victory_bonus += row.victory_bonus;
+    current.captures += row.captures;
+    current.capblocks += row.capblocks;
+    current.conquests += row.conquests;
+    current.kills += row.kills;
+    current.deaths += row.deaths;
+    current.team_kills += row.team_kills;
+    current.score += row.score;
+    playerMap.set(row.player_id, current);
+  }
+  return rankOfficial(Array.from(playerMap.values()).map((player) => ({
+    ...player,
+    kd: periodKd(player.kills, player.deaths),
+    points_avg: pointsPerNight(player.ranking_points, player.nights),
+  })));
+
+}
+
+/**
+ * Classificação de todo o histórico consolidado (Rankings → Histórico completo).
+ * Mesmo montador e mesma ordem oficial de Mês/Ano.
+ */
+export async function fetchAllTimePlayerRows(client: any = supabase): Promise<PeriodPlayerRow[]> {
+  const rows: PlayerSnapshot[] = [];
+  for (let from = 0; ; from += PAGE) {
+    const { data, error } = await client
+      .from("game_session_player_stats")
+      .select(PLAYER_COLUMNS)
+      .eq("team", "total")
+      .order("id")
+      .range(from, from + PAGE - 1);
+    if (error) throw new Error(error.message);
+    const page = (data ?? []) as PlayerSnapshot[];
+    rows.push(...page);
+    if (page.length < PAGE) break;
+  }
+  return aggregatePlayerRows(rows);
+}
 
 export async function fetchPeriodData(
   kind: PeriodKind,
@@ -194,7 +253,7 @@ export async function fetchDynamicPeriodData(kind: PeriodKind, key: string, clie
   const candidateIds = candidateSessions.map((session) => session.id);
   const playerRows = await selectIn<PlayerSnapshot>(
     client,    "game_session_player_stats",
-    "game_session_id, player_id, team, ranking_points, maps_played, rounds_played, victory, victory_bonus, captures, capblocks, conquests, kills, deaths, team_kills, score, players(nickname, display_name, avatar_url, dea_name, dea_start_year, player_avatars(image_url))",
+    PLAYER_COLUMNS,
     "game_session_id",
     candidateIds,
   );
@@ -210,38 +269,7 @@ export async function fetchDynamicPeriodData(kind: PeriodKind, key: string, clie
   ]);
   const mapTeamRows = await selectIn<MapTeamSnapshot>(client, "map_session_team_stats", "map_session_id, team, rounds, rounds_won, rounds_draw", "map_session_id", mapSessions.map((map) => map.id));
 
-  const playerMap = new Map<string, PeriodPlayerRow>();
-  for (const row of totalPlayerRows) {
-    if (!sessionIds.includes(row.game_session_id)) continue;
-    const identity = resolvePlayerIdentity(row.players);
-    const current = playerMap.get(row.player_id) ?? {
-      player_id: row.player_id,
-      nickname: identity.name,
-      avatar_url: identity.avatarUrl,
-      identity,
-      ranking_points: 0, nights: 0, maps_played: 0, rounds_played: 0, victory: 0, victory_bonus: 0,
-      captures: 0, capblocks: 0, conquests: 0, kills: 0, deaths: 0, team_kills: 0, kd: 0, score: 0, position: 0, points_avg: 0,
-    };
-    current.ranking_points += row.ranking_points ?? 0;
-    current.nights += 1;
-    current.maps_played += row.maps_played;
-    current.rounds_played += row.rounds_played;
-    current.victory += row.victory;
-    current.victory_bonus += row.victory_bonus;
-    current.captures += row.captures;
-    current.capblocks += row.capblocks;
-    current.conquests += row.conquests;
-    current.kills += row.kills;
-    current.deaths += row.deaths;
-    current.team_kills += row.team_kills;
-    current.score += row.score;
-    playerMap.set(row.player_id, current);
-  }
-  const players = rankOfficial(Array.from(playerMap.values()).map((player) => ({
-    ...player,
-    kd: periodKd(player.kills, player.deaths),
-    points_avg: pointsPerNight(player.ranking_points, player.nights),
-  })));
+  const players = aggregatePlayerRows(totalPlayerRows.filter((row) => sessionIds.includes(row.game_session_id)));
 
   const emptyTeam = (team: "allies" | "axis"): PeriodTeamRow => ({ team, rounds: 0, rounds_won: 0, rounds_lost: 0, rounds_draw: 0, kills: 0, deaths: 0, team_kills: 0, captures: 0, capblocks: 0, conquests: 0 });
   const teamMap = new Map<"allies" | "axis", PeriodTeamRow>([["allies", emptyTeam("allies")], ["axis", emptyTeam("axis")]]);

@@ -1,6 +1,6 @@
 /** DEA — Leitura pública (somente leitura, RLS atual) para a página de Rankings. */
 import { supabase } from "@/integrations/supabase/client";
-import { getPublicPeriodData } from "./period.functions";
+import { getPublicAllTimeRanking, getPublicPeriodData } from "./period.functions";
 import { resolveMapName, resolvePlayerIdentity, type PlayerIdentitySource } from "@/lib/admin/cadastros";
 import { MELEE_WEAPONS } from "./humiliations.queries";
 import type { HumRow, MapKdRow, NightRow, YearRow } from "./rankings.rules";
@@ -9,6 +9,11 @@ import type { HumRow, MapKdRow, NightRow, YearRow } from "./rankings.rules";
 export async function fetchYearRows(year: string): Promise<YearRow[]> {
   const data = await getPublicPeriodData({ data: { kind: "year", key: year } });
   return data?.players ?? [];
+}
+
+/** Classificação oficial de todo o histórico, produzida no servidor. */
+export async function fetchAllTimeRows(): Promise<YearRow[]> {
+  return getPublicAllTimeRanking();
 }
 
 type Raw = Omit<NightRow, "identity" | "game_date"> & { players: PlayerIdentitySource | null; game_sessions: { game_date: string } | null };
@@ -31,22 +36,41 @@ export async function fetchHistoryRows(): Promise<NightRow[]> {
   return out;
 }
 
-/** Todos os abates corpo a corpo oficiais (mesma definição de Humilhações). */
-export async function fetchAllHumiliations(): Promise<HumRow[]> {
-  const out: HumRow[] = [];
+/** Lê todas as linhas de uma tabela pública, página a página. */
+async function readAll<T>(table: string, columns: string, filter?: (q: any) => any): Promise<T[]> {
+  const out: T[] = [];
   for (let from = 0; ; from += 1000) {
-    const { data, error } = await supabase
-      .from("round_events")
-      .select("player_id, target_player_id")
-      .eq("event_type", "Kill")
-      .in("metadata->>weapon", MELEE_WEAPONS as unknown as string[])
-      .order("id")
-      .range(from, from + 999);
+    let q: any = (supabase as any).from(table).select(columns);
+    if (filter) q = filter(q);
+    const { data, error } = await q.order("id").range(from, from + 999);
     if (error) throw new Error(error.message);
-    out.push(...((data ?? []) as HumRow[]));
+    out.push(...((data ?? []) as T[]));
     if ((data ?? []).length < 1000) break;
   }
   return out;
+}
+
+/**
+ * Todos os abates corpo a corpo oficiais (mesma definição de Humilhações),
+ * com a noite de cada um para permitir o filtro por ano.
+ */
+export async function fetchAllHumiliations(): Promise<HumRow[]> {
+  const [kills, rounds, mapSessions] = await Promise.all([
+    readAll<{ player_id: string | null; target_player_id: string | null; round_id: string | null }>(
+      "round_events",
+      "player_id, target_player_id, round_id",
+      (q) => q.eq("event_type", "Kill").in("metadata->>weapon", MELEE_WEAPONS as unknown as string[]),
+    ),
+    readAll<{ id: string; map_session_id: string }>("rounds", "id, map_session_id"),
+    readAll<{ id: string; game_session_id: string }>("map_sessions", "id, game_session_id"),
+  ]);
+  const sessionByMap = new Map(mapSessions.map((m) => [m.id, m.game_session_id]));
+  const sessionByRound = new Map(rounds.map((r) => [r.id, sessionByMap.get(r.map_session_id) ?? null]));
+  return kills.map((k) => ({
+    player_id: k.player_id,
+    target_player_id: k.target_player_id,
+    game_session_id: k.round_id ? (sessionByRound.get(k.round_id) ?? null) : null,
+  }));
 }
 
 type RawMapKd = {

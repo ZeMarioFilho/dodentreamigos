@@ -3,18 +3,16 @@ import { zodValidator, fallback } from "@tanstack/zod-adapter";
 import { z } from "zod";
 import { ArrowLeft } from "lucide-react";
 import { RankingList } from "@/components/stats/RankingList";
-import { YearPickerSelect } from "@/components/stats/TemporalNav";
-import { RankingStatus, periodLabel, useRankingSources } from "@/components/stats/RankingCards";
+import { RankingPeriodSelect, RankingStatus, periodLabel, useRankingSources } from "@/components/stats/RankingCards";
 import { rankingBySlug } from "@/lib/dea/rankings.rules";
-import { yearSearchValue } from "@/lib/dea/temporal";
 
-const searchSchema = z.object({ ano: fallback(z.union([z.number(), z.string()]), "").optional() });
+const searchSchema = z.object({ periodo: fallback(z.string(), "").optional() });
 
 export const Route = createFileRoute("/rankings/$metric")({
   validateSearch: zodValidator(searchSchema),
   beforeLoad: ({ params }) => {
     const def = rankingBySlug(params.metric);
-    if (!def || def.slug === "geral" || def.scope === "recent") throw notFound();
+    if (!def || def.scope === "recent") throw notFound();
   },
   component: FullRanking,
   head: ({ params }) => {
@@ -36,12 +34,10 @@ export const Route = createFileRoute("/rankings/$metric")({
 
 function FullRanking() {
   const { metric } = Route.useParams();
-  const { ano } = Route.useSearch();
+  const { periodo } = Route.useSearch();
   const navigate = useNavigate({ from: "/rankings/$metric" });
   const def = rankingBySlug(metric)!;
-  const isYear = def.scope === "year";
-  const requested = ano === undefined ? "" : String(ano).replace(/"/g, "");
-  const src = useRankingSources([def], requested);
+  const src = useRankingSources([def], periodo);
   const { loading, failed, noData, entries } = src.state(def);
   const back = def.section === "mapa" ? "/rankings/por-mapa" : def.section === "mes" ? "/rankings/por-mes" : "/rankings";
   // Melhores K/D por Mapa: classificação completa limitada às 20 melhores ocorrências
@@ -58,12 +54,10 @@ function FullRanking() {
         <div>
           <h1 className="text-4xl text-off-white">{def.title}</h1>
           <p className="text-sm font-mono uppercase tracking-widest text-muted-foreground mt-1">
-            {periodLabel(def, src.year)} · {def.unit}
+            {periodLabel(def, src.period)} · {def.unit}
           </p>
         </div>
-        {isYear && src.year && (
-          <YearPickerSelect value={src.year} availableKeys={src.keys} onSelect={(v) => navigate({ search: { ano: yearSearchValue(v) } })} />
-        )}
+        <RankingPeriodSelect value={src.period} years={src.keys} onSelect={(v) => navigate({ search: { periodo: v } })} />
       </div>
       <div className="bg-card border border-border rounded-sm overflow-hidden">
         {loading || failed || noData || shown.length === 0 ? (

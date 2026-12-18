@@ -1,4 +1,6 @@
-import { createFileRoute } from "@tanstack/react-router";
+import { createFileRoute, useNavigate } from "@tanstack/react-router";
+import { zodValidator, fallback } from "@tanstack/zod-adapter";
+import { z } from "zod";
 import { RankingGrid, SectionHeader } from "@/components/stats/RankingCards";
 import { rankingsOf } from "@/lib/dea/rankings.rules";
 
@@ -6,12 +8,8 @@ const TITLE = "Rankings Geral | DEA — DOD Entre Amigos";
 const DESC = "Os melhores do DEA: pontos, vitórias, bandeiras, K/D, humilhações, Líder da Noite e destaques recentes.";
 
 export const Route = createFileRoute("/rankings/")({
-  component: () => (
-    <>
-      <SectionHeader title="Geral" subtitle="Totais oficiais do ano e do histórico completo." />
-      <RankingGrid defs={rankingsOf("geral")} />
-    </>
-  ),
+  validateSearch: zodValidator(z.object({ periodo: fallback(z.string(), "").default("") })),
+  component: Page,
   head: () => ({
     meta: [
       { title: TITLE },
@@ -23,3 +21,18 @@ export const Route = createFileRoute("/rankings/")({
     ],
   }),
 });
+
+function Page() {
+  const { periodo } = Route.useSearch();
+  const navigate = useNavigate({ from: "/rankings/" });
+  return (
+    <>
+      <SectionHeader title="Geral" subtitle="Totais oficiais do período escolhido." />
+      <RankingGrid
+        defs={rankingsOf("geral")}
+        period={periodo}
+        onPeriodChange={(value) => navigate({ search: { periodo: value } })}
+      />
+    </>
+  );
+}

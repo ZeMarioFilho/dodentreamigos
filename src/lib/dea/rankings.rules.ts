@@ -168,6 +168,31 @@ export interface NightRow {
 export interface HumRow {
   player_id: string | null;
   target_player_id: string | null;
+  /** Noite do abate (para o filtro por ano); ausente = sem noite identificada. */
+  game_session_id?: string | null;
+}
+
+/**
+ * Período único da página de Rankings: um ano ("2026") ou todo o histórico.
+ * Vale para todos os cards, exceto "Campeões dos últimos meses".
+ */
+export const ALL_TIME = "historico";
+export type RankingPeriod = typeof ALL_TIME | string;
+
+export function rankingPeriodLabel(period: RankingPeriod): string {
+  return period === ALL_TIME ? "Histórico completo" : `Ano ${period}`;
+}
+
+/** Filtra as linhas de noite e as humilhações pelo período escolhido. */
+export function filterByPeriod(period: RankingPeriod, nights: NightRow[], hum: HumRow[] = []): { nights: NightRow[]; hum: HumRow[] } {
+  if (period === ALL_TIME) return { nights, hum };
+  const inYear = nights.filter((r) => r.game_date.startsWith(`${period}-`));
+  const sessions = new Set(inYear.map((r) => r.game_session_id));
+  return { nights: inYear, hum: hum.filter((h) => !!h.game_session_id && sessions.has(h.game_session_id)) };
+}
+
+export function filterMapKdByPeriod(period: RankingPeriod, rows: MapKdRow[]): MapKdRow[] {
+  return period === ALL_TIME ? rows : rows.filter((r) => r.game_date.startsWith(`${period}-`));
 }
 
 /** Mesma posição para mesmo valor; ordem entre empatados pelo nome. Remove valores <= 0. */

@@ -1,4 +1,5 @@
 import { Link } from "@tanstack/react-router";
+import { ChevronDown } from "lucide-react";
 import { useQueries, useQuery } from "@tanstack/react-query";
 import {
   Award,
@@ -24,9 +25,20 @@ import { PlayerIdentity } from "@/components/stats/PlayerIdentity";
 import { formatMonthKey, MONTH_NAMES_PT } from "@/lib/dea/temporal";
 import { getPublicPeriodData, getPublicPeriodRefs } from "@/lib/dea/period.functions";
 import { PUBLIC_CLASSIFICATION_POLLING, periodQueryKeys } from "@/lib/dea/period.cache";
-import { fetchAllHumiliations, fetchHistoryRows, fetchMapKdRows, fetchYearRows } from "@/lib/dea/rankings.queries";
 import {
+  fetchAllHumiliations,
+  fetchAllTimeRows,
+  fetchHistoryRows,
+  fetchMapKdRows,
+  fetchYearRows,
+} from "@/lib/dea/rankings.queries";
+import {
+  ALL_TIME,
   buildHistoryRanking,
+  filterByPeriod,
+  filterMapKdByPeriod,
+  rankingPeriodLabel,
+  type RankingPeriod,
   buildMapKdRanking,
   buildMonthlyChampions,
   buildYearRanking,
@@ -61,24 +73,41 @@ export const rankingIcon = (slug: string): LucideIcon =>
 
 const MAP_KD = "kd-por-mapa";
 
-/** Consultas compartilhadas (uma por fonte, reaproveitadas por todos os cards). */
-export function useRankingSources(defs: RankingDef[], yearOverride?: string) {
-  const needYear = defs.some((d) => d.scope === "year");
+/**
+ * Consultas compartilhadas (uma por fonte, reaproveitadas por todos os cards).
+ * Um único período (ano ou histórico completo) vale para todos os rankings,
+ * exceto "Campeões dos últimos meses". Sem período pedido, vale o ano mais recente.
+ */
+export function useRankingSources(defs: RankingDef[], requestedPeriod?: string) {
+  const needOfficial = defs.some((d) => d.scope === "year");
   const needHist = defs.some((d) => d.scope !== "year" && d.slug !== MAP_KD);
   const needMapKd = defs.some((d) => d.slug === MAP_KD);
   const needHum = defs.some((d) => needsHumiliations(d.slug));
   const refs = useQuery({
     queryKey: periodQueryKeys.refs("year"),
     queryFn: () => getPublicPeriodRefs({ data: { kind: "year" } }),
-    enabled: needYear,
     ...PUBLIC_CLASSIFICATION_POLLING,
   });
   const keys = (refs.data ?? []).map((r) => r.key);
-  const year = needYear ? (yearOverride && keys.includes(yearOverride) ? yearOverride : keys[0]) : undefined;
+  const period: RankingPeriod | undefined =
+    requestedPeriod === ALL_TIME
+      ? ALL_TIME
+      : requestedPeriod && keys.includes(requestedPeriod)
+        ? requestedPeriod
+        : refs.isSuccess
+          ? (keys[0] ?? ALL_TIME)
+          : undefined;
+  const isYear = !!period && period !== ALL_TIME;
   const yearQ = useQuery({
-    queryKey: periodQueryKeys.rankingsYear(year),
-    queryFn: () => fetchYearRows(year!),
-    enabled: needYear && !!year,
+    queryKey: periodQueryKeys.rankingsYear(isYear ? period : undefined),
+    queryFn: () => fetchYearRows(period!),
+    enabled: needOfficial && isYear,
+    ...PUBLIC_CLASSIFICATION_POLLING,
+  });
+  const allQ = useQuery({
+    queryKey: periodQueryKeys.rankingsAllTime(),
+    queryFn: fetchAllTimeRows,
+    enabled: needOfficial && period === ALL_TIME,
     ...PUBLIC_CLASSIFICATION_POLLING,
   });
   const histQ = useQuery({
@@ -101,65 +130,153 @@ export function useRankingSources(defs: RankingDef[], yearOverride?: string) {
     ...PUBLIC_CLASSIFICATION_POLLING,
   });
 
-  function state(def: RankingDef): { loading: boolean; failed: boolean; noData: boolean; entries: RankingEntry[] } {
+  function state(def: RankingDef): {
+    loading: boolean;
+    failed: boolean;
+    noData: boolean;
+    entries: RankingEntry[];
+  } {
+    if (!period)
+      return { loading: refs.isLoading, failed: refs.isError, noData: false, entries: [] };
     if (def.scope === "year") {
-      const loading = refs.isLoading || (!!year && yearQ.isLoading);
-      const failed = refs.isError || yearQ.isError;
-      const entries = yearQ.data ? buildYearRanking(def.slug, yearQ.data) : [];
-      return { loading, failed, noData: refs.isSuccess && !year, entries };
+      const q = period === ALL_TIME ? allQ : yearQ;
+      const entries = q.data ? buildYearRanking(def.slug, q.data) : [];
+      return { loading: q.isLoading, failed: q.isError, noData: false, entries };
     }
     if (def.slug === MAP_KD) {
-      return { loading: mapKdQ.isLoading, failed: mapKdQ.isError, noData: false, entries: mapKdQ.data ? buildMapKdRanking(mapKdQ.data) : [] };
+      return {
+        loading: mapKdQ.isLoading,
+        failed: mapKdQ.isError,
+        noData: false,
+        entries: mapKdQ.data ? buildMapKdRanking(filterMapKdByPeriod(period, mapKdQ.data)) : [],
+      };
     }
     const hum = needsHumiliations(def.slug);
     const loading = histQ.isLoading || (hum && humQ.isLoading);
     const failed = histQ.isError || (hum && humQ.isError);
     let entries: RankingEntry[] = [];
     if (histQ.data && (!hum || humQ.data) && def.scope !== "recent") {
-      entries = buildHistoryRanking(def.slug, histQ.data, humQ.data ?? []);
+      const scoped = filterByPeriod(period, histQ.data, humQ.data ?? []);
+      entries = buildHistoryRanking(def.slug, scoped.nights, scoped.hum);
     }
     return { loading, failed, noData: false, entries };
   }
-  return { year, keys, state, histRows: histQ.data };
+  return { period, keys, state, histRows: histQ.data };
 }
 
-export function periodLabel(def: RankingDef, year: string | undefined) {
-  if (def.scope === "year") return year ? `Ano ${year}` : "Ano atual";
+export function periodLabel(def: RankingDef, period: RankingPeriod | undefined) {
   if (def.scope === "recent") return "Últimos 5 meses";
-  return "Histórico completo";
+  return period ? rankingPeriodLabel(period) : "…";
 }
 
-export function RankingGrid({ defs }: { defs: RankingDef[] }) {
-  const src = useRankingSources(defs);
+/** Seletor único de período da página de Rankings. */
+export function RankingPeriodSelect({
+  value,
+  years,
+  onSelect,
+}: {
+  value: RankingPeriod | undefined;
+  years: string[];
+  onSelect: (period: RankingPeriod) => void;
+}) {
+  if (!value) return null;
   return (
-    <div className="grid md:grid-cols-2 xl:grid-cols-3 gap-6">
-      {defs.map((def) => {
-        const s = src.state(def);
-        if (def.scope === "recent") {
+    <label className="inline-flex items-center gap-3">
+      <span className="text-[10px] font-mono uppercase tracking-widest text-muted-foreground">
+        Período
+      </span>
+      <span className="relative inline-flex items-center">
+        <select
+          aria-label="Escolher período dos rankings"
+          value={value}
+          onChange={(e) => onSelect(e.target.value)}
+          className="appearance-none bg-card pr-7 pl-3 py-1.5 rounded-sm border border-border hover:border-sand/40 font-mono text-sm text-off-white cursor-pointer focus:outline-none"
+        >
+          {years.map((y) => (
+            <option key={y} value={y} className="bg-coal">
+              {rankingPeriodLabel(y)}
+            </option>
+          ))}
+          <option value={ALL_TIME} className="bg-coal">
+            {rankingPeriodLabel(ALL_TIME)}
+          </option>
+        </select>
+        <ChevronDown className="pointer-events-none absolute right-2 w-4 h-4 text-sand" />
+      </span>
+    </label>
+  );
+}
+
+export function RankingGrid({
+  defs,
+  period: requested,
+  onPeriodChange,
+}: {
+  defs: RankingDef[];
+  period?: string;
+  onPeriodChange?: (period: RankingPeriod) => void;
+}) {
+  const src = useRankingSources(defs, requested);
+  const year = src.period;
+  return (
+    <div className="space-y-6">
+      {onPeriodChange && (
+        <RankingPeriodSelect value={src.period} years={src.keys} onSelect={onPeriodChange} />
+      )}
+      <div className="grid md:grid-cols-2 xl:grid-cols-3 gap-6">
+        {defs.map((def) => {
+          const s = src.state(def);
+          if (def.scope === "recent") {
+            return (
+              <RankingCard
+                key={def.slug}
+                def={def}
+                year={year}
+                loading={false}
+                failed={false}
+                noData={false}
+                entries={[]}
+                custom={<MonthlyChampions />}
+              />
+            );
+          }
           return (
             <RankingCard
               key={def.slug}
               def={def}
-              year={src.year}
-              loading={false}
-              failed={false}
-              noData={false}
-              entries={[]}
-              custom={<MonthlyChampions />}
+              year={year}
+              {...s}
+              entries={s.entries.slice(0, 5)}
             />
           );
-        }
-        return <RankingCard key={def.slug} def={def} year={src.year} {...s} entries={s.entries.slice(0, 5)} />;
-      })}
+        })}
+      </div>
     </div>
   );
 }
 
-export function RankingStatus({ loading, failed, empty }: { loading: boolean; failed: boolean; empty: boolean }) {
+export function RankingStatus({
+  loading,
+  failed,
+  empty,
+}: {
+  loading: boolean;
+  failed: boolean;
+  empty: boolean;
+}) {
   if (loading) return <p className="p-4 font-mono text-xs text-muted-foreground">Carregando…</p>;
-  if (failed) return <p className="p-4 font-mono text-xs text-burnt-red">Não foi possível carregar este ranking.</p>;
+  if (failed)
+    return (
+      <p className="p-4 font-mono text-xs text-burnt-red">
+        Não foi possível carregar este ranking.
+      </p>
+    );
   if (empty)
-    return <p className="p-4 font-mono text-xs text-muted-foreground">Ainda não há dados para este ranking.</p>;
+    return (
+      <p className="p-4 font-mono text-xs text-muted-foreground">
+        Ainda não há dados para este ranking.
+      </p>
+    );
   return null;
 }
 
@@ -195,9 +312,7 @@ export function useMonthlyChampions() {
   });
   const loading = refs.isLoading || qs.some((q, i) => available.has(months[i]!) && q.isLoading);
   const failed = refs.isError || qs.some((q) => q.isError);
-  const official = Object.fromEntries(
-    months.map((m, i) => [m, qs[i]?.data?.players ?? null]),
-  );
+  const official = Object.fromEntries(months.map((m, i) => [m, qs[i]?.data?.players ?? null]));
   return { loading, failed, data: buildMonthlyChampions(months, official) };
 }
 
@@ -220,7 +335,10 @@ export function MonthlyChampions() {
                     [Em andamento]
                   </span>
                 )}
-                <span className="font-mono text-sm text-sand tabular-nums whitespace-nowrap" title="Mês do campeão">
+                <span
+                  className="font-mono text-sm text-sand tabular-nums whitespace-nowrap"
+                  title="Mês do campeão"
+                >
                   {formatMonthShort(m.month)}
                 </span>
               </div>
@@ -257,7 +375,9 @@ function RankingCard({
   custom?: React.ReactNode;
 }) {
   const Icon = rankingIcon(def.slug);
-  const status = <RankingStatus loading={loading} failed={failed} empty={noData || entries.length === 0} />;
+  const status = (
+    <RankingStatus loading={loading} failed={failed} empty={noData || entries.length === 0} />
+  );
   const linkCls = "text-xs font-mono uppercase tracking-widest text-sand hover:text-off-white";
   return (
     <div className="bg-card border border-border rounded-sm overflow-hidden flex flex-col min-w-0">
@@ -280,8 +400,12 @@ function RankingCard({
         )}
       </div>
       <div className="border-t border-border p-3 text-right">
-        {def.slug === "geral" ? (
-          <Link to="/estatisticas/ano" search={{ ano: year ? Number(year) : undefined }} className={linkCls}>
+        {def.slug === "geral" && year !== ALL_TIME ? (
+          <Link
+            to="/estatisticas/ano"
+            search={{ ano: year && year !== ALL_TIME ? Number(year) : undefined }}
+            className={linkCls}
+          >
             Ver classificação completa →
           </Link>
         ) : def.slug === "destaque" ? (
@@ -292,7 +416,7 @@ function RankingCard({
           <Link
             to="/rankings/$metric"
             params={{ metric: def.slug }}
-            search={def.scope === "year" && year ? { ano: Number(year) } : {}}
+            search={year ? { periodo: year } : {}}
             className={linkCls}
           >
             Ver classificação completa →

@@ -16,6 +16,7 @@ export const periodQueryKeys = {
   data: (kind: PeriodKind, key: string | undefined) => ["dea", "period", kind, key] as const,
   rankingsYear: (year: string | undefined) => ["dea", "rankings", "year", year] as const,
   rankingsHistory: () => ["dea", "rankings", "history"] as const,
+  rankingsAllTime: () => ["dea", "rankings", "all-time"] as const,
   rankingsHumiliations: () => ["dea", "rankings", "humiliations"] as const,
   rankingsMapKd: () => ["dea", "rankings", "map-kd"] as const,
   overview: () => ["overview"] as const,
