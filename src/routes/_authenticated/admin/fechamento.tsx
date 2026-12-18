@@ -71,6 +71,7 @@ function AdminClosurePage() {
     enabled: Boolean(selectedId),
     retry: false,
   });
+  const recapStale = Boolean(recap.data?.recap && !recap.data.valid);
 
   async function handleGenerateRecap() {
     if (!selectedId) return;
@@ -259,9 +260,12 @@ function AdminClosurePage() {
                   Uma narrativa será criada com base nos dados consolidados desta noite, incluindo destaques,
                   dominações, humilhações, desempenho dos jogadores e acontecimentos relevantes.
                 </p>
-                <Button onClick={handleGenerateRecap} disabled={generating}>
+                <Button onClick={handleGenerateRecap} disabled={generating || s.status === "closed"}>
                   {generating ? "Gerando..." : "Gerar Resenha"}
                 </Button>
+                {s.status === "closed" && (
+                  <p className="text-[11px] text-slate-500">Reabra a noite para gerar a resenha.</p>
+                )}
               </div>
             )}
           </div>
@@ -310,11 +314,18 @@ function AdminClosurePage() {
                   <input type="checkbox" checked={checked} onChange={(e) => setChecked(e.target.checked)} />
                   Confirmo que revisei os dados desta noite.
                 </label>
-                <Button onClick={handleClose} disabled={!checked || running || !recap.data?.valid}>
+                <Button onClick={handleClose} disabled={!checked || running || recap.isPending || recapStale}>
                   {running ? "Fechando..." : "Aprovar e Fechar Noite"}
                 </Button>
-                {!recap.data?.valid && (
-                  <p className="text-[11px] text-amber-300">Gere a Resenha da Noite para liberar o fechamento.</p>
+                {recapStale && (
+                  <p className="text-[11px] text-amber-300">
+                    A resenha está desatualizada. Gere a resenha novamente para liberar o fechamento.
+                  </p>
+                )}
+                {!recap.isPending && !recap.data?.recap && (
+                  <p className="text-[11px] text-slate-500">
+                    A resenha é opcional: a noite pode ser fechada sem ela.
+                  </p>
                 )}
                 {s.closure?.reopened_at && (
                   <p className="text-[11px] text-slate-500">
