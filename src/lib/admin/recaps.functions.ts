@@ -182,67 +182,58 @@ export async function collectRecapFacts(
   });
 }
 
-/** Chama o gerador de texto (Lovable AI) no servidor. */
+/** Modelo da Anthropic usado para escrever a Resenha da Noite. */
+const RECAP_MODEL = "claude-opus-5-5";
+
+/**
+ * Chama a API da Anthropic (Claude) no servidor para escrever a resenha.
+ *
+ * A chave fica só no servidor, em `ANTHROPIC_API_KEY` (segredo do projeto).
+ * O fallback do lado do servidor está ligado: se o modelo principal recusar
+ * o pedido, a própria API tenta outro modelo, sem código extra aqui.
+ */
 async function generateRecapText(facts: RecapFacts): Promise<string> {
-  const apiKey = process.env["LOVABLE_API_KEY"];
-  if (!apiKey) throw new Error("O gerador de texto não está configurado (LOVABLE_API_KEY).");
+  const apiKey = process.env["ANTHROPIC_API_KEY"];
+  if (!apiKey) throw new Error("O gerador de texto não está configurado (ANTHROPIC_API_KEY).");
 
-  const res = await fetch("https://ai.gateway.lovable.dev/v1/responses", {
-    method: "POST",
-    headers: {
-      "Content-Type": "application/json",
-      "Lovable-API-Key": apiKey,
-      "X-Lovable-AIG-SDK": "fetch",
-    },
-    body: JSON.stringify({
-      model: "openai/gpt-6-astra",
-      instructions: RECAP_SYSTEM_PROMPT,
-      input: buildRecapPrompt(facts),
-      stream: true,
-      reasoning: { effort: "low", summary: "auto" },
-      include: ["reasoning.encrypted_content"],
-    }),
-  });
+  const { default: Anthropic } = await import("@anthropic-ai/sdk");
+  const client = new Anthropic({ apiKey });
 
-  if (!res.ok || !res.body) {
-    const detail = await res.text().catch(() => "");
-    if (res.status === 402)
-      throw new Error("Créditos de IA insuficientes para gerar a resenha.");
-    if (res.status === 429)
+  let message;
+  try {
+    message = await client.beta.messages.create({
+      model: RECAP_MODEL,
+      max_tokens: 16000,
+      betas: ["server-side-fallback-2026-07-01"],
+      fallbacks: "default",
+      output_config: { effort: "medium" },
+      system: RECAP_SYSTEM_PROMPT,
+      messages: [{ role: "user", content: buildRecapPrompt(facts) }],
+    });
+  } catch (err) {
+    if (err instanceof Anthropic.AuthenticationError)
+      throw new Error("A chave ANTHROPIC_API_KEY foi recusada. Confira o segredo do projeto.");
+    if (err instanceof Anthropic.RateLimitError)
       throw new Error("Muitas solicitações ao gerador de texto. Tente novamente em instantes.");
-    throw new Error(`Falha ao gerar a resenha (${res.status}). ${detail.slice(0, 300)}`);
-  }
-
-  const reader = res.body.getReader();
-  const decoder = new TextDecoder();
-  let buffer = "";
-  let text = "";
-  while (true) {
-    const { done, value } = await reader.read();
-    if (done) break;
-    buffer += decoder.decode(value, { stream: true });
-    const parts = buffer.split("\n\n");
-    buffer = parts.pop() ?? "";
-    for (const part of parts) {
-      for (const line of part.split("\n")) {
-        if (!line.startsWith("data:")) continue;
-        const payload = line.slice(5).trim();
-        if (!payload || payload === "[DONE]") continue;
-        try {
-          const evt = JSON.parse(payload);
-          if (evt.type === "response.output_text.delta" && typeof evt.delta === "string")
-            text += evt.delta;
-          else if (evt.type === "response.completed" && !text)
-            text = evt.response?.output_text ?? "";
-        } catch {
-          /* fragmento SSE não-JSON: ignorado */
-        }
-      }
+    if (err instanceof Anthropic.APIError) {
+      if (err.status === 402 || /credit|billing/i.test(err.message))
+        throw new Error("Créditos insuficientes na conta da Anthropic para gerar a resenha.");
+      throw new Error(`Falha ao gerar a resenha (${err.status ?? "rede"}). ${err.message.slice(0, 300)}`);
     }
+    throw err;
   }
 
-  const content = text.trim();
+  if (message.stop_reason === "refusal")
+    throw new Error("O gerador recusou escrever esta resenha. Tente gerar novamente.");
+
+  const content = message.content
+    .filter((block) => block.type === "text")
+    .map((block) => block.text)
+    .join("")
+    .trim();
   if (!content) throw new Error("O gerador não retornou texto. Tente gerar novamente.");
+  if (message.stop_reason === "max_tokens")
+    throw new Error("A resenha ficou longa demais e foi cortada. Tente gerar novamente.");
   return content;
 }
 
