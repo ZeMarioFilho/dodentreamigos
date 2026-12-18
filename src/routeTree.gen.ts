@@ -19,6 +19,7 @@ import { Route as ConquistasIndexRouteImport } from './routes/conquistas/index'
 import { Route as EstatisticasIndexRouteImport } from './routes/estatisticas/index'
 import { Route as EstatisticasAnoRouteImport } from './routes/estatisticas/ano'
 import { Route as EstatisticasArmasRouteImport } from './routes/estatisticas/armas'
+import { Route as EstatisticasComoFuncionaRouteImport } from './routes/estatisticas/como-funciona'
 import { Route as EstatisticasDiaRouteImport } from './routes/estatisticas/dia'
 import { Route as EstatisticasDuplasRouteImport } from './routes/estatisticas/duplas'
 import { Route as EstatisticasJogadoresRouteImport } from './routes/estatisticas/jogadores'
@@ -97,6 +98,12 @@ const EstatisticasArmasRoute = EstatisticasArmasRouteImport.update({
   path: '/armas',
   getParentRoute: () => EstatisticasRoute,
 } as any)
+const EstatisticasComoFuncionaRoute =
+  EstatisticasComoFuncionaRouteImport.update({
+    id: '/como-funciona',
+    path: '/como-funciona',
+    getParentRoute: () => EstatisticasRoute,
+  } as any)
 const EstatisticasDiaRoute = EstatisticasDiaRouteImport.update({
   id: '/dia',
   path: '/dia',
@@ -256,6 +263,7 @@ export interface FileRoutesByFullPath {
   '/admin': typeof AuthenticatedAdminRouteRouteWithChildren
   '/estatisticas/ano': typeof EstatisticasAnoRoute
   '/estatisticas/armas': typeof EstatisticasArmasRoute
+  '/estatisticas/como-funciona': typeof EstatisticasComoFuncionaRoute
   '/estatisticas/dia': typeof EstatisticasDiaRoute
   '/estatisticas/duplas': typeof EstatisticasDuplasRoute
   '/estatisticas/jogadores': typeof EstatisticasJogadoresRoute
@@ -292,6 +300,7 @@ export interface FileRoutesByTo {
   '/auth': typeof AuthRoute
   '/estatisticas/ano': typeof EstatisticasAnoRoute
   '/estatisticas/armas': typeof EstatisticasArmasRoute
+  '/estatisticas/como-funciona': typeof EstatisticasComoFuncionaRoute
   '/estatisticas/dia': typeof EstatisticasDiaRoute
   '/estatisticas/duplas': typeof EstatisticasDuplasRoute
   '/estatisticas/jogadores': typeof EstatisticasJogadoresRoute
@@ -333,6 +342,7 @@ export interface FileRoutesById {
   '/_authenticated/admin': typeof AuthenticatedAdminRouteRouteWithChildren
   '/estatisticas/ano': typeof EstatisticasAnoRoute
   '/estatisticas/armas': typeof EstatisticasArmasRoute
+  '/estatisticas/como-funciona': typeof EstatisticasComoFuncionaRoute
   '/estatisticas/dia': typeof EstatisticasDiaRoute
   '/estatisticas/duplas': typeof EstatisticasDuplasRoute
   '/estatisticas/jogadores': typeof EstatisticasJogadoresRoute
@@ -374,6 +384,7 @@ export interface FileRouteTypes {
     | '/admin'
     | '/estatisticas/ano'
     | '/estatisticas/armas'
+    | '/estatisticas/como-funciona'
     | '/estatisticas/dia'
     | '/estatisticas/duplas'
     | '/estatisticas/jogadores'
@@ -410,6 +421,7 @@ export interface FileRouteTypes {
     | '/auth'
     | '/estatisticas/ano'
     | '/estatisticas/armas'
+    | '/estatisticas/como-funciona'
     | '/estatisticas/dia'
     | '/estatisticas/duplas'
     | '/estatisticas/jogadores'
@@ -450,6 +462,7 @@ export interface FileRouteTypes {
     | '/_authenticated/admin'
     | '/estatisticas/ano'
     | '/estatisticas/armas'
+    | '/estatisticas/como-funciona'
     | '/estatisticas/dia'
     | '/estatisticas/duplas'
     | '/estatisticas/jogadores'
@@ -564,6 +577,13 @@ declare module '@tanstack/react-router' {
       path: '/armas'
       fullPath: '/estatisticas/armas'
       preLoaderRoute: typeof EstatisticasArmasRouteImport
+      parentRoute: typeof EstatisticasRoute
+    }
+    '/estatisticas/como-funciona': {
+      id: '/estatisticas/como-funciona'
+      path: '/como-funciona'
+      fullPath: '/estatisticas/como-funciona'
+      preLoaderRoute: typeof EstatisticasComoFuncionaRouteImport
       parentRoute: typeof EstatisticasRoute
     }
     '/estatisticas/dia': {
@@ -842,6 +862,7 @@ const RankingsRouteRouteWithChildren = RankingsRouteRoute._addFileChildren(
 interface EstatisticasRouteChildren {
   EstatisticasAnoRoute: typeof EstatisticasAnoRoute
   EstatisticasArmasRoute: typeof EstatisticasArmasRoute
+  EstatisticasComoFuncionaRoute: typeof EstatisticasComoFuncionaRoute
   EstatisticasDiaRoute: typeof EstatisticasDiaRoute
   EstatisticasDuplasRoute: typeof EstatisticasDuplasRoute
   EstatisticasJogadoresRoute: typeof EstatisticasJogadoresRoute
@@ -855,6 +876,7 @@ interface EstatisticasRouteChildren {
 const EstatisticasRouteChildren: EstatisticasRouteChildren = {
   EstatisticasAnoRoute: EstatisticasAnoRoute,
   EstatisticasArmasRoute: EstatisticasArmasRoute,
+  EstatisticasComoFuncionaRoute: EstatisticasComoFuncionaRoute,
   EstatisticasDiaRoute: EstatisticasDiaRoute,
   EstatisticasDuplasRoute: EstatisticasDuplasRoute,
   EstatisticasJogadoresRoute: EstatisticasJogadoresRoute,
