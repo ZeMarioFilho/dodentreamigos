@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { monthlyPending, operationalDate, publicChampionPeriod, requireClosedNight, type MonthlyNightValidation } from "./integrity";
+import { monthlyPending, operationalDate, publicChampionPeriod, requireClosedNight, resolveNightDate, type MonthlyNightValidation } from "./integrity";
 
 const night: MonthlyNightValidation = { id: "night", date: "2026-08-01", rounds: 3, closed: true, complete: true, versions: ["DEA-STATS-1.0"], running: false, humiliationFacts: true };
 describe("Etapa 2 — regras aprovadas", () => {
@@ -18,4 +18,18 @@ describe("Etapa 2 — regras aprovadas", () => {
   it("bloqueia publicação de origens incompletas", () => expect(monthlyPending([{ ...night, complete: false }], "DEA-STATS-1.0")[0]?.issues).toContain("Estatísticas incompletas ou desatualizadas"));
   it("bloqueia operação em andamento", () => expect(monthlyPending([{ ...night, running: true }], "DEA-STATS-1.0")[0]?.issues).toContain("Operação administrativa em andamento"));
   it("não usa eventos brutos para suprir fatos mensais ausentes", () => expect(monthlyPending([{ ...night, humiliationFacts: false }], "DEA-STATS-1.0")[0]?.issues).toContain("Fatos diários de humilhações aguardam captura aprovada"));
+});
+describe("resolveNightDate", () => {
+  it("a data escolhida pelo admin prevalece sobre o log", () => {
+    expect(resolveNightDate("2026-11-20", "2026-11-21T00:10:00-03:00")).toBe("2026-11-20");
+  });
+  it("sem data escolhida, usa a data local do primeiro registro", () => {
+    expect(resolveNightDate(undefined, "2026-11-20T20:35:00-03:00")).toBe("2026-11-20");
+  });
+  it("sem data e sem horário no log, exige a data", () => {
+    expect(() => resolveNightDate("", undefined)).toThrow("Informe a data da noite");
+  });
+  it("recusa data inválida", () => {
+    expect(() => resolveNightDate("2026-13-40", undefined)).toThrow("Data da noite inválida");
+  });
 });

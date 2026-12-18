@@ -18,6 +18,7 @@ import {
 import { AdminPageHeader } from "@/components/admin/AdminPageHeader";
 import { AdminCard, AdminMetric } from "@/components/admin/AdminCard";
 import { Button } from "@/components/ui/button";
+import { NightDateField } from "@/components/admin/NightDateField";
 
 export const Route = createFileRoute("/_authenticated/admin/importacao-lote")({
   head: () => ({ meta: [
@@ -49,6 +50,7 @@ function BatchImportPage() {
   const [current, setCurrent] = useState<number | null>(null);
   const [results, setResults] = useState<PairRunResult[]>([]);
   const [done, setDone] = useState(false);
+  const [gameDate, setGameDate] = useState("");
 
   async function handleSelection(list: FileList | null) {
     setResults([]);
@@ -103,7 +105,7 @@ function BatchImportPage() {
         try {
           const read = async (f: File, hash: string) => ({ filename: f.name, content: await f.text(), fileHash: hash, fileSize: f.size });
           const [fa, fb] = await Promise.all([read(p.a.ref.file, p.a.ref.hash), read(p.b.ref.file, p.b.ref.hash)]);
-          const res: any = await importFn({ data: { fileA: fa, fileB: fb } });
+          const res: any = await importFn({ data: { fileA: fa, fileB: fb, gameDate: gameDate || undefined } });
           const status = mapImporterStatus(res?.status);
           const errMsg = status === "error" ? res?.error || res?.rebuildError || res?.fileA?.error || res?.fileB?.error || "Falha parcial no par." : undefined;
           r = { index: p.index, status, error: errMsg };
@@ -156,6 +158,9 @@ function BatchImportPage() {
           )}
         </div>
         {loadError && <p className="mt-3 text-sm text-red-400">{loadError}</p>}
+        <div className="mt-4 max-w-sm">
+          <NightDateField value={gameDate} onChange={setGameDate} disabled={running} />
+        </div>
       </AdminCard>
 
       {analysis && (
