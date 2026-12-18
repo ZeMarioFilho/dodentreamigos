@@ -47,3 +47,10 @@ export const getPublicPeriodRefs = createServerFn({ method: "GET" })
     const { fetchPeriodRefs } = await import("./period.queries");
     return fetchPeriodRefs(data.kind, client);
   });
+
+/** Classificação oficial de todo o histórico (Rankings → Histórico completo). */
+export const getPublicAllTimeRanking = createServerFn({ method: "GET" }).handler(async () => {
+  const client = await publicReadClient();
+  const { fetchAllTimePlayerRows } = await import("./period.queries");
+  return fetchAllTimePlayerRows(client);
+});

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { buildHistoryRanking, buildLeadersRanking, buildMonthlyChampions, buildYearRanking, formatRankingValue, rankingsOf, recentMonths, sectionFromPath, RANKINGS, RANKING_SECTIONS, type NightRow, type YearRow } from "./rankings.rules";
+import { ALL_TIME, filterByPeriod, rankingPeriodLabel, buildHistoryRanking, buildLeadersRanking, buildMonthlyChampions, buildYearRanking, formatRankingValue, rankingsOf, recentMonths, sectionFromPath, RANKINGS, RANKING_SECTIONS, type NightRow, type YearRow } from "./rankings.rules";
 
 const id = (name: string) => ({ name, secondary: null, avatarUrl: null, since: null });
 const y = (p: string, o: Partial<YearRow> = {}): YearRow => ({
@@ -167,5 +167,31 @@ describe("Melhores K/D por Mapa", () => {
     const full = buildMapKdRanking(many);
     expect(full.slice(0, 5)).toEqual(buildMapKdRanking(many).slice(0, 5));
     expect(full).toHaveLength(8);
+  });
+});
+
+describe("Período único dos Rankings", () => {
+  it("ano filtra noites e humilhações pela data da noite; histórico mantém tudo", () => {
+    const nights = [
+      n("s25", "A", { game_date: "2025-12-10", victory: 3 }),
+      n("s26", "A", { game_date: "2026-01-05", victory: 1 }),
+      n("s26", "B", { game_date: "2026-01-05", victory: 2 }),
+    ];
+    const hum = [
+      { player_id: "A", target_player_id: "B", game_session_id: "s25" },
+      { player_id: "B", target_player_id: "A", game_session_id: "s26" },
+      { player_id: "B", target_player_id: "A", game_session_id: null },
+    ];
+    const y26 = filterByPeriod("2026", nights, hum);
+    expect(y26.nights.map((r) => r.game_session_id)).toEqual(["s26", "s26"]);
+    expect(y26.hum).toHaveLength(1);
+    expect(buildHistoryRanking("humilhou", y26.nights, y26.hum).map((e) => [e.name, e.value])).toEqual([["B", 1]]);
+    const all = filterByPeriod(ALL_TIME, nights, hum);
+    expect(all.nights).toHaveLength(3);
+    expect(all.hum).toHaveLength(3);
+  });
+  it("rótulo do período", () => {
+    expect(rankingPeriodLabel("2026")).toBe("Ano 2026");
+    expect(rankingPeriodLabel(ALL_TIME)).toBe("Histórico completo");
   });
 });
