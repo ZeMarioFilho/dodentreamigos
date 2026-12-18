@@ -187,7 +187,7 @@ function PeriodReport({ data }: { data: PeriodData }) {
       <Podium
         eyebrow={month ? "Estatísticas · Por Mês" : "Estatísticas · Por Ano"}
         label={month ? podiumMonthLabel(data.period.key) : data.period.key}
-        items={podiumTop(data.players, PODIUM_SIZE[data.kind], (_, i) => i + 1).map(({ row, position }) => ({
+        items={podiumTop(data.players, PODIUM_SIZE[data.kind], (p) => p.position).map(({ row, position }) => ({
           row: { ...row, points: row.ranking_points },
           position,
         }))}
@@ -224,15 +224,15 @@ function PeriodReport({ data }: { data: PeriodData }) {
           rows={data.players}
           rowKey={(p) => p.player_id}
           identity={(p) => p.identity}
-          position={(_, i) => i + 1}
+          position={(p) => p.position}
           columns={columns}
           annotation={(p) =>
             absoluteTies.has(p.player_id) ? (
               <span
                 className="block mt-0.5 text-[9px] font-mono uppercase tracking-widest text-sand"
-                title="Empate absoluto: todos os critérios oficiais iguais. A ordem de apresentação segue a sequência oficial do montador, sem critério adicional."
+                title="Empate: Pontos, Vitórias + Vitórias Bônus, Bandeiras + Bloqueios, Matou e K/D iguais. Os jogadores dividem a mesma posição."
               >
-                [Empate absoluto]
+                [Empate]
               </span>
             ) : null
           }

@@ -61,36 +61,32 @@ describe("1. paridade entre consulta pública e agregador diário por período",
   });
 });
 
-describe("2. empates numéricos e absolutos", () => {
-  it("empate numérico é decidido pelo nickname (localeCompare)", () => {
-    const a = { period_score: 100, ranking_points: 5, score: 20, captures: 1, kd: 2, nickname: "Alfa" };
-    const b = { ...a, nickname: "Zulu" };
-    expect(compareOfficialRanking(a, b)).toBeLessThan(0);
-    expect(compareOfficialRanking(b, a)).toBeGreaterThan(0);
+describe("2. empates", () => {
+  const row = { ranking_points: 5, victory: 3, victory_bonus: 1, captures: 2, capblocks: 1, kills: 10, kd: 2 };
+
+  it("nome não desempata: cinco critérios iguais retornam zero", () => {
+    expect(compareOfficialRanking({ ...row }, { ...row })).toBe(0);
   });
 
-  it("empate absoluto retorna zero e o sort estável preserva a ordem de entrada", () => {
-    const a = { period_score: 100, ranking_points: 5, score: 20, captures: 1, kd: 2, nickname: "Mesmo" };
-    const b = { ...a };
-    expect(compareOfficialRanking(a, b)).toBe(0);
-    const input = [
-      { ...a, player_id: "primeiro" },
-      { ...b, player_id: "segundo" },
-      { ...a, player_id: "terceiro", period_score: 50 },
-    ];
-    const sorted = [...input].sort(compareOfficialRanking);
-    expect(sorted.map((r) => r.player_id)).toEqual(["primeiro", "segundo", "terceiro"]);
-  });
-
-  it("findAbsoluteTies marca apenas empates absolutos, não empates numéricos", () => {
+  it("findAbsoluteTies marca quem divide a posição", () => {
     const rows = [
-      { player_id: "p1", period_score: 100, ranking_points: 5, score: 20, captures: 1, kd: 2, nickname: "Alfa" },
-      { player_id: "p2", period_score: 100, ranking_points: 5, score: 20, captures: 1, kd: 2, nickname: "Bravo" },
-      { player_id: "p3", period_score: 90, ranking_points: 4, score: 10, captures: 0, kd: 1, nickname: "Igual" },
-      { player_id: "p4", period_score: 90, ranking_points: 4, score: 10, captures: 0, kd: 1, nickname: "Igual" },
+      { ...row, player_id: "p1" },
+      { ...row, player_id: "p2", kills: 9 },
+      { ...row, player_id: "p3", ranking_points: 4 },
+      { ...row, player_id: "p4", ranking_points: 4 },
     ];
-    const ties = findAbsoluteTies(rows);
-    expect([...ties].sort()).toEqual(["p3", "p4"]);
+    expect([...findAbsoluteTies(rows)].sort()).toEqual(["p3", "p4"]);
+  });
+
+  it("o montador devolve posições compartilhadas", async () => {
+    const stats = [
+      { id: "1", game_session_id: "night", player_id: "z", team: "total", ...base, players: { nickname: "Zulu" } },
+      { id: "2", game_session_id: "night", player_id: "a", team: "total", ...base, players: { nickname: "Alfa" } },
+      { id: "3", game_session_id: "night", player_id: "m", team: "total", ...base, ranking_points: 9, players: { nickname: "Mike" } },
+    ];
+    const data = await fetchPeriodData("month", "2030-01", fakeClient(dailyTables(stats)) as any);
+    expect(data?.players.map((p) => [p.player_id, p.position])).toEqual([["m", 1], ["a", 2], ["z", 2]]);
+    expect([...(data?.absoluteTiePlayerIds ?? [])].sort()).toEqual(["a", "z"]);
   });
 });
 
@@ -107,8 +103,8 @@ describe("3. nicknames Unicode", () => {
   });
 
   it("o comparador é consistente (antisimétrico) para pares Unicode", () => {
-    const a = { period_score: 1, ranking_points: 1, score: 1, captures: 1, kd: 1, nickname: "Éder" };
-    const b = { ...a, nickname: "Eder" };
+    const a = { ranking_points: 1, victory: 1, victory_bonus: 0, captures: 1, capblocks: 0, kills: 1, kd: 1 };
+    const b = { ...a, kills: 2 };
     const ab = compareOfficialRanking(a, b);
     const ba = compareOfficialRanking(b, a);
     expect(Math.sign(ab)).toBe(-Math.sign(ba));

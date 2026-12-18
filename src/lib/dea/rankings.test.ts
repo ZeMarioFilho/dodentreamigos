@@ -3,7 +3,7 @@ import { buildHistoryRanking, buildLeadersRanking, buildMonthlyChampions, buildY
 
 const id = (name: string) => ({ name, secondary: null, avatarUrl: null, since: null });
 const y = (p: string, o: Partial<YearRow> = {}): YearRow => ({
-  player_id: p, nickname: p, identity: id(p), period_score: 0, ranking_points: 0, captures: 0, capblocks: 0, kills: 0, deaths: 0,
+  player_id: p, nickname: p, identity: id(p), position: 1, ranking_points: 0, captures: 0, capblocks: 0, kills: 0, deaths: 0,
   team_kills: 0, victory: 0, victory_bonus: 0, conquests: 0, ...o,
 });
 const n = (s: string, p: string, o: Partial<NightRow> = {}): NightRow => ({
@@ -79,15 +79,15 @@ describe("Rankings", () => {
     expect(buildLeadersRanking(rows, months).map((e) => [e.name, e.value, e.position])).toEqual([["A", 2, 1], ["B", 1, 2]]);
     expect(buildLeadersRanking(rows, ["2026-10"]).map((e) => [e.name, e.position])).toEqual([["A", 1], ["B", 1]]);
   });
-  it("Ranking Geral preserva a ordem do Por Ano com posições sequenciais", () => {
-    const r = buildYearRanking("geral", [y("B", { period_score: 5 }), y("A", { period_score: 5 })]);
-    expect(r.map((e) => [e.name, e.position])).toEqual([["B", 1], ["A", 2]]);
+  it("Ranking Geral preserva a ordem e as posições (com empates) do Por Ano", () => {
+    const r = buildYearRanking("geral", [y("B", { position: 1 }), y("A", { position: 1 }), y("C", { position: 3 })]);
+    expect(r.map((e) => [e.name, e.position])).toEqual([["B", 1], ["A", 1], ["C", 3]]);
   });
   it("Ranking Geral exibe Pontos, não Pontuação, sem reordenar empates em Pontos", () => {
     const r = buildYearRanking("geral", [
-      y("B", { period_score: 14857618, ranking_points: 145 }),
-      y("A", { period_score: 14500100, ranking_points: 145 }),
-      y("C", { period_score: 10166421, ranking_points: 99 }),
+      y("B", { position: 1, ranking_points: 145 }),
+      y("A", { position: 2, ranking_points: 145 }),
+      y("C", { position: 3, ranking_points: 99 }),
     ]);
     expect(r.map((e) => [e.name, e.value, e.position])).toEqual([
       ["B", 145, 1], ["A", 145, 2], ["C", 99, 3],
@@ -126,8 +126,8 @@ describe("Rankings", () => {
   it("Campeões preservam o primeiro da classificação e o estado legado do mês atual e anteriores", () => {
     const months = recentMonths(new Date(2026, 9, 13));
     const r = buildMonthlyChampions(months, {
-      "2026-10": [y("Flávio", { ranking_points: 20 }), y("Zé", { ranking_points: 25 })],
-      "2026-09": [y("Zé", { ranking_points: 40 }), y("Ricardo", { ranking_points: 40 })],
+      "2026-10": [y("Flávio", { ranking_points: 20 }), y("Zé", { ranking_points: 25, position: 2 })],
+      "2026-09": [y("Zé", { ranking_points: 40 }), y("Ricardo", { ranking_points: 40, position: 2 })],
       "2026-08": [y("Zé", { ranking_points: 30 })],
       "2026-07": null,
     });

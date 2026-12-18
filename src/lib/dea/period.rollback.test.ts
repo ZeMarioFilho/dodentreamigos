@@ -61,7 +61,10 @@ describe("rollback mensal: comportamento comprovado da base 326321e", () => {
     expect(restored).not.toBeNull();
     if (!restored) throw new Error("Expected a consolidated period");
     const { absoluteTiePlayerIds, ...comparable } = restored;
-    expect(comparable).toEqual(historical);
+    // Única diferença intencional: period_score (soma ponderada) deu lugar à posição oficial.
+    const strip = <T extends { players: object[] }>(d: T, field: string) => ({ ...d, players: d.players.map(p => Object.fromEntries(Object.entries(p).filter(([k]) => k !== field))) });
+    expect(strip(comparable, "position")).toEqual(strip(historical!, "period_score"));
+    expect(restored.players.map(player => player.position)).toEqual([1, 2]);
     expect(absoluteTiePlayerIds).toEqual([]);
     expect(restored.players.map(player => [player.player_id, player.ranking_points])).toEqual([["Alfa", 14], ["Bravo", 8]]);
     expect(restored.totals).toMatchObject({ nights: 2, players: 2, kills: 35, captures: 9 });
