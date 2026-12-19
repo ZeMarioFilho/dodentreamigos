@@ -51,7 +51,9 @@ export const Route = createFileRoute("/estatisticas/jogadores/$id")({
       { title: "Ficha do jogador | DEA — DOD Entre Amigos" },
       { name: "description", content: "Estatísticas completas de um jogador do DEA: armas, mapas, parceiros, rivais e recordes." },
       { property: "og:title", content: "Ficha do jogador | DEA — DOD Entre Amigos" },
+      { property: "og:description", content: "Estatísticas completas de um jogador do DEA: armas, mapas, parceiros, rivais e recordes." },
       { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary" },
     ],
   }),
 });
@@ -121,7 +123,7 @@ function PlayerView({
       <Hero identity={player.identity} bio={player.bio} p={p} />
       <KpiGrid p={p} />
       <Records p={p} />
-      <div className="grid gap-6 xl:grid-cols-2">
+      <div className="grid items-start gap-6 xl:grid-cols-2">
         <Positions p={p} />
         <Sides p={p} />
       </div>
@@ -148,47 +150,94 @@ function PlayerView({
 function Hero({ identity, bio, p }: { identity: PlayerIdentityView; bio: string | null; p: PlayerProfile }) {
   const [broken, setBroken] = useState(false);
   const t = p.totals;
+  const rank = p.ranks?.points;
+  const totalPlayers = p.ranks?.total_players;
+
   return (
-    <section className="relative overflow-hidden bg-stats-panel border border-border/80 rounded-sm p-5 sm:p-8 military-grid">
-      <div className="flex flex-col sm:flex-row sm:items-center gap-5 sm:gap-8">
-        {identity.avatarUrl && !broken ? (
-          <img
-            src={identity.avatarUrl}
-            alt={identity.name}
-            onError={() => setBroken(true)}
-            className="w-28 h-28 sm:w-36 sm:h-36 shrink-0 rounded-sm object-cover bg-coal border-2 border-sand/60"
-          />
-        ) : (
-          <span className="w-28 h-28 sm:w-36 sm:h-36 shrink-0 rounded-sm bg-military-green/20 grid place-items-center border-2 border-sand/40">
-            <User className="w-14 h-14 text-military-green opacity-50" />
-          </span>
-        )}
-        <div className="min-w-0 flex-1">
-          <div className="flex items-center gap-2 mb-1">
-            <Shield className="w-4 h-4 text-heat-bad" />
-            <span className="text-xs font-mono text-heat-bad uppercase tracking-widest">Ficha do jogador</span>
-          </div>
-          <h1 className="text-5xl sm:text-6xl leading-none truncate">{identity.name}</h1>
-          <div className="mt-2 flex flex-wrap gap-x-4 gap-y-1 text-xs font-mono text-muted-foreground uppercase tracking-widest">
-            {identity.secondary && <span>{identity.secondary}</span>}
-            {identity.since && <span>{identity.since}</span>}
-            {t?.first_night && (
-              <span>
-                No ranking de {fmtDate(t.first_night)} a {fmtDate(t.last_night)}
+    <section className="relative overflow-hidden rounded-sm border border-sand/20 bg-stats-panel p-5 military-grid sm:p-8">
+      <div className="pointer-events-none absolute inset-y-0 right-0 w-2/5 bg-linear-to-l from-sand/[0.05] to-transparent" />
+      <div className="relative grid gap-8 xl:grid-cols-[minmax(0,1fr)_minmax(19rem,0.62fr)] xl:items-stretch">
+        <div className="flex min-w-0 flex-col justify-center gap-6 sm:flex-row sm:items-center">
+          <div className="relative shrink-0 self-start sm:self-auto">
+            <div className="absolute -inset-1 border border-sand/20" />
+            {identity.avatarUrl && !broken ? (
+              <img
+                src={identity.avatarUrl}
+                alt={identity.name}
+                width={320}
+                height={320}
+                fetchPriority="high"
+                onError={() => setBroken(true)}
+                className="relative h-32 w-32 rounded-sm border-2 border-sand/60 bg-coal object-cover sm:h-40 sm:w-40"
+              />
+            ) : (
+              <span className="relative grid h-32 w-32 place-items-center rounded-sm border-2 border-sand/40 bg-military-green/20 sm:h-40 sm:w-40">
+                <User className="h-14 w-14 text-sand/50" />
               </span>
             )}
           </div>
-          {bio && <p className="mt-3 text-sm text-muted-foreground italic max-w-3xl">{bio}</p>}
-          <Link
-            to="/estatisticas/confronto"
-            search={{ a: p.player_id, b: "" }}
-            className="mt-4 inline-flex items-center gap-2 border border-border hover:border-sand text-muted-foreground hover:text-sand px-3 py-2 rounded-sm text-[11px] font-mono uppercase tracking-widest"
-          >
-            <Swords className="w-4 h-4" /> Comparar com outro jogador
-          </Link>
+
+          <div className="min-w-0 flex-1">
+            <div className="mb-2 flex items-center gap-2">
+              <Shield className="h-4 w-4 shrink-0 text-heat-bad" />
+              <span className="font-mono text-xs uppercase tracking-widest text-heat-bad">Ficha do jogador</span>
+            </div>
+            <h1 className="break-words text-5xl leading-[0.95] sm:text-6xl xl:text-7xl">{identity.name}</h1>
+
+            {(identity.secondary || identity.since) && (
+              <div className="mt-4 flex flex-wrap gap-2 font-mono text-[10px] uppercase tracking-widest text-sand">
+                {identity.secondary && <span className="border border-border/80 bg-coal/40 px-2.5 py-1.5">{identity.secondary}</span>}
+                {identity.since && <span className="border border-border/80 bg-coal/40 px-2.5 py-1.5">{identity.since}</span>}
+              </div>
+            )}
+            {t?.first_night && (
+              <p className="mt-3 flex items-center gap-2 font-mono text-[10px] uppercase tracking-wider text-muted-foreground">
+                <CalendarDays className="h-3.5 w-3.5 shrink-0" />
+                No ranking de {fmtDate(t.first_night)} a {fmtDate(t.last_night)}
+              </p>
+            )}
+            {bio && <p className="mt-3 max-w-2xl text-sm italic text-muted-foreground">{bio}</p>}
+            <Link
+              to="/estatisticas/confronto"
+              search={{ a: p.player_id, b: "" }}
+              className="mt-5 inline-flex items-center gap-2 rounded-sm border border-sand/50 bg-sand px-3.5 py-2.5 font-mono text-[10px] font-semibold uppercase tracking-widest text-coal transition-colors hover:border-heat-gold hover:bg-heat-gold"
+            >
+              <Swords className="h-4 w-4" /> Comparar com outro jogador
+            </Link>
+          </div>
         </div>
+
+        <aside aria-label="Resumo da carreira" className="flex min-w-0 flex-col justify-between rounded-sm border border-sand/20 bg-coal/60 p-5 shadow-2xl backdrop-blur-sm">
+          <div>
+            <div className="flex items-center justify-between gap-3 font-mono text-[9px] uppercase tracking-[0.2em] text-muted-foreground">
+              <span>Resumo da carreira</span>
+              <Trophy className="h-4 w-4 text-heat-gold" />
+            </div>
+            <div className="mt-4 flex items-end gap-3">
+              <strong className="font-display text-7xl font-normal leading-none text-heat-gold">{rank ? `${rank}º` : "--"}</strong>
+              <span className="pb-1 font-mono text-[10px] uppercase leading-relaxed tracking-wider text-muted-foreground">
+                {totalPlayers ? `de ${totalPlayers} jogadores` : "Classificação geral"}
+                <span className="block text-sand">Ranking de pontos</span>
+              </span>
+            </div>
+          </div>
+          <div className="mt-6 grid grid-cols-3 border-t border-border/80 pt-5">
+            <HeroMetric label="Pontos" value={t ? fmtInt(t.points) : "--"} />
+            <HeroMetric label="Noites" value={t ? fmtInt(t.nights) : "--"} />
+            <HeroMetric label="K/D" value={t ? fmtDec(periodKd(t.kills, t.deaths)) : "--"} />
+          </div>
+        </aside>
       </div>
     </section>
+  );
+}
+
+function HeroMetric({ label, value }: { label: string; value: string }) {
+  return (
+    <div className="min-w-0 border-l border-border/70 pl-3 text-center first:border-l-0 first:pl-0">
+      <div className="truncate font-display text-2xl tabular-nums text-off-white sm:text-3xl">{value}</div>
+      <div className="mt-1 font-mono text-[9px] uppercase tracking-widest text-muted-foreground">{label}</div>
+    </div>
   );
 }
 
@@ -200,14 +249,18 @@ function rankLabel(rank: number | undefined, total: number | undefined) {
 function Kpi({ label, value, rank, total, icon: Icon, tone = SAND }: { label: string; value: ReactNode; rank?: number | undefined; total?: number | undefined; icon: any; tone?: string }) {
   const r = rankLabel(rank, total);
   return (
-    <div className="relative overflow-hidden bg-stats-panel border border-border/80 rounded-sm px-4 py-4">
-      <Icon className="absolute -bottom-2 -right-1 w-12 h-12 opacity-[0.08] text-sand" />
-      <div className="font-display text-3xl xl:text-4xl leading-none tabular-nums" style={{ color: tone }}>
+    <div className="group relative min-h-[8.75rem] overflow-hidden rounded-sm border border-border/80 bg-linear-to-br from-stats-panel to-coal/40 p-4 transition-colors hover:border-sand/40">
+      <div className="flex items-start justify-between gap-3">
+        <div className="min-w-0 font-mono text-[10px] uppercase leading-relaxed tracking-[0.16em] text-muted-foreground">{label}</div>
+        <span className="grid h-8 w-8 shrink-0 place-items-center rounded-sm border border-sand/15 bg-sand/5 text-sand/70">
+          <Icon className="h-4 w-4" />
+        </span>
+      </div>
+      <div className="mt-4 font-display text-3xl leading-none tabular-nums sm:text-4xl" style={{ color: tone }}>
         {value}
       </div>
-      <div className="mt-2 text-[10px] font-mono uppercase tracking-[0.18em] text-muted-foreground">{label}</div>
       {r && (
-        <div className="mt-1 text-[10px] font-mono" style={{ color: rank === 1 ? GOLD : "var(--color-muted-foreground)" }}>
+        <div className="mt-2 font-mono text-[10px]" style={{ color: rank === 1 ? GOLD : "var(--color-muted-foreground)" }}>
           {rank === 1 ? "★ " : ""}
           {r} no DEA
         </div>
@@ -216,27 +269,43 @@ function Kpi({ label, value, rank, total, icon: Icon, tone = SAND }: { label: st
   );
 }
 
+function MetricGroup({ title, description, children }: { title: string; description: string; children: ReactNode }) {
+  return (
+    <section aria-label={title}>
+      <div className="mb-3 flex items-center gap-3">
+        <div className="shrink-0">
+          <h2 className="font-mono text-[11px] font-semibold uppercase tracking-[0.18em] text-sand">{title}</h2>
+          <p className="mt-1 text-xs text-muted-foreground">{description}</p>
+        </div>
+        <div className="h-px min-w-4 flex-1 bg-border/70" />
+      </div>
+      <div className="grid grid-cols-2 gap-3 md:grid-cols-4">{children}</div>
+    </section>
+  );
+}
+
 function KpiGrid({ p }: { p: PlayerProfile }) {
   const t = p.totals;
   const r = p.ranks;
   const n = r?.total_players;
   return (
-    <div className="grid grid-cols-2 md:grid-cols-4 xl:grid-cols-5 gap-3">
-      <Kpi icon={Trophy} label="Pontos" value={fmtInt(t.points)} rank={r?.points} total={n} tone={GOLD} />
-      <Kpi icon={Medal} label="Noites vencidas" value={fmtInt(t.nights_won)} rank={t.nights_won > 0 ? r?.nights_won : undefined} total={n} />
-      <Kpi icon={Award} label="Pódios" value={fmtInt(t.podiums)} />
-      <Kpi icon={CalendarDays} label="Noites jogadas" value={fmtInt(t.nights)} rank={r?.nights} total={n} />
-      <Kpi icon={TrendingUp} label="Posição média" value={t.avg_position == null ? "--" : fmtDec(Number(t.avg_position))} />
-      <Kpi icon={Shield} label="Vitórias" value={fmtInt(t.victory + t.victory_bonus)} rank={r?.vict} total={n} />
-      <Kpi icon={Target} label="% rounds vencidos" value={`${pct(t.rounds_won, t.rounds)}%`} rank={r?.win_rate} total={n} tone={GOOD} />
-      <Kpi icon={Crosshair} label="Kills" value={fmtInt(t.kills)} rank={r?.kills} total={n} />
-      <Kpi icon={Crosshair} label="K/D" value={fmtDec(periodKd(t.kills, t.deaths))} rank={r?.kd} total={n} tone={GOOD} />
-      <Kpi icon={Flag} label="Bandeiras" value={fmtInt(t.captures)} rank={r?.captures} total={n} />
-      <Kpi icon={Shield} label="Bloqueios" value={fmtInt(t.capblocks)} rank={r?.capblocks} total={n} />
-      <Kpi icon={MapIcon} label="Conquistas de mapa" value={fmtInt(t.conquests)} />
-      <Kpi icon={Flame} label="Dominações" value={fmtInt(p.events.dominations)} />
-      <Kpi icon={Skull} label="Fogo amigo" value={fmtInt(t.team_kills)} tone={BAD} />
-      <Kpi icon={Swords} label="Rounds jogados" value={fmtInt(t.rounds)} />
+    <div className="space-y-7">
+      <MetricGroup title="Carreira no DEA" description="Presença, regularidade e resultados acumulados.">
+        <Kpi icon={Medal} label="Noites vencidas" value={fmtInt(t.nights_won)} rank={t.nights_won > 0 ? r?.nights_won : undefined} total={n} />
+        <Kpi icon={Award} label="Pódios" value={fmtInt(t.podiums)} />
+        <Kpi icon={TrendingUp} label="Posição média" value={t.avg_position == null ? "--" : fmtDec(Number(t.avg_position))} />
+        <Kpi icon={Shield} label="Vitórias" value={fmtInt(t.victory + t.victory_bonus)} rank={r?.vict} total={n} />
+      </MetricGroup>
+      <MetricGroup title="Combate e objetivos" description="Produção individual e participação nos rounds.">
+        <Kpi icon={Target} label="% rounds vencidos" value={`${pct(t.rounds_won, t.rounds)}%`} rank={r?.win_rate} total={n} tone={GOOD} />
+        <Kpi icon={Crosshair} label="Kills" value={fmtInt(t.kills)} rank={r?.kills} total={n} />
+        <Kpi icon={Flag} label="Bandeiras" value={fmtInt(t.captures)} rank={r?.captures} total={n} />
+        <Kpi icon={Shield} label="Bloqueios" value={fmtInt(t.capblocks)} rank={r?.capblocks} total={n} />
+        <Kpi icon={MapIcon} label="Conquistas de mapa" value={fmtInt(t.conquests)} />
+        <Kpi icon={Flame} label="Dominações" value={fmtInt(p.events.dominations)} />
+        <Kpi icon={Skull} label="Fogo amigo" value={fmtInt(t.team_kills)} tone={BAD} />
+        <Kpi icon={Swords} label="Rounds jogados" value={fmtInt(t.rounds)} />
+      </MetricGroup>
     </div>
   );
 }
@@ -245,13 +314,13 @@ function KpiGrid({ p }: { p: PlayerProfile }) {
 
 function RecordTile({ label, value, detail, icon: Icon }: { label: string; value: ReactNode; detail?: ReactNode; icon: any }) {
   return (
-    <div className="border border-border/80 bg-coal/40 rounded-sm px-4 py-3 relative overflow-hidden">
-      <Icon className="absolute -bottom-2 -right-1 w-10 h-10 opacity-[0.08] text-sand" />
-      <div className="text-[10px] font-mono uppercase tracking-widest text-muted-foreground">{label}</div>
-      <div className="font-display text-3xl leading-tight tabular-nums" style={{ color: GOLD }}>
+    <div className="relative flex min-h-[7.75rem] flex-col overflow-hidden rounded-sm border border-border/80 bg-linear-to-br from-coal/60 to-stats-panel/30 px-4 py-3 transition-colors hover:border-sand/30">
+      <Icon className="absolute -bottom-2 -right-1 h-10 w-10 text-sand opacity-[0.08]" />
+      <div className="font-mono text-[10px] uppercase leading-relaxed tracking-widest text-muted-foreground">{label}</div>
+      <div className="mt-2 font-display text-3xl leading-tight tabular-nums" style={{ color: GOLD }}>
         {value}
       </div>
-      {detail && <div className="text-[11px] font-mono text-muted-foreground">{detail}</div>}
+      {detail && <div className="mt-auto pt-1 font-mono text-[11px] leading-relaxed text-muted-foreground">{detail}</div>}
     </div>
   );
 }
@@ -384,14 +453,15 @@ function Evolution({ p }: { p: PlayerProfile }) {
       title="Evolução mês a mês"
       subtitle="Como ele foi em cada mês em que jogou."
       actions={
-        <div className="flex flex-wrap gap-1">
+        <div className="flex flex-wrap gap-1 rounded-sm border border-border/80 bg-coal/40 p-1">
           {opts.map((o) => (
             <button
               key={o.k}
               type="button"
+              aria-pressed={metric === o.k}
               onClick={() => setMetric(o.k)}
-              className={`px-2.5 py-1.5 rounded-sm border text-[10px] font-mono uppercase tracking-widest ${
-                metric === o.k ? "border-sand text-sand bg-sand/10" : "border-border text-muted-foreground hover:text-off-white"
+              className={`rounded-sm border px-3 py-2 font-mono text-[10px] uppercase tracking-widest transition-colors ${
+                metric === o.k ? "border-sand/60 bg-sand/10 text-sand" : "border-transparent text-muted-foreground hover:bg-military-green/10 hover:text-off-white"
               }`}
             >
               {o.label}
@@ -474,7 +544,7 @@ function MateTable({ rows, byId, overall, kdOverall }: { rows: RankedMate[]; byI
         </thead>
         <tbody>
           {rows.map((m, i) => (
-            <tr key={m.pid} className="border-b border-border/30">
+            <tr key={m.pid} className="border-b border-border/30 transition-colors hover:bg-military-green/10">
               <td className="py-2 pr-2">
                 <span className="flex items-center gap-2 min-w-0">
                   <span className="font-mono text-muted-foreground w-4">{i + 1}.</span>
@@ -642,7 +712,7 @@ function Weapons({ p, catalog, logSince }: { p: PlayerProfile; catalog: Map<stri
             {shown.map((w) => {
               const bal = w.kills - w.deaths;
               return (
-                <tr key={w.weapon} className="border-b border-border/30">
+                <tr key={w.weapon} className="border-b border-border/30 transition-colors hover:bg-military-green/10">
                   <td className="py-2 pr-2 text-off-white">
                     <WeaponName code={w.weapon} catalog={catalog} />
                   </td>
@@ -782,7 +852,7 @@ function Maps({ p }: { p: PlayerProfile }) {
           </thead>
           <tbody>
             {shown.map((m) => (
-              <tr key={m.map_id} className="border-b border-border/30">
+              <tr key={m.map_id} className="border-b border-border/30 transition-colors hover:bg-military-green/10">
                 <td className="py-2 pr-2 truncate max-w-[12rem]">
                   <Link to="/estatisticas/mapas/$code" params={{ code: m.code }} className="text-off-white hover:text-sand">
                     {resolveMapIdentity(m).name}
@@ -881,7 +951,7 @@ function Nights({ p }: { p: PlayerProfile }) {
           </thead>
           <tbody>
             {shown.map((n) => (
-              <tr key={n.game_session_id} className="border-b border-border/30">
+              <tr key={n.game_session_id} className="border-b border-border/30 transition-colors hover:bg-military-green/10">
                 <td className="py-2">
                   <Link to="/estatisticas/dia" search={{ session: n.game_session_id, data: "" }} className="font-mono text-off-white hover:text-sand">
                     {fmtDate(n.game_date)}
