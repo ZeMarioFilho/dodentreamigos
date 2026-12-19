@@ -186,6 +186,7 @@ export const listWeaponUsage = createServerFn({ method: "GET" })
   });
 
 // ---------- Mapas ----------
+const flagCount = z.number().int().min(0).max(20).nullable();
 export const listMapsAdmin = createServerFn({ method: "GET" })
   .middleware([requireSupabaseAuth])
   .handler(async ({ context }) => {
@@ -193,7 +194,7 @@ export const listMapsAdmin = createServerFn({ method: "GET" })
     return check(
       await db
         .from("maps")
-        .select("id, code, name, dea_name, description, is_active, map_images(id)")
+        .select("*, map_images(id)")
         .order("name"),
       "Falha ao listar mapas",
     ) as any[];
@@ -208,6 +209,13 @@ export const updateMapEditorial = createServerFn({ method: "POST" })
         dea_name: z.string().max(80).nullable(),
         description: optText,
         is_active: z.boolean(),
+        flags_1: flagCount,
+        flags_2: flagCount,
+        flags_3: flagCount,
+        flags_4: flagCount,
+        is_tnt: z.boolean(),
+        is_night: z.boolean(),
+        size: z.union([z.literal(1), z.literal(2), z.literal(3)]).nullable(),
       })
       .parse(d),
   )
@@ -220,6 +228,13 @@ export const updateMapEditorial = createServerFn({ method: "POST" })
           dea_name: emptyToNull(data.dea_name),
           description: emptyToNull(data.description),
           is_active: data.is_active,
+          flags_1: data.flags_1,
+          flags_2: data.flags_2,
+          flags_3: data.flags_3,
+          flags_4: data.flags_4,
+          is_tnt: data.is_tnt,
+          is_night: data.is_night,
+          size: data.size,
         })
         .eq("id", data.id),
       "Falha ao salvar mapa",

@@ -9,7 +9,7 @@ import {
   saveMapImage,
   deleteMapImage,
 } from "@/lib/admin/cadastros.functions";
-import { MAP_IMAGE_TYPES } from "@/lib/admin/cadastros";
+import { MAP_IMAGE_TYPES, MAP_SIZE_LABEL } from "@/lib/admin/cadastros";
 import { AdminPageHeader } from "@/components/admin/AdminPageHeader";
 import { AdminTable, Th, Td, Tr } from "@/components/admin/AdminTable";
 import { StatusBadge } from "@/components/admin/StatusBadge";
@@ -67,6 +67,8 @@ function MapasPage() {
                 <Th>Código</Th>
                 <Th>Nome DOD</Th>
                 <Th>Nome DEA</Th>
+                <Th>Bandeiras</Th>
+                <Th>Tam.</Th>
                 <Th>Imagens</Th>
                 <Th>Status</Th>
                 <Th>Ações</Th>
@@ -78,6 +80,14 @@ function MapasPage() {
                 <Td className="font-mono text-slate-400">{m.code}</Td>
                 <Td>{m.name}</Td>
                 <Td>{m.dea_name || "—"}</Td>
+                <Td className="font-mono text-xs">
+                  {[1, 2, 3, 4].some((n) => m[`flags_${n}`] != null)
+                    ? [1, 2, 3, 4].map((n) => m[`flags_${n}`] ?? 0).join(" / ")
+                    : "—"}
+                  {m.is_tnt && " · TNT"}
+                  {m.is_night && " · Noite"}
+                </Td>
+                <Td>{m.size ?? "—"}</Td>
                 <Td>{m.map_images?.length ?? 0}</Td>
                 <Td>{m.is_active === false ? <StatusBadge>Inativo</StatusBadge> : <StatusBadge tone="success">Ativo</StatusBadge>}</Td>
                 <Td>
@@ -110,6 +120,10 @@ function MapEditor({ map, onClose }: { map: any; onClose: () => void }) {
   const [deaName, setDeaName] = useState(map.dea_name ?? "");
   const [desc, setDesc] = useState(map.description ?? "");
   const [active, setActive] = useState(map.is_active !== false);
+  const [flags, setFlags] = useState<string[]>([1, 2, 3, 4].map((n) => (map[`flags_${n}`] ?? "").toString()));
+  const [tnt, setTnt] = useState(map.is_tnt === true);
+  const [night, setNight] = useState(map.is_night === true);
+  const [size, setSize] = useState<string>(map.size ? String(map.size) : "");
   const [err, setErr] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
 
@@ -117,7 +131,24 @@ function MapEditor({ map, onClose }: { map: any; onClose: () => void }) {
     setBusy(true);
     setErr(null);
     try {
-      await save({ data: { id: map.id, dea_name: deaName, description: desc, is_active: active } });
+      // Bandeiras: campo vazio = não cadastrado; se alguma contagem for preenchida, as vazias viram 0.
+      const anyFlag = flags.some((f) => f.trim() !== "");
+      const flagVal = (f: string) => (anyFlag ? Math.max(0, Number.parseInt(f, 10) || 0) : null);
+      await save({
+        data: {
+          id: map.id,
+          dea_name: deaName,
+          description: desc,
+          is_active: active,
+          flags_1: flagVal(flags[0] ?? ""),
+          flags_2: flagVal(flags[1] ?? ""),
+          flags_3: flagVal(flags[2] ?? ""),
+          flags_4: flagVal(flags[3] ?? ""),
+          is_tnt: tnt,
+          is_night: night,
+          size: size ? (Number(size) as 1 | 2 | 3) : null,
+        },
+      });
       await qc.invalidateQueries({ queryKey: ["admin-maps"] });
       onClose();
     } catch (e: any) {
@@ -133,6 +164,41 @@ function MapEditor({ map, onClose }: { map: any; onClose: () => void }) {
         <div className="space-y-3">
           <ReadOnly label="Código" value={map.code} />
           <ReadOnly label="Nome DOD" value={map.name} />
+          <div className="space-y-1">
+            <span className="text-[11px] uppercase tracking-wider text-slate-400">Bandeiras por valor</span>
+            <div className="grid grid-cols-4 gap-2">
+              {flags.map((f, i) => (
+                <label key={i} className="text-[11px] text-slate-400">
+                  de {i + 1}
+                  <input
+                    type="number"
+                    min={0}
+                    max={20}
+                    className={inputCls}
+                    value={f}
+                    onChange={(e) => setFlags(flags.map((v, j) => (j === i ? e.target.value : v)))}
+                  />
+                </label>
+              ))}
+            </div>
+            <span className="block text-[11px] text-slate-500">Quantas bandeiras de 1, 2, 3 e 4 pontos. Deixe tudo vazio se não souber.</span>
+          </div>
+          <Field label="Tamanho">
+            <select className={inputCls} value={size} onChange={(e) => setSize(e.target.value)}>
+              <option value="">Não informado</option>
+              {[1, 2, 3].map((n) => (
+                <option key={n} value={n}>{n} — {MAP_SIZE_LABEL[n]}</option>
+              ))}
+            </select>
+          </Field>
+          <div className="flex gap-6 text-sm">
+            <label className="flex items-center gap-2">
+              <input type="checkbox" checked={tnt} onChange={(e) => setTnt(e.target.checked)} /> Mapa de TNT
+            </label>
+            <label className="flex items-center gap-2">
+              <input type="checkbox" checked={night} onChange={(e) => setNight(e.target.checked)} /> Mapa à noite
+            </label>
+          </div>
         </div>
         <div className="space-y-3">
           <Field label="Nome DEA" hint="Se vazio, o site usa o nome DOD.">
