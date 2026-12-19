@@ -23,7 +23,8 @@ import { Route as EstatisticasComoFuncionaRouteImport } from './routes/estatisti
 import { Route as EstatisticasConfrontoRouteImport } from './routes/estatisticas/confronto'
 import { Route as EstatisticasDiaRouteImport } from './routes/estatisticas/dia'
 import { Route as EstatisticasDuplasRouteImport } from './routes/estatisticas/duplas'
-import { Route as EstatisticasJogadoresRouteImport } from './routes/estatisticas/jogadores'
+import { Route as EstatisticasJogadoresIndexRouteImport } from './routes/estatisticas/jogadores/index'
+import { Route as EstatisticasJogadoresIdRouteImport } from './routes/estatisticas/jogadores/$id'
 import { Route as EstatisticasMesRouteImport } from './routes/estatisticas/mes'
 import { Route as EstatisticasPartidasRouteImport } from './routes/estatisticas/partidas'
 import { Route as EstatisticasTriosRouteImport } from './routes/estatisticas/trios'
@@ -123,9 +124,15 @@ const EstatisticasDuplasRoute = EstatisticasDuplasRouteImport.update({
   path: '/duplas',
   getParentRoute: () => EstatisticasRoute,
 } as any)
-const EstatisticasJogadoresRoute = EstatisticasJogadoresRouteImport.update({
-  id: '/jogadores',
-  path: '/jogadores',
+const EstatisticasJogadoresIndexRoute =
+  EstatisticasJogadoresIndexRouteImport.update({
+    id: '/jogadores/',
+    path: '/jogadores/',
+    getParentRoute: () => EstatisticasRoute,
+  } as any)
+const EstatisticasJogadoresIdRoute = EstatisticasJogadoresIdRouteImport.update({
+  id: '/jogadores/$id',
+  path: '/jogadores/$id',
   getParentRoute: () => EstatisticasRoute,
 } as any)
 const EstatisticasMesRoute = EstatisticasMesRouteImport.update({
@@ -286,7 +293,8 @@ export interface FileRoutesByFullPath {
   '/estatisticas/confronto': typeof EstatisticasConfrontoRoute
   '/estatisticas/dia': typeof EstatisticasDiaRoute
   '/estatisticas/duplas': typeof EstatisticasDuplasRoute
-  '/estatisticas/jogadores': typeof EstatisticasJogadoresRoute
+  '/estatisticas/jogadores/': typeof EstatisticasJogadoresIndexRoute
+  '/estatisticas/jogadores/$id': typeof EstatisticasJogadoresIdRoute
   '/estatisticas/mes': typeof EstatisticasMesRoute
   '/estatisticas/partidas': typeof EstatisticasPartidasRoute
   '/estatisticas/trios': typeof EstatisticasTriosRoute
@@ -326,7 +334,8 @@ export interface FileRoutesByTo {
   '/estatisticas/confronto': typeof EstatisticasConfrontoRoute
   '/estatisticas/dia': typeof EstatisticasDiaRoute
   '/estatisticas/duplas': typeof EstatisticasDuplasRoute
-  '/estatisticas/jogadores': typeof EstatisticasJogadoresRoute
+  '/estatisticas/jogadores': typeof EstatisticasJogadoresIndexRoute
+  '/estatisticas/jogadores/$id': typeof EstatisticasJogadoresIdRoute
   '/estatisticas/mes': typeof EstatisticasMesRoute
   '/estatisticas/partidas': typeof EstatisticasPartidasRoute
   '/estatisticas/trios': typeof EstatisticasTriosRoute
@@ -371,7 +380,8 @@ export interface FileRoutesById {
   '/estatisticas/confronto': typeof EstatisticasConfrontoRoute
   '/estatisticas/dia': typeof EstatisticasDiaRoute
   '/estatisticas/duplas': typeof EstatisticasDuplasRoute
-  '/estatisticas/jogadores': typeof EstatisticasJogadoresRoute
+  '/estatisticas/jogadores/': typeof EstatisticasJogadoresIndexRoute
+  '/estatisticas/jogadores/$id': typeof EstatisticasJogadoresIdRoute
   '/estatisticas/mes': typeof EstatisticasMesRoute
   '/estatisticas/partidas': typeof EstatisticasPartidasRoute
   '/estatisticas/trios': typeof EstatisticasTriosRoute
@@ -416,7 +426,8 @@ export interface FileRouteTypes {
     | '/estatisticas/confronto'
     | '/estatisticas/dia'
     | '/estatisticas/duplas'
-    | '/estatisticas/jogadores'
+    | '/estatisticas/jogadores/'
+    | '/estatisticas/jogadores/$id'
     | '/estatisticas/mes'
     | '/estatisticas/partidas'
     | '/estatisticas/trios'
@@ -457,6 +468,7 @@ export interface FileRouteTypes {
     | '/estatisticas/dia'
     | '/estatisticas/duplas'
     | '/estatisticas/jogadores'
+    | '/estatisticas/jogadores/$id'
     | '/estatisticas/mes'
     | '/estatisticas/partidas'
     | '/estatisticas/trios'
@@ -500,7 +512,8 @@ export interface FileRouteTypes {
     | '/estatisticas/confronto'
     | '/estatisticas/dia'
     | '/estatisticas/duplas'
-    | '/estatisticas/jogadores'
+    | '/estatisticas/jogadores/'
+    | '/estatisticas/jogadores/$id'
     | '/estatisticas/mes'
     | '/estatisticas/partidas'
     | '/estatisticas/trios'
@@ -645,11 +658,18 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof EstatisticasDuplasRouteImport
       parentRoute: typeof EstatisticasRoute
     }
-    '/estatisticas/jogadores': {
-      id: '/estatisticas/jogadores'
+    '/estatisticas/jogadores/': {
+      id: '/estatisticas/jogadores/'
       path: '/jogadores'
-      fullPath: '/estatisticas/jogadores'
-      preLoaderRoute: typeof EstatisticasJogadoresRouteImport
+      fullPath: '/estatisticas/jogadores/'
+      preLoaderRoute: typeof EstatisticasJogadoresIndexRouteImport
+      parentRoute: typeof EstatisticasRoute
+    }
+    '/estatisticas/jogadores/$id': {
+      id: '/estatisticas/jogadores/$id'
+      path: '/jogadores/$id'
+      fullPath: '/estatisticas/jogadores/$id'
+      preLoaderRoute: typeof EstatisticasJogadoresIdRouteImport
       parentRoute: typeof EstatisticasRoute
     }
     '/estatisticas/mes': {
@@ -925,7 +945,8 @@ interface EstatisticasRouteChildren {
   EstatisticasConfrontoRoute: typeof EstatisticasConfrontoRoute
   EstatisticasDiaRoute: typeof EstatisticasDiaRoute
   EstatisticasDuplasRoute: typeof EstatisticasDuplasRoute
-  EstatisticasJogadoresRoute: typeof EstatisticasJogadoresRoute
+  EstatisticasJogadoresIdRoute: typeof EstatisticasJogadoresIdRoute
+  EstatisticasJogadoresIndexRoute: typeof EstatisticasJogadoresIndexRoute
   EstatisticasMesRoute: typeof EstatisticasMesRoute
   EstatisticasPartidasRoute: typeof EstatisticasPartidasRoute
   EstatisticasTriosRoute: typeof EstatisticasTriosRoute
@@ -941,7 +962,8 @@ const EstatisticasRouteChildren: EstatisticasRouteChildren = {
   EstatisticasConfrontoRoute: EstatisticasConfrontoRoute,
   EstatisticasDiaRoute: EstatisticasDiaRoute,
   EstatisticasDuplasRoute: EstatisticasDuplasRoute,
-  EstatisticasJogadoresRoute: EstatisticasJogadoresRoute,
+  EstatisticasJogadoresIdRoute: EstatisticasJogadoresIdRoute,
+  EstatisticasJogadoresIndexRoute: EstatisticasJogadoresIndexRoute,
   EstatisticasMesRoute: EstatisticasMesRoute,
   EstatisticasPartidasRoute: EstatisticasPartidasRoute,
   EstatisticasTriosRoute: EstatisticasTriosRoute,
