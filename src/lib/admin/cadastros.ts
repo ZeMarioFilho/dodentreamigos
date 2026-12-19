@@ -116,3 +116,43 @@ export function resolveMapIdentity(m: MapIdentitySource | null | undefined): Map
     imageUrl: primary?.image_url ?? null,
   };
 }
+
+// ---------- Detalhes de jogo do mapa (bandeiras, TNT, noite, tamanho) ----------
+export const MAP_SIZE_LABEL: Record<number, string> = { 1: "Pequeno", 2: "Médio", 3: "Grande" };
+
+export type MapDetailsSource = {
+  flags_1?: number | null;
+  flags_2?: number | null;
+  flags_3?: number | null;
+  flags_4?: number | null;
+  is_tnt?: boolean | null;
+  is_night?: boolean | null;
+  size?: number | null;
+};
+
+/** Bandeiras por valor (1 a 4 pontos); null quando nenhuma contagem foi cadastrada. */
+export type MapDetailsView = {
+  flags: { value: 1 | 2 | 3 | 4; count: number }[] | null;
+  totalFlags: number | null;
+  isTnt: boolean;
+  isNight: boolean;
+  size: 1 | 2 | 3 | null;
+  sizeLabel: string | null;
+};
+
+export function resolveMapDetails(m: MapDetailsSource | null | undefined): MapDetailsView {
+  const raw = [m?.flags_1, m?.flags_2, m?.flags_3, m?.flags_4];
+  const known = raw.some((v) => v != null);
+  const flags = known
+    ? raw.map((v, i) => ({ value: (i + 1) as 1 | 2 | 3 | 4, count: Math.max(0, v ?? 0) })).filter((f) => f.count > 0)
+    : null;
+  const size = m?.size === 1 || m?.size === 2 || m?.size === 3 ? m.size : null;
+  return {
+    flags,
+    totalFlags: flags ? flags.reduce((s, f) => s + f.count, 0) : null,
+    isTnt: m?.is_tnt === true,
+    isNight: m?.is_night === true,
+    size,
+    sizeLabel: size ? (MAP_SIZE_LABEL[size] ?? null) : null,
+  };
+}

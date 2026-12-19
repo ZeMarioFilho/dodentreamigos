@@ -1,7 +1,7 @@
 import { describe, it, expect, vi } from "vitest";
 vi.mock("@/integrations/supabase/client", () => ({ supabase: {} }));
 import { buildPublicMaps } from "./maps.queries";
-import { WEAPON_ARMIES } from "@/lib/admin/cadastros";
+import { WEAPON_ARMIES, resolveMapDetails } from "@/lib/admin/cadastros";
 
 const img = (u: string, p = true, a = true) => ({ image_url: u, is_primary: p, is_active: a });
 
@@ -38,5 +38,23 @@ describe("mapas públicos", () => {
   });
   it("exército aceita só Allies, Axis e Ambos", () => {
     expect([...WEAPON_ARMIES]).toEqual(["Allies", "Axis", "Ambos"]);
+  });
+
+  it("detalhes ausentes ficam desconhecidos, não zerados", () => {
+    expect(r.a.details).toEqual({ flags: null, totalFlags: null, isTnt: false, isNight: false, size: null, sizeLabel: null });
+  });
+});
+
+describe("detalhes do mapa", () => {
+  it("bandeiras por valor, total, TNT, noite e tamanho", () => {
+    const d = resolveMapDetails({ flags_1: 4, flags_2: 1, flags_3: null, flags_4: 0, is_tnt: true, is_night: true, size: 2 });
+    expect(d.flags).toEqual([
+      { value: 1, count: 4 },
+      { value: 2, count: 1 },
+    ]);
+    expect(d).toMatchObject({ totalFlags: 5, isTnt: true, isNight: true, size: 2, sizeLabel: "Médio" });
+  });
+  it("tamanho fora de 1 a 3 é ignorado", () => {
+    expect(resolveMapDetails({ size: 7 }).size).toBeNull();
   });
 });

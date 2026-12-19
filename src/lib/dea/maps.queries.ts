@@ -4,11 +4,19 @@
  * Não calcula regras novas; apenas soma snapshots já consolidados.
  */
 import { supabase } from "@/integrations/supabase/client";
-import { resolveMapIdentity, type MapIdentitySource, type MapIdentityView } from "@/lib/admin/cadastros";
+import {
+  resolveMapDetails,
+  resolveMapIdentity,
+  type MapDetailsSource,
+  type MapDetailsView,
+  type MapIdentitySource,
+  type MapIdentityView,
+} from "@/lib/admin/cadastros";
 
 export interface PublicMap {
   id: string;
   identity: MapIdentityView;
+  details: MapDetailsView;
   sessions: number;
   rounds: number;
   allies_wins: number;
@@ -47,7 +55,7 @@ export function aggregateMapStats(rows: MapTeamStatRow[]) {
   return byMap;
 }
 
-export function buildPublicMaps(maps: (MapIdentitySource & { id: string })[], stats: MapTeamStatRow[]): PublicMap[] {
+export function buildPublicMaps(maps: (MapIdentitySource & MapDetailsSource & { id: string })[], stats: MapTeamStatRow[]): PublicMap[] {
   const agg = aggregateMapStats(stats);
   return maps
     .map((m) => {
@@ -55,6 +63,7 @@ export function buildPublicMaps(maps: (MapIdentitySource & { id: string })[], st
       return {
         id: m.id,
         identity: resolveMapIdentity(m),
+        details: resolveMapDetails(m),
         sessions: a?.sessions ?? 0,
         rounds: a?.rounds ?? 0,
         allies_wins: a?.allies_wins ?? 0,
@@ -68,7 +77,8 @@ export async function fetchPublicMaps(): Promise<PublicMap[]> {
   const db = supabase as any;
   const { data: maps, error } = await db
     .from("maps")
-    .select("id, code, name, dea_name, map_images(image_url, is_primary, is_active)")
+    // "*" mantém a leitura funcionando mesmo antes das colunas de detalhes existirem no banco.
+    .select("*, map_images(image_url, is_primary, is_active)")
     .or("is_active.is.null,is_active.eq.true");
   if (error) throw new Error(error.message);
   const stats: MapTeamStatRow[] = [];

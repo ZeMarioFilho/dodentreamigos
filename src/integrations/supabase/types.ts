@@ -992,12 +992,19 @@ export type Database = {
           dea_name: string | null
           description: string | null
           dod_image_url: string | null
+          flags_1: number | null
+          flags_2: number | null
+          flags_3: number | null
+          flags_4: number | null
           historical_description: string | null
           historical_image_url: string | null
           historical_location: string | null
           id: string
           is_active: boolean | null
+          is_night: boolean
+          is_tnt: boolean
           name: string
+          size: number | null
           updated_at: string | null
           video_url: string | null
         }
@@ -1010,12 +1017,19 @@ export type Database = {
           dea_name?: string | null
           description?: string | null
           dod_image_url?: string | null
+          flags_1?: number | null
+          flags_2?: number | null
+          flags_3?: number | null
+          flags_4?: number | null
           historical_description?: string | null
           historical_image_url?: string | null
           historical_location?: string | null
           id?: string
           is_active?: boolean | null
+          is_night?: boolean
+          is_tnt?: boolean
           name: string
+          size?: number | null
           updated_at?: string | null
           video_url?: string | null
         }
@@ -1027,12 +1041,19 @@ export type Database = {
           dea_name?: string | null
           description?: string | null
           dod_image_url?: string | null
+          flags_1?: number | null
+          flags_2?: number | null
+          flags_3?: number | null
+          flags_4?: number | null
           historical_description?: string | null
           historical_image_url?: string | null
           historical_location?: string | null
           id?: string
           is_active?: boolean | null
+          is_night?: boolean
+          is_tnt?: boolean
           name?: string
+          size?: number | null
           updated_at?: string | null
           video_url?: string | null
         }
