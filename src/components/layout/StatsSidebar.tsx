@@ -36,7 +36,7 @@ export function StatsSidebar() {
       </div>
       <ul className="flex w-full min-w-0 max-w-full lg:flex-col gap-1 overflow-x-auto no-scrollbar lg:overflow-visible">
         {ITEMS.map((item) => {
-          const isActive = item.to === "/estatisticas" ? pathname === "/estatisticas" || pathname === "/estatisticas/" : pathname === item.to;
+          const isActive = item.to === "/estatisticas" ? pathname === "/estatisticas" || pathname === "/estatisticas/" : pathname === item.to || (item.to === "/estatisticas/mapas" && pathname.startsWith("/estatisticas/mapas/"));
           if (!item.to) {
             return (
               <li key={item.label}>

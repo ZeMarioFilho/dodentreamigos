@@ -61,7 +61,9 @@ describe("terminologia pública", () => {
     "src/components/stats/PeriodDashboard.tsx",
     "src/components/stats/StatsBlocks.tsx",
     "src/components/stats/MapDetailPanel.tsx",
-    "src/routes/estatisticas/mapas.tsx",
+    "src/routes/estatisticas/mapas/index.tsx",
+    "src/routes/estatisticas/mapas/$code.tsx",
+    "src/components/stats/MapStats.tsx",
     "src/routes/estatisticas/index.tsx",
   ].map((f) => readFileSync(f, "utf8"));
   const visibleText = (src: string) =>
