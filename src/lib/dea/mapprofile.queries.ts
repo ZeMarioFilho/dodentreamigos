@@ -30,7 +30,8 @@ export interface MapImage {
 export interface MapNight {
   map_session_id: string;
   date: string | null;
-  started_at: string | null;
+  /** Ordem do mapa dentro da noite (map_sessions.sequence_number). */
+  sequence: number | null;
   rounds: number;
   allies_wins: number;
   axis_wins: number;
@@ -93,7 +94,7 @@ export function buildMapNights(teamRows: any[]): MapNight[] {
       ({
         map_session_id: r.map_session_id,
         date: r.map_sessions?.game_sessions?.game_date ?? null,
-        started_at: r.map_sessions?.started_at ?? null,
+        sequence: r.map_sessions?.sequence_number ?? null,
         rounds: 0,
         allies_wins: 0,
         axis_wins: 0,
@@ -104,9 +105,7 @@ export function buildMapNights(teamRows: any[]): MapNight[] {
     by.set(r.map_session_id, n);
   }
   return [...by.values()].sort(
-    (a, b) =>
-      (b.date ?? "").localeCompare(a.date ?? "") ||
-      (b.started_at ?? "").localeCompare(a.started_at ?? ""),
+    (a, b) => (b.date ?? "").localeCompare(a.date ?? "") || (b.sequence ?? 0) - (a.sequence ?? 0),
   );
 }
 
@@ -200,7 +199,7 @@ export async function fetchMapProfile(code: string): Promise<MapProfile | null> 
     const { data, error: e } = await db
       .from("map_session_team_stats")
       .select(
-        "id, map_session_id, team, rounds, rounds_won, map_sessions!inner(map_id, started_at, game_sessions(game_date))",
+        "id, map_session_id, team, rounds, rounds_won, map_sessions!inner(map_id, sequence_number, game_sessions(game_date))",
       )
       .eq("map_sessions.map_id", map.id)
       .order("id")
