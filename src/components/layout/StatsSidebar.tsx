@@ -15,7 +15,7 @@ const ITEMS: Item[] = [
   { label: "Jogadores", icon: Users, to: "/estatisticas/jogadores" },
   { label: "Confronto", icon: Swords, to: "/estatisticas/confronto" },
   { label: "Mapas", icon: MapIcon, to: "/estatisticas/mapas" },
-  { label: "Como funciona", icon: BookOpen, to: "/estatisticas/como-funciona" },
+  { label: "REGRAS\n", icon: BookOpen, to: "/estatisticas/como-funciona" },
 ];
 
 const base =

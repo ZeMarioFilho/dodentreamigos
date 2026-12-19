@@ -107,12 +107,11 @@ const EstatisticasComoFuncionaRoute =
     path: '/como-funciona',
     getParentRoute: () => EstatisticasRoute,
   } as any)
-const EstatisticasConfrontoRoute =
-  EstatisticasConfrontoRouteImport.update({
-    id: '/confronto',
-    path: '/confronto',
-    getParentRoute: () => EstatisticasRoute,
-  } as any)
+const EstatisticasConfrontoRoute = EstatisticasConfrontoRouteImport.update({
+  id: '/confronto',
+  path: '/confronto',
+  getParentRoute: () => EstatisticasRoute,
+} as any)
 const EstatisticasDiaRoute = EstatisticasDiaRouteImport.update({
   id: '/dia',
   path: '/dia',
