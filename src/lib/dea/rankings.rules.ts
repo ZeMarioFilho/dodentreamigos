@@ -306,6 +306,22 @@ export function yearMonths(now: Date = new Date()): string[] {
   return recentMonths(now, now.getMonth() + 1);
 }
 
+/**
+ * Meses da página de campeões para o período escolhido, do mais recente ao mais antigo.
+ * Ano atual: janeiro até o mês atual. Ano passado: os 12 meses. Histórico: só meses com dados.
+ */
+export function championMonths(period: RankingPeriod, available: string[], now: Date = new Date()): string[] {
+  const current = recentMonths(now, 1)[0]!;
+  if (period === ALL_TIME) return [...new Set(available)].filter((m) => m <= current).sort().reverse();
+  if (Number(period) === now.getFullYear()) return yearMonths(now);
+  return Array.from({ length: 12 }, (_, i) => `${period}-${String(12 - i).padStart(2, "0")}`);
+}
+
+/** Anos com dados, do mais recente ao mais antigo. */
+export function championYears(available: string[]): string[] {
+  return [...new Set(available.map((m) => m.slice(0, 4)))].sort().reverse();
+}
+
 /** Noites em 1º lugar oficial (ranking_position = 1), uma por noite, nos meses indicados. */
 export function buildLeadersRanking(rows: NightRow[], months: string[]): RankingEntry[] {
   const set = new Set(months);
@@ -335,11 +351,12 @@ export interface MonthChampions {
 export function buildMonthlyChampions(
   months: string[],
   official: Record<string, YearRow[] | null | undefined>,
+  currentMonth: string | undefined = months[0],
 ): MonthChampions[] {
-  return months.map((month, i) => {
+  return months.map((month) => {
     const rows = official[month] ?? [];
     const ranking = buildYearRanking("geral", rows);
-    const status: MonthStatus = ranking.length === 0 ? "nodata" : i === 0 ? "current" : "closed";
+    const status: MonthStatus = ranking.length === 0 ? "nodata" : month === currentMonth ? "current" : "closed";
     return { month, status, champion: ranking[0] ?? null, ranking };
   });
 }
