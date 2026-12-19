@@ -3,7 +3,7 @@ import { createFileRoute } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
 import { Navbar } from "@/components/layout/Navbar";
 import { Footer } from "@/components/layout/Footer";
-import { Bomb, Flag, Map as MapIcon, Moon, Ruler } from "lucide-react";
+import { Bomb, Flag, LayoutGrid, List, Map as MapIcon, Moon, Ruler } from "lucide-react";
 import { fetchPublicMaps, type PublicMap } from "@/lib/dea/maps.queries";
 import { MAP_SIZE_LABEL } from "@/lib/admin/cadastros";
 
@@ -23,6 +23,7 @@ export const Route = createFileRoute("/mapas/")({
 
 type SortKey = "partidas" | "nome" | "bandeiras" | "tamanho";
 type SizeFilter = "todos" | "1" | "2" | "3";
+type ViewMode = "cards" | "lista";
 
 function FlagGrid({ m }: { m: PublicMap }) {
   const counts = new Map((m.details.flags ?? []).map((f) => [f.value, f.count]));
@@ -139,6 +140,78 @@ function MapaCard({ m }: { m: PublicMap }) {
   );
 }
 
+function MapasTabela({ maps }: { maps: PublicMap[] }) {
+  const th =
+    "px-3 py-2 text-[10px] font-mono uppercase tracking-widest text-muted-foreground font-normal";
+  const num = (v: number | undefined, known: boolean) => (known ? v || "" : "");
+  return (
+    <div className="overflow-x-auto border border-border rounded-sm bg-card">
+      <table className="w-full text-sm">
+        <thead className="border-b border-border bg-coal/60">
+          <tr>
+            <th className={`${th} text-left`}>Mapa</th>
+            <th className={`${th} text-center`}>Band. de 1</th>
+            <th className={`${th} text-center`}>Band. de 2</th>
+            <th className={`${th} text-center`}>Band. de 3</th>
+            <th className={`${th} text-center`}>Band. de 4</th>
+            <th className={`${th} text-center`}>Total</th>
+            <th className={`${th} text-center`}>TNT</th>
+            <th className={`${th} text-center`}>Noite</th>
+            <th className={`${th} text-center`}>Tamanho</th>
+            <th className={`${th} text-right`}>Partidas</th>
+            <th className={`${th} text-right`}>Noites</th>
+          </tr>
+        </thead>
+        <tbody>
+          {maps.map((m) => {
+            const d = m.details;
+            const known = d.flags !== null;
+            const counts = new Map((d.flags ?? []).map((f) => [f.value, f.count]));
+            return (
+              <tr
+                key={m.id}
+                className="border-b border-border/50 last:border-0 hover:bg-sand/5 transition-colors"
+              >
+                <td className="px-3 py-2">
+                  <div className="text-off-white">{m.identity.name}</div>
+                  {m.identity.secondary && (
+                    <div className="font-mono text-[10px] text-muted-foreground">
+                      {m.identity.secondary}
+                    </div>
+                  )}
+                </td>
+                {([1, 2, 3, 4] as const).map((v) => (
+                  <td key={v} className="px-3 py-2 text-center font-mono text-off-white">
+                    {num(counts.get(v), known)}
+                  </td>
+                ))}
+                <td className="px-3 py-2 text-center font-mono text-sand">
+                  {known ? d.totalFlags : "--"}
+                </td>
+                <td className="px-3 py-2 text-center">
+                  {d.isTnt && <Bomb className="w-4 h-4 text-heat-bad inline" aria-label="TNT" />}
+                </td>
+                <td className="px-3 py-2 text-center">
+                  {d.isNight && <Moon className="w-4 h-4 text-sky-300 inline" aria-label="Noite" />}
+                </td>
+                <td className="px-3 py-2 text-center font-mono text-xs uppercase text-sand">
+                  {d.sizeLabel ?? "--"}
+                </td>
+                <td className="px-3 py-2 text-right font-mono text-sand">
+                  {m.sessions > 0 ? m.rounds : "--"}
+                </td>
+                <td className="px-3 py-2 text-right font-mono text-sand">
+                  {m.sessions > 0 ? m.sessions : "--"}
+                </td>
+              </tr>
+            );
+          })}
+        </tbody>
+      </table>
+    </div>
+  );
+}
+
 const btn = (on: boolean) =>
   `px-3 py-1.5 border rounded-sm text-xs font-mono uppercase tracking-widest transition-colors ${
     on
@@ -156,6 +229,7 @@ function Mapas() {
   const [onlyNight, setOnlyNight] = useState(false);
   const [onlyTnt, setOnlyTnt] = useState(false);
   const [sort, setSort] = useState<SortKey>("partidas");
+  const [view, setView] = useState<ViewMode>("cards");
 
   const maps = useMemo(() => {
     const s = search.trim().toLowerCase();
@@ -225,6 +299,22 @@ function Mapas() {
                 <option value="tamanho">Tamanho</option>
               </select>
             </label>
+            <div className="flex gap-1" role="group" aria-label="Modo de exibição">
+              <button
+                className={btn(view === "cards")}
+                onClick={() => setView("cards")}
+                title="Ver em cards"
+              >
+                <LayoutGrid className="w-4 h-4" />
+              </button>
+              <button
+                className={btn(view === "lista")}
+                onClick={() => setView("lista")}
+                title="Ver em lista"
+              >
+                <List className="w-4 h-4" />
+              </button>
+            </div>
           </div>
 
           {isLoading && (
@@ -244,11 +334,15 @@ function Mapas() {
             </p>
           )}
 
-          <div className="grid sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
-            {maps.map((m) => (
-              <MapaCard key={m.id} m={m} />
-            ))}
-          </div>
+          {view === "lista" ? (
+            maps.length > 0 && <MapasTabela maps={maps} />
+          ) : (
+            <div className="grid sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
+              {maps.map((m) => (
+                <MapaCard key={m.id} m={m} />
+              ))}
+            </div>
+          )}
         </div>
       </main>
 
