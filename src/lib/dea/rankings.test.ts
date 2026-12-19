@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { ALL_TIME, filterByPeriod, rankingPeriodLabel, buildHistoryRanking, buildLeadersRanking, buildMonthlyChampions, buildYearRanking, formatRankingValue, rankingsOf, recentMonths, yearMonths, sectionFromPath, RANKINGS, RANKING_SECTIONS, type NightRow, type YearRow } from "./rankings.rules";
+import { ALL_TIME, filterByPeriod, rankingPeriodLabel, buildHistoryRanking, buildLeadersRanking, buildMonthlyChampions, buildYearRanking, formatRankingValue, rankingsOf, recentMonths, yearMonths, championMonths, championYears, sectionFromPath, RANKINGS, RANKING_SECTIONS, type NightRow, type YearRow } from "./rankings.rules";
 
 const id = (name: string) => ({ name, secondary: null, avatarUrl: null, since: null });
 const y = (p: string, o: Partial<YearRow> = {}): YearRow => ({
@@ -73,6 +73,19 @@ describe("Rankings", () => {
     expect(yearMonths(new Date(2026, 11, 18))).toHaveLength(12);
     expect(yearMonths(new Date(2026, 11, 18)).slice(-2)).toEqual(["2026-02", "2026-01"]);
     expect(yearMonths(new Date(2027, 0, 5))).toEqual(["2027-01"]);
+  });
+  it("Campeões por período: ano atual até o mês atual, ano passado inteiro, histórico só com dados", () => {
+    const now = new Date(2026, 11, 18);
+    const avail = ["2026-12", "2026-01", "2025-12", "2025-01"];
+    expect(championYears(avail)).toEqual(["2026", "2025"]);
+    expect(championMonths("2026", avail, now)).toHaveLength(12);
+    expect(championMonths("2025", avail, now)).toEqual(["2025-12", "2025-11", "2025-10", "2025-09", "2025-08", "2025-07", "2025-06", "2025-05", "2025-04", "2025-03", "2025-02", "2025-01"]);
+    expect(championMonths(ALL_TIME, avail, now)).toEqual(["2026-12", "2026-01", "2025-12", "2025-01"]);
+    expect(championMonths("2027", avail, new Date(2027, 1, 3))).toEqual(["2027-02", "2027-01"]);
+  });
+  it("Campeões: só o mês atual fica em andamento", () => {
+    const r = buildMonthlyChampions(["2025-12", "2025-11"], { "2025-12": [y("A")], "2025-11": [y("B")] }, "2026-12");
+    expect(r.map((m) => m.status)).toEqual(["closed", "closed"]);
   });
   it("Destaque: lideranças oficiais no período, empate no 1º conta para todos, uma por noite", () => {
     const rows = [

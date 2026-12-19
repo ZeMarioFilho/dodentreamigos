@@ -1,15 +1,19 @@
 import { useState } from "react";
-import { createFileRoute, Link } from "@tanstack/react-router";
+import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
+import { zodValidator, fallback } from "@tanstack/zod-adapter";
+import { z } from "zod";
 import { ArrowLeft, ChevronDown, ChevronUp } from "lucide-react";
 import { RankingList } from "@/components/stats/RankingList";
-import { MONTH_STATUS_LABEL, RankingStatus, useMonthlyChampions } from "@/components/stats/RankingCards";
-import { yearMonths, type MonthChampions } from "@/lib/dea/rankings.rules";
+import { MONTH_STATUS_LABEL, RankingPeriodSelect, RankingStatus, useMonthlyChampions, useMonthRefs } from "@/components/stats/RankingCards";
+import { ALL_TIME, championMonths, championYears, rankingPeriodLabel, type MonthChampions } from "@/lib/dea/rankings.rules";
 import { formatMonthKey } from "@/lib/dea/temporal";
 
 const TITLE = "Campeões mês a mês | Rankings DEA";
-const DESC = "Pódio de cada mês do ano no DEA, pela classificação oficial de Resultados por Mês.";
+const DESC = "Pódio de cada mês no DEA, por ano ou em todo o histórico, pela classificação oficial de Resultados por Mês.";
 
-export const Route = createFileRoute("/rankings/destaque")({ component: Destaque,
+export const Route = createFileRoute("/rankings/destaque")({
+  validateSearch: zodValidator(z.object({ periodo: fallback(z.string(), "").default("") })),
+  component: Destaque,
   head: () => ({
     meta: [
       { title: TITLE },
@@ -23,7 +27,14 @@ export const Route = createFileRoute("/rankings/destaque")({ component: Destaque
 });
 
 function Destaque() {
-  const months = yearMonths();
+  const { periodo } = Route.useSearch();
+  const navigate = useNavigate({ from: "/rankings/destaque" });
+  const refs = useMonthRefs();
+  const available = (refs.data ?? []).map((r) => r.key);
+  const years = championYears(available);
+  const thisYear = String(new Date().getFullYear());
+  const period = periodo === ALL_TIME || years.includes(periodo) ? periodo : years.includes(thisYear) ? thisYear : (years[0] ?? thisYear);
+  const months = championMonths(period, available);
   const { loading, failed, data } = useMonthlyChampions(months);
   return (
     <div className="max-w-3xl space-y-6">
@@ -33,9 +44,12 @@ function Destaque() {
       <div>
         <h1 className="text-4xl text-off-white">Campeões mês a mês</h1>
         <p className="text-sm font-mono uppercase tracking-widest text-muted-foreground mt-1">
-          {formatMonthKey(months[months.length - 1]!)} a {formatMonthKey(months[0]!)} · Pódio de cada mês, clique para ver a classificação completa
+          {months.length > 0 ? `${formatMonthKey(months[months.length - 1]!)} a ${formatMonthKey(months[0]!)}` : rankingPeriodLabel(period)} · Pódio de cada mês, clique para ver a classificação completa
         </p>
       </div>
+      {refs.isSuccess && (
+        <RankingPeriodSelect value={period} years={years} onSelect={(value) => navigate({ search: { periodo: value } })} />
+      )}
       {data.map((m) => (
         <section key={m.month} className="bg-card border border-border rounded-sm overflow-hidden">
           <div className="p-4 bg-military-green/10 border-b border-border flex flex-wrap items-center justify-between gap-2">

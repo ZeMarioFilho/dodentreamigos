@@ -294,12 +294,17 @@ function formatMonthShort(key: string) {
 }
 
 /** Classificação oficial de Resultados por Mês (mesmas consultas e cache da tela mensal). */
-export function useMonthlyChampions(months: string[] = recentMonths()) {
-  const refs = useQuery({
+/** Meses com noites consolidadas (chaves AAAA-MM). */
+export function useMonthRefs() {
+  return useQuery({
     queryKey: periodQueryKeys.refs("month"),
     queryFn: () => getPublicPeriodRefs({ data: { kind: "month" } }),
     ...PUBLIC_CLASSIFICATION_POLLING,
   });
+}
+
+export function useMonthlyChampions(months: string[] = recentMonths()) {
+  const refs = useMonthRefs();
   const available = new Set((refs.data ?? []).map((r) => r.key));
   const qs = useQueries({
     queries: months.map((m) => ({
@@ -312,7 +317,7 @@ export function useMonthlyChampions(months: string[] = recentMonths()) {
   const loading = refs.isLoading || qs.some((q, i) => available.has(months[i]!) && q.isLoading);
   const failed = refs.isError || qs.some((q) => q.isError);
   const official = Object.fromEntries(months.map((m, i) => [m, qs[i]?.data?.players ?? null]));
-  return { loading, failed, data: buildMonthlyChampions(months, official) };
+  return { loading, failed, data: buildMonthlyChampions(months, official, recentMonths(new Date(), 1)[0]) };
 }
 
 /** Uma linha por mês (mais recente primeiro) com o campeão oficial. */
