@@ -23,7 +23,8 @@ export interface MapDetailRow {
 
 const FIELDS = ["rounds_played", "victory", "victory_bonus", "captures", "capblocks", "kills", "deaths", "team_kills"] as const;
 
-export async function fetchMapDetail(mapSessionIds: string[], client: any = supabase): Promise<MapDetailRow[]> {
+/** Linhas brutas de map_session_player_stats (com jogador) das sessões de mapa informadas. */
+export async function fetchMapDetailRaw(mapSessionIds: string[], client: any = supabase): Promise<any[]> {
   const raw: any[] = [];
   const uniqueIds = [...new Set(mapSessionIds)];
   for (let i = 0; i < uniqueIds.length; i += 100) {
@@ -40,12 +41,25 @@ export async function fetchMapDetail(mapSessionIds: string[], client: any = supa
     if ((data ?? []).length < 1000) break;
     }
   }
-  // Usa a linha "total" da sessão de mapa; se não existir, soma as linhas por equipe.
+  return raw;
+}
+
+/** Usa a linha "total" da sessão de mapa; se não existir, mantém as linhas por equipe (que serão somadas). */
+export function pickMapDetailRows(raw: any[]): any[] {
   const withTotal = new Set(raw.filter((r) => r.team === "total").map((r) => `${r.map_session_id}:${r.player_id}`));
-  const out = new Map<string, MapDetailRow>();
-  for (const r of raw) {
+  return raw.filter((r) => {
     const k = `${r.map_session_id}:${r.player_id}`;
-    if (withTotal.has(k) ? r.team !== "total" : r.team === "total") continue;
+    return withTotal.has(k) ? r.team === "total" : r.team !== "total";
+  });
+}
+
+export async function fetchMapDetail(mapSessionIds: string[], client: any = supabase): Promise<MapDetailRow[]> {
+  return aggregateMapDetail(await fetchMapDetailRaw(mapSessionIds, client));
+}
+
+export function aggregateMapDetail(raw: any[]): MapDetailRow[] {
+  const out = new Map<string, MapDetailRow>();
+  for (const r of pickMapDetailRows(raw)) {
     const cur =
       out.get(r.player_id) ??
       ({ player_id: r.player_id, identity: resolvePlayerIdentity(r.players), kd: 0, ...Object.fromEntries(FIELDS.map((f) => [f, 0])) } as MapDetailRow);

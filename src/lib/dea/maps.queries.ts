@@ -17,6 +17,8 @@ export interface PublicMap {
   id: string;
   identity: MapIdentityView;
   details: MapDetailsView;
+  /** Imagens ativas cadastradas (para indicar "+N" no card). */
+  imageCount: number;
   sessions: number;
   rounds: number;
   allies_wins: number;
@@ -64,6 +66,7 @@ export function buildPublicMaps(maps: (MapIdentitySource & MapDetailsSource & { 
         id: m.id,
         identity: resolveMapIdentity(m),
         details: resolveMapDetails(m),
+        imageCount: (m.map_images ?? []).filter((i) => i.is_active && i.image_url).length,
         sessions: a?.sessions ?? 0,
         rounds: a?.rounds ?? 0,
         allies_wins: a?.allies_wins ?? 0,
