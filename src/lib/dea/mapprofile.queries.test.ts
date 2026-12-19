@@ -1,9 +1,18 @@
 import { describe, it, expect, vi } from "vitest";
 vi.mock("@/integrations/supabase/client", () => ({ supabase: {} }));
-import { buildMapLeaders, buildMapNights, buildNightRecords, sortMapImages, KD_MIN_ROUNDS } from "./mapprofile.queries";
+import {
+  buildMapLeaders,
+  buildMapNights,
+  buildNightRecords,
+  sortMapImages,
+  KD_MIN_ROUNDS,
+} from "./mapprofile.queries";
 import { aggregateMapDetail } from "./mapdetail.queries";
 
-const ms = (date: string, started = `${date}T22:00:00Z`) => ({ started_at: started, game_sessions: { game_date: date } });
+const ms = (date: string, seq = 1) => ({
+  sequence_number: seq,
+  game_sessions: { game_date: date },
+});
 const pl = (nick: string) => ({ nickname: nick });
 
 describe("página do mapa", () => {
@@ -19,19 +28,61 @@ describe("página do mapa", () => {
 
   it("noites: placar por equipe, mais recente primeiro", () => {
     const n = buildMapNights([
-      { map_session_id: "s1", team: "allies", rounds: 4, rounds_won: 3, map_sessions: ms("2026-01-10") },
-      { map_session_id: "s1", team: "axis", rounds: 4, rounds_won: 1, map_sessions: ms("2026-01-10") },
-      { map_session_id: "s2", team: "axis", rounds: 2, rounds_won: 2, map_sessions: ms("2026-03-01") },
+      {
+        map_session_id: "s1",
+        team: "allies",
+        rounds: 4,
+        rounds_won: 3,
+        map_sessions: ms("2026-01-10"),
+      },
+      {
+        map_session_id: "s1",
+        team: "axis",
+        rounds: 4,
+        rounds_won: 1,
+        map_sessions: ms("2026-01-10"),
+      },
+      {
+        map_session_id: "s2",
+        team: "axis",
+        rounds: 2,
+        rounds_won: 2,
+        map_sessions: ms("2026-03-01"),
+      },
     ]);
     expect(n).toEqual([
-      { map_session_id: "s2", date: "2026-03-01", started_at: "2026-03-01T22:00:00Z", rounds: 2, allies_wins: 0, axis_wins: 2 },
-      { map_session_id: "s1", date: "2026-01-10", started_at: "2026-01-10T22:00:00Z", rounds: 4, allies_wins: 3, axis_wins: 1 },
+      {
+        map_session_id: "s2",
+        date: "2026-03-01",
+        sequence: 1,
+        rounds: 2,
+        allies_wins: 0,
+        axis_wins: 2,
+      },
+      {
+        map_session_id: "s1",
+        date: "2026-01-10",
+        sequence: 1,
+        rounds: 4,
+        allies_wins: 3,
+        axis_wins: 1,
+      },
     ]);
   });
 
   const row = (s: string, p: string, team: string, kills: number, captures = 0, rounds = 1) => ({
-    map_session_id: s, player_id: p, team, kills, captures, capblocks: 0, rounds_played: rounds,
-    victory: 0, victory_bonus: 0, deaths: 1, team_kills: 0, players: pl(p),
+    map_session_id: s,
+    player_id: p,
+    team,
+    kills,
+    captures,
+    capblocks: 0,
+    rounds_played: rounds,
+    victory: 0,
+    victory_bonus: 0,
+    deaths: 1,
+    team_kills: 0,
+    players: pl(p),
   });
 
   it("recorde de uma noite usa a linha total e não soma noites diferentes", () => {
@@ -42,9 +93,22 @@ describe("página do mapa", () => {
       row("s2", "ana", "axis", 15), // sem total: soma as equipes = 35
       row("s2", "bia", "total", 10, 5),
     ];
-    const rec = buildNightRecords(raw, new Map([["s1", "2026-01-10"], ["s2", "2026-03-01"]]));
-    expect(rec.find((r) => r.key === "kills")).toMatchObject({ value: 35, date: "2026-03-01", identity: { name: "ana" } });
-    expect(rec.find((r) => r.key === "captures")).toMatchObject({ value: 5, identity: { name: "bia" } });
+    const rec = buildNightRecords(
+      raw,
+      new Map([
+        ["s1", "2026-01-10"],
+        ["s2", "2026-03-01"],
+      ]),
+    );
+    expect(rec.find((r) => r.key === "kills")).toMatchObject({
+      value: 35,
+      date: "2026-03-01",
+      identity: { name: "ana" },
+    });
+    expect(rec.find((r) => r.key === "captures")).toMatchObject({
+      value: 5,
+      identity: { name: "bia" },
+    });
     expect(rec.find((r) => r.key === "capblocks")).toBeUndefined();
   });
 
