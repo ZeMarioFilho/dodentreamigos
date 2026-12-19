@@ -1,5 +1,5 @@
 import { useMemo, useState } from "react";
-import { createFileRoute } from "@tanstack/react-router";
+import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
 import { Navbar } from "@/components/layout/Navbar";
 import { Footer } from "@/components/layout/Footer";
@@ -80,7 +80,11 @@ function MapaCard({ m }: { m: PublicMap }) {
   const played = m.sessions > 0;
   const d = m.details;
   return (
-    <div className="bg-card border border-border rounded-sm hover:border-sand transition-all group relative overflow-hidden flex flex-col">
+    <Link
+      to="/mapas/$code"
+      params={{ code: m.identity.code }}
+      className="bg-card border border-border rounded-sm hover:border-sand transition-all group relative overflow-hidden flex flex-col"
+    >
       <div className="h-40 bg-military-green/10 border-b border-military-green/20 flex items-center justify-center relative overflow-hidden military-grid">
         {m.identity.imageUrl ? (
           <img
@@ -104,6 +108,11 @@ function MapaCard({ m }: { m: PublicMap }) {
             </Tag>
           )}
         </div>
+        {m.imageCount > 1 && (
+          <span className="absolute bottom-2 right-2 bg-coal/80 border border-border rounded-sm px-2 py-0.5 text-[10px] font-mono uppercase tracking-widest text-off-white">
+            +{m.imageCount - 1} {m.imageCount - 1 === 1 ? "foto" : "fotos"}
+          </span>
+        )}
       </div>
       <div className="p-5 flex flex-col gap-4 flex-grow">
         <div>
@@ -136,11 +145,12 @@ function MapaCard({ m }: { m: PublicMap }) {
         </div>
       </div>
       <div className="w-full h-1 bg-border group-hover:bg-sand transition-colors" />
-    </div>
+    </Link>
   );
 }
 
 function MapasTabela({ maps }: { maps: PublicMap[] }) {
+  const navigate = useNavigate();
   const th =
     "px-3 py-2 text-[10px] font-mono uppercase tracking-widest text-muted-foreground font-normal";
   const num = (v: number | undefined, known: boolean) => (known ? v || "" : "");
@@ -170,10 +180,18 @@ function MapasTabela({ maps }: { maps: PublicMap[] }) {
             return (
               <tr
                 key={m.id}
-                className="border-b border-border/50 last:border-0 hover:bg-sand/5 transition-colors"
+                onClick={() => navigate({ to: "/mapas/$code", params: { code: m.identity.code } })}
+                className="border-b border-border/50 last:border-0 hover:bg-sand/5 transition-colors cursor-pointer"
               >
                 <td className="px-3 py-2">
-                  <div className="text-off-white">{m.identity.name}</div>
+                  <Link
+                    to="/mapas/$code"
+                    params={{ code: m.identity.code }}
+                    className="text-off-white hover:text-sand"
+                    onClick={(e) => e.stopPropagation()}
+                  >
+                    {m.identity.name}
+                  </Link>
                   {m.identity.secondary && (
                     <div className="font-mono text-[10px] text-muted-foreground">
                       {m.identity.secondary}

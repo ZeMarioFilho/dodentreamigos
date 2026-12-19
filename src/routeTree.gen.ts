@@ -30,6 +30,7 @@ import { Route as EstatisticasTriosRouteImport } from './routes/estatisticas/tri
 import { Route as HallDaHistoriaIndexRouteImport } from './routes/hall-da-historia/index'
 import { Route as HistoriaIndexRouteImport } from './routes/historia/index'
 import { Route as MapasIndexRouteImport } from './routes/mapas/index'
+import { Route as MapasCodeRouteImport } from './routes/mapas/$code'
 import { Route as RankingsIndexRouteImport } from './routes/rankings/index'
 import { Route as RankingsMetricRouteImport } from './routes/rankings/$metric'
 import { Route as RankingsDestaqueRouteImport } from './routes/rankings/destaque'
@@ -154,6 +155,11 @@ const MapasIndexRoute = MapasIndexRouteImport.update({
   path: '/mapas/',
   getParentRoute: () => rootRouteImport,
 } as any)
+const MapasCodeRoute = MapasCodeRouteImport.update({
+  id: '/mapas/$code',
+  path: '/mapas/$code',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const RankingsIndexRoute = RankingsIndexRouteImport.update({
   id: '/',
   path: '/',
@@ -271,6 +277,7 @@ export interface FileRoutesByFullPath {
   '/estatisticas/mes': typeof EstatisticasMesRoute
   '/estatisticas/partidas': typeof EstatisticasPartidasRoute
   '/estatisticas/trios': typeof EstatisticasTriosRoute
+  '/mapas/$code': typeof MapasCodeRoute
   '/rankings/$metric': typeof RankingsMetricRoute
   '/rankings/destaque': typeof RankingsDestaqueRoute
   '/rankings/por-mapa': typeof RankingsPorMapaRoute
@@ -308,6 +315,7 @@ export interface FileRoutesByTo {
   '/estatisticas/mes': typeof EstatisticasMesRoute
   '/estatisticas/partidas': typeof EstatisticasPartidasRoute
   '/estatisticas/trios': typeof EstatisticasTriosRoute
+  '/mapas/$code': typeof MapasCodeRoute
   '/rankings/$metric': typeof RankingsMetricRoute
   '/rankings/destaque': typeof RankingsDestaqueRoute
   '/rankings/por-mapa': typeof RankingsPorMapaRoute
@@ -350,6 +358,7 @@ export interface FileRoutesById {
   '/estatisticas/mes': typeof EstatisticasMesRoute
   '/estatisticas/partidas': typeof EstatisticasPartidasRoute
   '/estatisticas/trios': typeof EstatisticasTriosRoute
+  '/mapas/$code': typeof MapasCodeRoute
   '/rankings/$metric': typeof RankingsMetricRoute
   '/rankings/destaque': typeof RankingsDestaqueRoute
   '/rankings/por-mapa': typeof RankingsPorMapaRoute
@@ -392,6 +401,7 @@ export interface FileRouteTypes {
     | '/estatisticas/mes'
     | '/estatisticas/partidas'
     | '/estatisticas/trios'
+    | '/mapas/$code'
     | '/rankings/$metric'
     | '/rankings/destaque'
     | '/rankings/por-mapa'
@@ -429,6 +439,7 @@ export interface FileRouteTypes {
     | '/estatisticas/mes'
     | '/estatisticas/partidas'
     | '/estatisticas/trios'
+    | '/mapas/$code'
     | '/rankings/$metric'
     | '/rankings/destaque'
     | '/rankings/por-mapa'
@@ -470,6 +481,7 @@ export interface FileRouteTypes {
     | '/estatisticas/mes'
     | '/estatisticas/partidas'
     | '/estatisticas/trios'
+    | '/mapas/$code'
     | '/rankings/$metric'
     | '/rankings/destaque'
     | '/rankings/por-mapa'
@@ -501,6 +513,7 @@ export interface RootRouteChildren {
   RankingsRouteRoute: typeof RankingsRouteRouteWithChildren
   AuthRoute: typeof AuthRoute
   EstatisticasRoute: typeof EstatisticasRouteWithChildren
+  MapasCodeRoute: typeof MapasCodeRoute
   ConquistasIndexRoute: typeof ConquistasIndexRoute
   HallDaHistoriaIndexRoute: typeof HallDaHistoriaIndexRoute
   HistoriaIndexRoute: typeof HistoriaIndexRoute
@@ -654,6 +667,13 @@ declare module '@tanstack/react-router' {
       path: '/mapas'
       fullPath: '/mapas/'
       preLoaderRoute: typeof MapasIndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/mapas/$code': {
+      id: '/mapas/$code'
+      path: '/mapas/$code'
+      fullPath: '/mapas/$code'
+      preLoaderRoute: typeof MapasCodeRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/rankings/': {
@@ -897,6 +917,7 @@ const rootRouteChildren: RootRouteChildren = {
   RankingsRouteRoute: RankingsRouteRouteWithChildren,
   AuthRoute: AuthRoute,
   EstatisticasRoute: EstatisticasRouteWithChildren,
+  MapasCodeRoute: MapasCodeRoute,
   ConquistasIndexRoute: ConquistasIndexRoute,
   HallDaHistoriaIndexRoute: HallDaHistoriaIndexRoute,
   HistoriaIndexRoute: HistoriaIndexRoute,
