@@ -1,10 +1,10 @@
 import { Link, useRouterState } from "@tanstack/react-router";
-import { BarChart3, BookOpen, CalendarDays, CalendarRange, Users, Map as MapIcon } from "lucide-react";
+import { BarChart3, BookOpen, CalendarDays, CalendarRange, Users, Map as MapIcon, Swords } from "lucide-react";
 
 type Item = {
   label: string;
   icon: typeof BarChart3;
-  to?: "/estatisticas" | "/estatisticas/dia" | "/estatisticas/mes" | "/estatisticas/ano" | "/estatisticas/jogadores" | "/estatisticas/mapas" | "/estatisticas/como-funciona" | "/conquistas";
+  to?: "/estatisticas" | "/estatisticas/dia" | "/estatisticas/mes" | "/estatisticas/ano" | "/estatisticas/jogadores" | "/estatisticas/confronto" | "/estatisticas/mapas" | "/estatisticas/como-funciona" | "/conquistas";
 };
 
 const ITEMS: Item[] = [
@@ -13,6 +13,7 @@ const ITEMS: Item[] = [
   { label: "Por Mês", icon: CalendarRange, to: "/estatisticas/mes" },
   { label: "Por Ano", icon: CalendarRange, to: "/estatisticas/ano" },
   { label: "Jogadores", icon: Users, to: "/estatisticas/jogadores" },
+  { label: "Confronto", icon: Swords, to: "/estatisticas/confronto" },
   { label: "Mapas", icon: MapIcon, to: "/estatisticas/mapas" },
   { label: "Como funciona", icon: BookOpen, to: "/estatisticas/como-funciona" },
 ];
