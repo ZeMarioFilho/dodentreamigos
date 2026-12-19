@@ -47,12 +47,17 @@ export interface MapRecord {
   date?: string | null;
 }
 
-export interface MapProfile {
+/** Catálogo do mapa (página /mapas/:código): cadastro editorial e galeria. */
+export interface MapInfo {
   id: string;
   identity: MapIdentityView;
   details: MapDetailsView;
   description: string | null;
   images: MapImage[];
+}
+
+/** Estatísticas do mapa (página /estatisticas/mapas/:código). */
+export interface MapProfile extends MapInfo {
   nights: MapNight[];
   totals: {
     nights: number;
@@ -184,7 +189,7 @@ export function buildNightRecords(
   ].filter((r): r is MapRecord => r !== null);
 }
 
-export async function fetchMapProfile(code: string): Promise<MapProfile | null> {
+export async function fetchMapInfo(code: string): Promise<MapInfo | null> {
   const db = supabase as any;
   const { data: map, error } = await db
     .from("maps")
@@ -193,6 +198,19 @@ export async function fetchMapProfile(code: string): Promise<MapProfile | null> 
     .maybeSingle();
   if (error) throw new Error(error.message);
   if (!map || map.is_active === false) return null;
+  return {
+    id: map.id,
+    identity: resolveMapIdentity(map),
+    details: resolveMapDetails(map),
+    description: map.description ?? null,
+    images: sortMapImages(map.map_images ?? []),
+  };
+}
+
+export async function fetchMapProfile(code: string): Promise<MapProfile | null> {
+  const db = supabase as any;
+  const map = await fetchMapInfo(code);
+  if (!map) return null;
 
   const teamRows: any[] = [];
   for (let from = 0; ; from += 1000) {
@@ -214,11 +232,7 @@ export async function fetchMapProfile(code: string): Promise<MapProfile | null> 
   const dateBySession = new Map(nights.map((n) => [n.map_session_id, n.date]));
 
   return {
-    id: map.id,
-    identity: resolveMapIdentity(map),
-    details: resolveMapDetails(map),
-    description: map.description ?? null,
-    images: sortMapImages(map.map_images ?? []),
+    ...map,
     nights,
     totals: {
       nights: nights.length,
