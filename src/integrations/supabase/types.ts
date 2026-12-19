@@ -1772,10 +1772,13 @@ export type Database = {
         Args: { p_actor: string; p_operation: string; p_session: string }
         Returns: string
       }
+      dea_confronto: { Args: { p_a: string; p_b: string }; Returns: Json }
       dea_finish_night_operation: {
         Args: { p_operation: string; p_succeeded: boolean }
         Returns: undefined
       }
+      dea_jogador: { Args: { p_player: string }; Returns: Json }
+      dea_jogadores_resumo: { Args: Record<PropertyKey, never>; Returns: Json }
       dea_lock_month: { Args: { p_date: string }; Returns: undefined }
       dea_replace_daily_snapshots: {
         Args: {
