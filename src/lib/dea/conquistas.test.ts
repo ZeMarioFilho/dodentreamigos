@@ -1,8 +1,10 @@
 import { describe, expect, it } from "vitest";
 import {
   ACHIEVEMENTS,
+  COLLECTION,
   GROUPS,
   INSIGNIAS,
+  TOTAL_CARDS,
   TOTAL_LEVELS,
   levelOf,
   progressToNext,
@@ -10,26 +12,30 @@ import {
   rarity,
   summarize,
   tenureYears,
+  withTenure,
   type MetricKey,
   type Metrics,
 } from "./conquistas.rules";
 
 const zero = (): Metrics =>
   Object.fromEntries(
-    [...ACHIEVEMENTS.map((a) => a.metric), "month_champion", "month_podium", "full_months", "night_streak"].map((k) => [k, 0]),
+    COLLECTION.map((a) => [a.metric, 0]),
   ) as Metrics;
 
 describe("catálogo", () => {
-  it("tem 30 conquistas com cartas de 1 a 30, 5 níveis crescentes e ids únicos", () => {
+  it("tem 30 conquistas + 5 insígnias, cartas de 1 a 35, 5 níveis crescentes e ids únicos", () => {
     expect(ACHIEVEMENTS).toHaveLength(30);
-    expect(TOTAL_LEVELS).toBe(150);
-    expect(ACHIEVEMENTS.map((a) => a.card).sort((x, y) => x - y)).toEqual(Array.from({ length: 30 }, (_, i) => i + 1));
-    expect(new Set(ACHIEVEMENTS.map((a) => a.id)).size).toBe(30);
-    for (const a of ACHIEVEMENTS) {
+    expect(INSIGNIAS).toHaveLength(5);
+    expect(TOTAL_CARDS).toBe(35);
+    expect(TOTAL_LEVELS).toBe(175);
+    expect(COLLECTION.map((a) => a.card).sort((x, y) => x - y)).toEqual(Array.from({ length: 35 }, (_, i) => i + 1));
+    expect(new Set(COLLECTION.map((a) => a.id)).size).toBe(35);
+    for (const a of COLLECTION) {
       expect(a.levels).toHaveLength(5);
       for (let i = 1; i < 5; i++) expect(a.levels[i]!).toBeGreaterThan(a.levels[i - 1]!);
-      expect(GROUPS.some((g) => g.id === a.group)).toBe(true);
     }
+    for (const a of ACHIEVEMENTS) expect(GROUPS.some((g) => g.id === a.group)).toBe(true);
+    for (const a of INSIGNIAS) expect(a.group).toBe("insignias");
   });
 
   it("usa os níveis combinados", () => {
@@ -59,14 +65,25 @@ describe("níveis e progresso", () => {
 });
 
 describe("patentes", () => {
-  it("segue Soldado 0, Cabo 10, Sargento 25, Tenente 50, Capitão 75, Major 100, General 135", () => {
+  it("segue Soldado 0, Cabo 10, Sargento 25, Tenente 50, Capitão 90, Major 125, General 160", () => {
     expect(rankOf(0).name).toBe("Soldado");
     expect(rankOf(9).name).toBe("Soldado");
     expect(rankOf(10).name).toBe("Cabo");
-    expect(rankOf(74).name).toBe("Tenente");
-    expect(rankOf(134).name).toBe("Major");
-    expect(rankOf(135).name).toBe("General");
-    expect(rankOf(150).next).toBeNull();
+    expect(rankOf(89).name).toBe("Tenente");
+    expect(rankOf(90).name).toBe("Capitão");
+    expect(rankOf(124).name).toBe("Capitão");
+    expect(rankOf(159).name).toBe("Major");
+    expect(rankOf(160).name).toBe("General");
+    expect(rankOf(175).next).toBeNull();
+  });
+
+  it("insígnias contam níveis e dão carta", () => {
+    const m = zero();
+    m.month_champion = 13; // nível 3
+    m.night_streak = 125; // nível 5: carta
+    const s = summarize(m);
+    expect(s.totalLevels).toBe(8);
+    expect(s.cards).toBe(1);
   });
 
   it("soma níveis e conta cartas só no nível 5", () => {
@@ -93,10 +110,13 @@ describe("raridade e tempo de casa", () => {
     expect(tenureYears({ start_year: 2006, first_night: "2025-01-05" }, 2026)).toBe(20);
     expect(tenureYears({ start_year: null, first_night: "2025-03-27" }, 2026)).toBe(1);
     expect(tenureYears({ start_year: null, first_night: null }, 2026)).toBe(0);
+    const p = withTenure({ player_id: "x", start_year: 2006, first_night: null, metrics: zero(), year_medals: [] }, 2026);
+    expect(p.metrics.tenure).toBe(20);
+    expect(summarize(p.metrics).cards).toBe(1);
   });
 
   it("todas as métricas das conquistas existem no tipo", () => {
     const keys = new Set<MetricKey>(Object.keys(zero()) as MetricKey[]);
-    for (const a of ACHIEVEMENTS) expect(keys.has(a.metric)).toBe(true);
+    for (const a of COLLECTION) expect(keys.has(a.metric)).toBe(true);
   });
 });

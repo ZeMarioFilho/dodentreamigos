@@ -36,7 +36,7 @@ import {
   Trophy,
   Zap,
 } from "lucide-react";
-import { ROMAN, formatThreshold, type Achievement, type GroupId, type IconName } from "@/lib/dea/conquistas.rules";
+import { ROMAN, TOTAL_CARDS, formatThreshold, type Achievement, type GroupId, type IconName } from "@/lib/dea/conquistas.rules";
 
 const ICONS: Record<IconName, any> = {
   crosshair: Crosshair,
@@ -83,6 +83,7 @@ export const GROUP_COLOR: Record<GroupId, string> = {
   noite: "oklch(0.8 0.11 85)",
   dominacao: "oklch(0.6 0.12 300)",
   mapas: "oklch(0.68 0.1 220)",
+  insignias: "oklch(0.7 0.1 160)",
 };
 
 export const GOLD = "var(--color-heat-gold)";
@@ -226,7 +227,7 @@ export function AchievementCard({
     >
       <div className="flex items-center justify-between font-mono text-[9px] uppercase tracking-widest" style={{ color: owned ? GOLD : "var(--color-muted-foreground)" }}>
         <span>DEA</span>
-        <span>Nº {String(a.card).padStart(2, "0")}/30</span>
+        <span>Nº {String(a.card).padStart(2, "0")}/{TOTAL_CARDS}</span>
       </div>
       <div className="relative my-3 grid min-h-32 flex-1 place-items-center rounded-sm border" style={{ borderColor: owned ? `color-mix(in oklab, ${color} 60%, transparent)` : "var(--color-border)", background: "color-mix(in oklab, black 35%, transparent)" }}>
         <svg className="absolute inset-0 h-full w-full" viewBox="0 0 100 100" preserveAspectRatio="xMidYMid slice" aria-hidden>

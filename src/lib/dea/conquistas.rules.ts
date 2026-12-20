@@ -2,8 +2,8 @@
  * DEA — Conquistas, insígnias, patentes e cartas (regras puras, sem leitura).
  *
  * Os números de cada jogador vêm prontos de public.dea_conquistas (agregados).
- * Aqui ficam, num lugar só, as 30 conquistas com seus 5 níveis, as insígnias,
- * as patentes do Colecionador e as contas de nível, progresso e raridade.
+ * Aqui ficam, num lugar só, as 30 conquistas e as 5 insígnias com níveis (35 cartas,
+ * 175 níveis), as patentes do Colecionador e as contas de nível, progresso e raridade.
  * Níveis definidos pelo Zé Mário em 19 e 20/12/2026.
  */
 
@@ -41,11 +41,13 @@ export type MetricKey =
   | "month_champion"
   | "month_podium"
   | "full_months"
-  | "night_streak";
+  | "night_streak"
+  /** Anos completos de DEA. Não vem do banco: preenchido por withTenure. */
+  | "tenure";
 
 export type Metrics = Record<MetricKey, number>;
 
-export type GroupId = "armas" | "carreira" | "noite" | "dominacao" | "mapas";
+export type GroupId = "armas" | "carreira" | "noite" | "dominacao" | "mapas" | "insignias";
 
 export const GROUPS: { id: GroupId; title: string; subtitle: string }[] = [
   { id: "armas", title: "Armas e classes", subtitle: "Kills por classe, corpo a corpo, granadas e sequências." },
@@ -90,7 +92,7 @@ export type IconName =
 
 export interface Achievement {
   id: string;
-  /** Número da carta (1 a 30). */
+  /** Número da carta (1 a 35). */
   card: number;
   group: GroupId;
   name: string;
@@ -148,7 +150,6 @@ export const ACHIEVEMENTS: Achievement[] = [
 ];
 
 export const MAX_LEVEL = 5;
-export const TOTAL_LEVELS = ACHIEVEMENTS.length * MAX_LEVEL;
 
 /** Nível alcançado (0 a 5) para um valor. */
 export function levelOf(levels: readonly number[], value: number): number {
@@ -173,9 +174,9 @@ export const RANKS = [
   { name: "Cabo", min: 10 },
   { name: "Sargento", min: 25 },
   { name: "Tenente", min: 50 },
-  { name: "Capitão", min: 75 },
-  { name: "Major", min: 100 },
-  { name: "General", min: 135 },
+  { name: "Capitão", min: 90 },
+  { name: "Major", min: 125 },
+  { name: "General", min: 160 },
 ] as const;
 
 export function rankOf(totalLevels: number): { index: number; name: string; next: { name: string; min: number } | null } {
@@ -189,22 +190,25 @@ export function rankOf(totalLevels: number): { index: number; name: string; next
 
 // Insígnias ------------------------------------------------------------------------------------
 
-export interface Insignia {
-  id: string;
-  name: string;
-  icon: IconName;
-  levels: [number, number, number, number, number];
-  describe: (n: string) => string;
-  unit: string;
-}
+export const INSIGNIA_GROUP = {
+  id: "insignias" as const,
+  title: "Insígnias",
+  subtitle: "Tempo de casa, títulos do mês e presença. Meses só contam depois de encerrados.",
+};
 
-export const INSIGNIAS: Insignia[] = [
-  { id: "tenure", name: "Tempo de casa", icon: "star", levels: [1, 5, 10, 15, 20], describe: (n) => `${n} ${n === "1" ? "ano" : "anos"} de DEA`, unit: "anos" },
-  { id: "month_champion", name: "Campeão do mês", icon: "crown", levels: [1, 5, 10, 25, 50], describe: (n) => `Seja campeão do mês ${n} ${n === "1" ? "vez" : "vezes"}`, unit: "títulos" },
-  { id: "month_podium", name: "Pódio do mês", icon: "medal", levels: [1, 5, 10, 25, 50], describe: (n) => `Termine ${n} ${n === "1" ? "mês" : "meses"} no top 3`, unit: "pódios" },
-  { id: "full_months", name: "Mês completo", icon: "moon", levels: [1, 5, 10, 25, 50], describe: (n) => `Jogue todas as noites de ${n} ${n === "1" ? "mês" : "meses"}`, unit: "meses" },
-  { id: "night_streak", name: "Noites seguidas", icon: "repeat", levels: [10, 25, 50, 100, 125], describe: (n) => `Jogue ${n} noites seguidas sem faltar`, unit: "noites seguidas" },
+/** As 5 insígnias com níveis: contam para a patente e cada uma tem carta (31 a 35). */
+export const INSIGNIAS: Achievement[] = [
+  { id: "tenure", card: 31, group: "insignias", name: "Tempo de Casa", flavor: "Tem gente que já faz parte da mobília.", icon: "star", metric: "tenure", levels: [1, 5, 10, 15, 20], describe: (n) => `Complete ${n} ${n === "1" ? "ano" : "anos"} de DEA`, unit: "anos" },
+  { id: "month_champion", card: 32, group: "insignias", name: "Campeão do Mês", flavor: "Um mês inteiro e ninguém passou na frente.", icon: "crown", metric: "month_champion", levels: [1, 5, 10, 25, 50], describe: (n) => `Seja campeão do mês ${n} ${n === "1" ? "vez" : "vezes"}`, unit: "títulos" },
+  { id: "month_podium", card: 33, group: "insignias", name: "Pódio do Mês", flavor: "Mês vai, mês vem, e ele lá em cima.", icon: "medal", metric: "month_podium", levels: [1, 5, 10, 25, 50], describe: (n) => `Termine ${n} ${n === "1" ? "mês" : "meses"} no top 3`, unit: "pódios" },
+  { id: "full_months", card: 34, group: "insignias", name: "Mês Completo", flavor: "Nenhuma noite do mês ficou sem ele.", icon: "moon", metric: "full_months", levels: [1, 5, 10, 25, 50], describe: (n) => `Jogue todas as noites de ${n} ${n === "1" ? "mês" : "meses"}`, unit: "meses" },
+  { id: "night_streak", card: 35, group: "insignias", name: "Noites Seguidas", flavor: "Falta? Não conhece a palavra.", icon: "repeat", metric: "night_streak", levels: [10, 25, 50, 100, 125], describe: (n) => `Jogue ${n} noites seguidas sem faltar`, unit: "noites seguidas" },
 ];
+
+/** Tudo o que tem níveis e carta: 30 conquistas + 5 insígnias. */
+export const COLLECTION: Achievement[] = [...ACHIEVEMENTS, ...INSIGNIAS];
+export const TOTAL_CARDS = COLLECTION.length;
+export const TOTAL_LEVELS = TOTAL_CARDS * MAX_LEVEL;
 
 export const FOUNDER_YEAR = 2006;
 
@@ -227,9 +231,9 @@ export function tenureYears(p: Pick<PlayerAchievements, "start_year" | "first_ni
   return start == null ? 0 : Math.max(0, currentYear - start);
 }
 
-export function insigniaValue(p: PlayerAchievements, id: string, currentYear: number): number {
-  if (id === "tenure") return tenureYears(p, currentYear);
-  return p.metrics[id as MetricKey] ?? 0;
+/** Completa as métricas com o tempo de casa, que depende do ano atual. */
+export function withTenure<T extends PlayerAchievements>(p: T, currentYear: number): T {
+  return { ...p, metrics: { ...p.metrics, tenure: tenureYears(p, currentYear) } };
 }
 
 // Resumo por jogador ---------------------------------------------------------------------------
@@ -243,7 +247,7 @@ export interface AchievementState {
 }
 
 export function achievementStates(m: Metrics): AchievementState[] {
-  return ACHIEVEMENTS.map((a) => {
+  return COLLECTION.map((a) => {
     const value = m[a.metric] ?? 0;
     const { level, next, ratio } = progressToNext(a.levels, value);
     return { achievement: a, value, level, next, ratio };
@@ -267,7 +271,7 @@ export function summarize(m: Metrics): PlayerSummary {
 export function rarity(players: Pick<PlayerAchievements, "metrics">[]): Map<string, number[]> {
   const out = new Map<string, number[]>();
   const n = players.length || 1;
-  for (const a of ACHIEVEMENTS) {
+  for (const a of COLLECTION) {
     out.set(
       a.id,
       a.levels.map((_, i) => players.filter((p) => levelOf(a.levels, p.metrics[a.metric] ?? 0) > i).length / n),
