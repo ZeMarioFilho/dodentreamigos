@@ -215,7 +215,7 @@ export function AchievementCard({
   const id = `card-rays-${a.id}`;
   return (
     <figure
-      className="relative flex aspect-[5/7] flex-col overflow-hidden rounded-md border-2 p-2.5 transition-transform hover:-translate-y-0.5"
+      className="relative flex min-h-72 flex-col overflow-hidden rounded-md border-2 p-2.5 transition-transform motion-safe:hover:-translate-y-0.5"
       style={{
         borderColor: owned ? GOLD : "var(--color-border)",
         background: owned
@@ -228,7 +228,7 @@ export function AchievementCard({
         <span>DEA</span>
         <span>Nº {String(a.card).padStart(2, "0")}/30</span>
       </div>
-      <div className="relative my-2 grid flex-1 place-items-center rounded-sm border" style={{ borderColor: owned ? `color-mix(in oklab, ${color} 60%, transparent)` : "var(--color-border)", background: "color-mix(in oklab, black 35%, transparent)" }}>
+      <div className="relative my-3 grid min-h-32 flex-1 place-items-center rounded-sm border" style={{ borderColor: owned ? `color-mix(in oklab, ${color} 60%, transparent)` : "var(--color-border)", background: "color-mix(in oklab, black 35%, transparent)" }}>
         <svg className="absolute inset-0 h-full w-full" viewBox="0 0 100 100" preserveAspectRatio="xMidYMid slice" aria-hidden>
           <defs>
             <radialGradient id={id} cx="50%" cy="50%" r="60%">
@@ -252,11 +252,11 @@ export function AchievementCard({
         )}
       </div>
       <figcaption className="min-h-0">
-        <div className={`truncate font-display text-base leading-tight ${owned ? "text-off-white" : "text-muted-foreground"}`}>{a.name}</div>
-        <p className={`mt-0.5 line-clamp-2 text-[10px] italic leading-snug ${owned ? "text-sand" : "text-muted-foreground/70"}`}>{owned ? a.flavor : `Chegue ao nível V: ${a.describe(formatThreshold(a, a.levels[4]))}.`}</p>
-        <div className="mt-1.5 flex items-center justify-between gap-2 font-mono text-[9px] uppercase tracking-wider text-muted-foreground">
+        <div className={`font-display text-lg leading-tight ${owned ? "text-off-white" : "text-muted-foreground"}`}>{a.name}</div>
+        <p className={`mt-0.5 text-xs italic leading-snug ${owned ? "text-sand" : "text-muted-foreground"}`}>{owned ? a.flavor : `Chegue ao nível V: ${a.describe(formatThreshold(a, a.levels[4]))}.`}</p>
+        <div className="mt-1.5 flex items-center justify-between gap-2 font-mono text-[10px] tracking-wide text-muted-foreground">
           {holders ? (
-            <span className="truncate">{holders.length ? holders.map((h) => h.name).join(", ") : "Ninguém ainda"}</span>
+            <span className="line-clamp-2" title={holders.map((h) => h.name).join(", ")}>{holders.length ? holders.map((h) => h.name).join(", ") : "Ninguém ainda"}</span>
           ) : (
             <span>{owned ? "Conquistada" : `Nível ${level ?? 0}/5`}</span>
           )}

@@ -19,7 +19,7 @@ const norm = (s: string) =>
     .toLowerCase();
 
 const arrowCls =
-  "h-11 w-9 grid place-items-center border border-border rounded-sm text-muted-foreground hover:text-off-white hover:border-sand/50 disabled:opacity-30 disabled:pointer-events-none transition-colors";
+  "h-11 w-11 shrink-0 grid place-items-center border border-border rounded-sm text-muted-foreground hover:text-off-white hover:border-sand/50 disabled:opacity-30 disabled:pointer-events-none transition-colors focus-visible:outline-2 focus-visible:outline-heat-gold";
 
 /**
  * Seletor de jogador: botão "Visão geral" + ◀ [combobox com busca] ▶.
@@ -65,7 +65,7 @@ export function PlayerPicker({ items, selected, onPick }: { items: PickerItem[];
   };
 
   return (
-    <div className="mb-10 flex flex-wrap items-center gap-3">
+    <div className="flex flex-wrap items-center gap-3">
       <button
         type="button"
         onClick={() => onPick("")}
@@ -87,7 +87,8 @@ export function PlayerPicker({ items, selected, onPick }: { items: PickerItem[];
             <button
               type="button"
               aria-label="Escolher jogador"
-              className={`h-11 min-w-0 flex-1 sm:w-80 inline-flex items-center gap-3 rounded-sm border px-3 text-left transition-colors ${
+              aria-expanded={open}
+              className={`h-11 min-w-0 flex-1 sm:w-80 focus-visible:outline-2 focus-visible:outline-heat-gold inline-flex items-center gap-3 rounded-sm border px-3 text-left transition-colors ${
                 current ? "border-heat-gold/70 bg-heat-gold/5" : "border-border bg-stats-panel hover:border-sand/50"
               }`}
             >

@@ -3,7 +3,7 @@ import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { zodValidator, fallback } from "@tanstack/zod-adapter";
 import { z } from "zod";
 import { useQuery } from "@tanstack/react-query";
-import { Award, Crown, Layers, Medal, Moon, Repeat, Star, Trophy } from "lucide-react";
+import { ArrowUpRight, Award, Crown, Layers, Medal, Moon, Repeat, Star, Trophy } from "lucide-react";
 import { Navbar } from "@/components/layout/Navbar";
 import { Footer } from "@/components/layout/Footer";
 import { PlayerIdentity } from "@/components/stats/PlayerIdentity";
@@ -104,20 +104,38 @@ function Conquistas() {
       <Navbar />
       <main className="flex-grow pt-28 pb-24 px-4">
         <div className="max-w-7xl mx-auto">
-          <header className="mb-8">
+          <header className="mb-6 grid gap-6 border-b border-border pb-6 lg:grid-cols-[minmax(0,1fr)_auto] lg:items-end">
+            <div>
             <div className="flex items-center gap-2 mb-2">
               <Award className="w-4 h-4 text-heat-bad" />
               <span className="text-xs font-mono text-heat-bad uppercase tracking-widest">Sala de troféus</span>
             </div>
             <h1 className="text-5xl md:text-6xl mb-3">Conquistas</h1>
             <p className="text-sand text-base max-w-3xl">
-              30 conquistas com 5 níveis cada, insígnias de casa e de títulos, patentes de Soldado a General e uma carta para cada
-              conquista levada ao nível V. Tudo calculado com os números reais das noites, desde 05/01/2025.
+              Cada noite conta para a sua coleção. Evolua suas conquistas, suba de patente e desbloqueie cartas ao alcançar o nível V.
             </p>
-            <div className="w-24 h-1 bg-burnt-red mt-6" />
+            <p className="mt-3 font-mono text-[11px] text-muted-foreground">Estatísticas reais do DEA · desde 05/01/2025</p>
+            </div>
+            <div className="grid grid-cols-3 gap-3 sm:gap-6">
+              {[{ value: ACHIEVEMENTS.length, label: "Conquistas", icon: Medal }, { value: TOTAL_LEVELS, label: "Níveis", icon: Layers }, { value: RANKS.length, label: "Patentes", icon: Trophy }].map(({ value, label, icon: Icon }) => (
+                <div key={label} className="rounded-sm border border-border bg-stats-panel px-4 py-3">
+                  <Icon className="mb-2 h-4 w-4 text-heat-gold" aria-hidden />
+                  <span className="block font-display text-3xl text-off-white">{value}</span>
+                  <span className="font-mono text-[10px] uppercase tracking-wider text-sand">{label}</span>
+                </div>
+              ))}
+            </div>
           </header>
 
-          <PlayerPicker items={pickerItems} selected={jogador} onPick={pick} />
+          <div className="mb-6 rounded-sm border border-border bg-stats-panel p-3 sm:p-4">
+            <p className="mb-3 text-xs text-sand">Explore a coleção de um jogador ou compare todos na visão geral.</p>
+            <PlayerPicker items={pickerItems} selected={jogador} onPick={pick} />
+          </div>
+          <nav aria-label="Seções de conquistas" className="mb-8 flex flex-wrap gap-2">
+            {[...(selected ? [{ id: "insignias", label: "Insígnias" }] : [{ id: "colecionadores", label: "Colecionadores" }]), { id: "cartas", label: "Cartas" }, ...GROUPS.map((g) => ({ id: g.id, label: g.title }))].map((item) => (
+              <a key={item.id} href={`#${item.id}`} className="rounded-sm border border-border px-3 py-2 text-xs text-sand transition-colors hover:border-heat-gold/50 hover:bg-stats-panel hover:text-off-white focus-visible:outline-2 focus-visible:outline-heat-gold">{item.label}</a>
+            ))}
+          </nav>
 
           {data.isLoading || players.isLoading ? (
             <p className="mt-10 text-muted-foreground font-mono text-sm">Carregando conquistas…</p>
@@ -135,9 +153,9 @@ function Conquistas() {
   );
 }
 
-function Section({ icon: Icon, title, subtitle, children, right }: { icon: any; title: string; subtitle?: string; children: ReactNode; right?: ReactNode }) {
+function Section({ icon: Icon, title, subtitle, children, right, id }: { id?: string; icon: any; title: string; subtitle?: string; children: ReactNode; right?: ReactNode }) {
   return (
-    <section className="mb-12 bg-stats-panel border border-border/80 rounded-sm p-4 sm:p-6">
+    <section id={id} className="mb-6 scroll-mt-24 bg-stats-panel border border-border/80 rounded-sm p-4 sm:p-6">
       <div className="flex flex-wrap items-start justify-between gap-3 mb-5">
         <div className="flex items-start gap-3 min-w-0">
           <Icon className="w-7 h-7 shrink-0 text-heat-gold mt-0.5" />
@@ -168,8 +186,17 @@ function Overview({ rows, rare, onPick }: { rows: Row[]; rare: Map<string, numbe
 
   return (
     <>
-      <Section icon={Trophy} title="Quadro de colecionadores" subtitle={`Níveis somados nas 30 conquistas (máximo ${TOTAL_LEVELS}) e cartas ganhas. Clique para ver as conquistas de cada um.`}>
-        <div className="overflow-x-auto">
+      <Section id="colecionadores" icon={Trophy} title="Quadro de colecionadores" subtitle={`Níveis somados nas 30 conquistas (máximo ${TOTAL_LEVELS}) e cartas ganhas. Clique para ver as conquistas de cada um.`}>
+        <div className="grid gap-2 md:hidden">
+          {rows.map((r, i) => (
+            <button key={r.data.player_id} type="button" onClick={() => onPick(r.data.player_id)} aria-label={`Ver conquistas de ${r.player!.identity.name}`} className="grid grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-3 rounded-sm border border-border bg-coal/40 p-3 text-left transition-colors hover:border-heat-gold/50 focus-visible:outline-2 focus-visible:outline-heat-gold">
+              <span className={`w-6 font-mono text-sm ${i < 3 ? "text-heat-gold" : "text-muted-foreground"}`}>{i + 1}</span>
+              <div className="min-w-0"><PlayerIdentity identity={r.player!.identity} /><div className="mt-2 flex flex-wrap gap-x-3 text-[11px] text-sand"><span>{r.summary.rank.name}</span><span>{r.summary.totalLevels}/{TOTAL_LEVELS} níveis</span><span>{r.summary.cards}/30 cartas</span></div></div>
+              <ArrowUpRight className="h-4 w-4 text-sand" aria-hidden />
+            </button>
+          ))}
+        </div>
+        <div className="hidden overflow-x-auto md:block">
           <table className="w-full text-sm">
             <thead>
               <tr className="text-[10px] font-mono uppercase tracking-widest text-muted-foreground text-left">
@@ -182,10 +209,10 @@ function Overview({ rows, rare, onPick }: { rows: Row[]; rare: Map<string, numbe
             </thead>
             <tbody>
               {rows.map((r, i) => (
-                <tr key={r.data.player_id} className="border-t border-border/60 hover:bg-coal/40 cursor-pointer" onClick={() => onPick(r.data.player_id)}>
-                  <td className="py-2.5 pr-3 font-mono text-muted-foreground">{i + 1}</td>
+                <tr key={r.data.player_id} className="border-t border-border/60 transition-colors hover:bg-coal/40">
+                  <td className="py-3 pr-3 font-mono text-sand">{i + 1}</td>
                   <td className="py-2.5 pr-3">
-                    <PlayerIdentity identity={r.player!.identity} />
+                    <button type="button" aria-label={`Ver conquistas de ${r.player!.identity.name}`} onClick={() => onPick(r.data.player_id)} className="rounded-sm text-left focus-visible:outline-2 focus-visible:outline-heat-gold"><PlayerIdentity identity={r.player!.identity} /></button>
                   </td>
                   <td className="py-2.5 pr-3">
                     <span className="inline-flex items-center gap-2">
@@ -212,8 +239,8 @@ function Overview({ rows, rare, onPick }: { rows: Row[]; rare: Map<string, numbe
         <RankLegend />
       </Section>
 
-      <Section icon={Layers} title="Galeria de cartas" subtitle={`Uma carta para cada conquista no nível V. ${cardsOut} de 30 cartas já têm dono.`}>
-        <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6 gap-4">
+      <Section id="cartas" icon={Layers} title="Galeria de cartas" subtitle={`Uma carta para cada conquista no nível V. ${cardsOut} de 30 cartas já têm dono.`}>
+        <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-3 sm:gap-4">
           {ACHIEVEMENTS.map((a) => {
             const h = holders(a);
             return <AchievementCard key={a.id} a={a} owned={h.length > 0} holders={h} />;
@@ -222,7 +249,7 @@ function Overview({ rows, rare, onPick }: { rows: Row[]; rare: Map<string, numbe
       </Section>
 
       {GROUPS.map((g) => (
-        <Section key={g.id} icon={Medal} title={g.title} subtitle={`${g.subtitle} Em cada nível, o % de jogadores que já chegou lá.`}>
+        <Section key={g.id} id={g.id} icon={Medal} title={g.title} subtitle={`${g.subtitle} Em cada nível, o % de jogadores que já chegou lá.`}>
           <div className="grid gap-3 lg:grid-cols-2">
             {ACHIEVEMENTS.filter((a) => a.group === g.id).map((a) => {
               const lead = leader(a);
@@ -231,10 +258,10 @@ function Overview({ rows, rare, onPick }: { rows: Row[]; rare: Map<string, numbe
                 <div key={a.id} className="flex gap-4 rounded-sm border border-border/70 bg-coal/40 p-3">
                   <AchievementBadge a={a} level={0} size={52} />
                   <div className="min-w-0 flex-1">
-                    <div className="flex items-baseline justify-between gap-2">
+                    <div className="flex flex-col gap-1 xl:flex-row xl:items-baseline xl:justify-between xl:gap-2">
                       <h3 className="text-lg leading-tight text-off-white">{a.name}</h3>
                       {lead && (
-                        <span className="truncate font-mono text-[10px] uppercase tracking-wider text-muted-foreground">
+                        <span className="font-mono text-[10px] uppercase tracking-wider text-muted-foreground">
                           Recorde: {lead.name} · {formatThreshold(a, lead.value)}
                         </span>
                       )}
@@ -263,7 +290,7 @@ function Overview({ rows, rare, onPick }: { rows: Row[]; rare: Map<string, numbe
 
 function RankLegend() {
   return (
-    <div className="mt-5 flex flex-wrap gap-4 border-t border-border/60 pt-4">
+    <details className="mt-5 border-t border-border/60 pt-4"><summary className="cursor-pointer text-xs text-sand focus-visible:outline-2 focus-visible:outline-heat-gold">Como evoluir de patente</summary><div className="mt-4 flex flex-wrap gap-4">
       {RANKS.map((r, i) => (
         <span key={r.name} className="inline-flex items-center gap-2 text-xs text-muted-foreground">
           <RankEmblem index={i} size={26} />
@@ -272,7 +299,7 @@ function RankLegend() {
           </span>
         </span>
       ))}
-    </div>
+    </div></details>
   );
 }
 
@@ -287,10 +314,10 @@ function PlayerView({ row, rare }: { row: Row; rare: Map<string, number[]> }) {
 
   return (
     <>
-      <section className="mb-12 grid gap-6 lg:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]">
+      <section className="mb-6 grid gap-4 lg:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]">
         <div className="bg-stats-panel border border-border/80 rounded-sm p-5 sm:p-6">
           <PlayerIdentity identity={row.player!.identity} size="lg" showSince />
-          <div className="mt-6 flex items-baseline justify-between gap-3">
+          <div className="mt-6 flex flex-wrap items-baseline justify-between gap-3">
             <span className="text-lg text-off-white">
               {summary.totalLevels}/{TOTAL_LEVELS} níveis alcançados{" "}
               <span className="text-muted-foreground">({pctTxt(summary.totalLevels / TOTAL_LEVELS)})</span>
@@ -333,7 +360,7 @@ function PlayerView({ row, rare }: { row: Row; rare: Map<string, number[]> }) {
       <Insignias row={row} />
 
       {GROUPS.map((g) => (
-        <Section key={g.id} icon={Medal} title={g.title} subtitle={g.subtitle}>
+        <Section key={g.id} id={g.id} icon={Medal} title={g.title} subtitle={g.subtitle}>
           <div className="divide-y divide-border/60">
             {states
               .filter((s) => s.achievement.group === g.id)
@@ -341,8 +368,8 @@ function PlayerView({ row, rare }: { row: Row; rare: Map<string, number[]> }) {
                 const a = s.achievement;
                 const r = rare.get(a.id) ?? [];
                 return (
-                  <div key={a.id} className="flex flex-col gap-3 py-3 sm:flex-row sm:items-center sm:gap-4">
-                    <div className="flex items-center gap-4 min-w-0 sm:flex-1">
+                  <div key={a.id} className="flex flex-col gap-3 py-3 xl:flex-row xl:items-center xl:gap-4">
+                    <div className="flex items-center gap-4 min-w-0 xl:flex-1">
                       <AchievementBadge a={a} level={s.level} size={56} />
                       <div className="min-w-0">
                         <h3 className={`text-lg leading-tight ${s.level ? "text-off-white" : "text-muted-foreground"}`}>
@@ -353,7 +380,7 @@ function PlayerView({ row, rare }: { row: Row; rare: Map<string, number[]> }) {
                         </p>
                       </div>
                     </div>
-                    <div className="sm:w-72 shrink-0">
+                    <div className="xl:w-72 shrink-0">
                       <div className="flex items-center justify-between font-mono text-[11px] text-muted-foreground">
                         <LevelPips level={s.level} />
                         <span>
@@ -363,7 +390,7 @@ function PlayerView({ row, rare }: { row: Row; rare: Map<string, number[]> }) {
                       </div>
                       <ProgressBar ratio={s.ratio} className="h-1.5 mt-1.5" color={s.level >= MAX_LEVEL ? GOLD : GROUP_COLOR[a.group]} />
                     </div>
-                    <div className="sm:w-24 shrink-0 text-right">
+                    <div className="xl:w-24 shrink-0 text-right">
                       {s.level > 0 ? (
                         <span className="block leading-tight" title="Jogadores que também chegaram a este nível">
                           <span className="block font-mono text-lg" style={{ color: (r[s.level - 1] ?? 1) <= 0.25 ? GOLD : "var(--color-muted-foreground)" }}>
@@ -382,8 +409,8 @@ function PlayerView({ row, rare }: { row: Row; rare: Map<string, number[]> }) {
         </Section>
       ))}
 
-      <Section icon={Layers} title="Cartas" subtitle={`Uma carta para cada conquista levada ao nível V. ${summary.cards} de 30 na coleção.`}>
-        <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6 gap-4">
+      <Section id="cartas" icon={Layers} title="Cartas" subtitle={`Uma carta para cada conquista levada ao nível V. ${summary.cards} de 30 na coleção.`}>
+        <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-3 sm:gap-4">
           {[...states]
             .sort((a, b) => Number(b.level >= MAX_LEVEL) - Number(a.level >= MAX_LEVEL) || a.achievement.card - b.achievement.card)
             .map((s) => (
@@ -392,7 +419,7 @@ function PlayerView({ row, rare }: { row: Row; rare: Map<string, number[]> }) {
                 a={s.achievement}
                 owned={s.level >= MAX_LEVEL}
                 level={s.level}
-                record={s.level >= MAX_LEVEL ? `${formatThreshold(s.achievement, s.value)}` : undefined}
+                {...(s.level >= MAX_LEVEL ? { record: formatThreshold(s.achievement, s.value) } : {})}
               />
             ))}
         </div>
@@ -407,7 +434,7 @@ const MEDAL_COLOR = ["oklch(0.83 0.12 88)", "oklch(0.8 0.02 250)", "oklch(0.62 0
 function Insignias({ row }: { row: Row }) {
   const founder = (row.data.start_year ?? 9999) <= FOUNDER_YEAR;
   return (
-    <Section icon={Award} title="Insígnias" subtitle="Tempo de casa, títulos do mês e do ano e presença. Meses e anos só contam depois de encerrados.">
+    <Section id="insignias" icon={Award} title="Insígnias" subtitle="Tempo de casa, títulos do mês e do ano e presença. Meses e anos só contam depois de encerrados.">
       <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
         {founder && (
           <div className="flex items-center gap-4 rounded-sm border p-3" style={{ borderColor: GOLD, background: "color-mix(in oklab, var(--color-heat-gold) 8%, var(--color-coal))" }}>
@@ -424,7 +451,7 @@ function Insignias({ row }: { row: Row }) {
           const value = insigniaValue(row.data, ins.id, CURRENT_YEAR);
           const { level, next, ratio } = progressToNext(ins.levels, value);
           const Icon = INSIGNIA_ICON[ins.id] ?? Star;
-          const color = level >= MAX_LEVEL ? GOLD : level ? LEVEL_COLOR[level] : "var(--color-muted-foreground)";
+          const color = (level >= MAX_LEVEL ? GOLD : level ? LEVEL_COLOR[level] : undefined) ?? "var(--color-muted-foreground)";
           return (
             <div key={ins.id} className="flex items-center gap-4 rounded-sm border border-border/70 bg-coal/40 p-3">
               <span className="relative grid h-14 w-14 shrink-0 place-items-center rounded-full border-2" style={{ borderColor: color, color, opacity: level ? 1 : 0.55 }}>
