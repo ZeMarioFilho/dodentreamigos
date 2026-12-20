@@ -21,7 +21,6 @@ import { PlayerPicker, type PickerItem } from "@/components/conquistas/PlayerPic
 import { fetchPublicPlayers, type PublicPlayer } from "@/lib/dea/players.queries";
 import { fetchConquistas } from "@/lib/dea/conquistas.queries";
 import {
-  ACHIEVEMENTS,
   FOUNDER_YEAR,
   GROUPS,
   COLLECTION,
@@ -117,7 +116,7 @@ function Conquistas() {
             <p className="mt-3 font-mono text-[11px] text-muted-foreground">Estatísticas reais do DEA · desde 05/01/2025</p>
             </div>
             <div className="grid grid-cols-3 gap-3 sm:gap-6">
-              {[{ value: ACHIEVEMENTS.length, label: "Conquistas", icon: Medal }, { value: TOTAL_LEVELS, label: "Níveis", icon: Layers }, { value: RANKS.length, label: "Patentes", icon: Trophy }].map(({ value, label, icon: Icon }) => (
+              {[{ value: COLLECTION.length, label: "Conquistas", icon: Medal }, { value: TOTAL_LEVELS, label: "Níveis", icon: Layers }, { value: RANKS.length, label: "Patentes", icon: Trophy }].map(({ value, label, icon: Icon }) => (
                 <div key={label} className="rounded-sm border border-border bg-stats-panel px-4 py-3">
                   <Icon className="mb-2 h-4 w-4 text-heat-gold" aria-hidden />
                   <span className="block font-display text-3xl text-off-white">{value}</span>
@@ -186,7 +185,7 @@ function Overview({ rows, rare, onPick }: { rows: Row[]; rare: Map<string, numbe
 
   return (
     <>
-      <Section id="colecionadores" icon={Trophy} title="Quadro de colecionadores" subtitle={`Níveis somados nas 30 conquistas e 5 insígnias (máximo ${TOTAL_LEVELS}) e cartas ganhas. Clique para ver as conquistas de cada um.`}>
+      <Section id="colecionadores" icon={Trophy} title="Quadro de colecionadores" subtitle={`Níveis somados nas ${COLLECTION.length} conquistas (máximo ${TOTAL_LEVELS}) e cartas ganhas. Clique para ver as conquistas de cada um.`}>
         <div className="grid gap-2 md:hidden">
           {rows.map((r, i) => (
             <button key={r.data.player_id} type="button" onClick={() => onPick(r.data.player_id)} aria-label={`Ver conquistas de ${r.player!.identity.name}`} className="grid grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-3 rounded-sm border border-border bg-coal/40 p-3 text-left transition-colors hover:border-heat-gold/50 focus-visible:outline-2 focus-visible:outline-heat-gold">
