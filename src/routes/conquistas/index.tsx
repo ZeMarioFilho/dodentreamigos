@@ -1,77 +1,480 @@
-import { createFileRoute } from "@tanstack/react-router";
+import { useMemo, type ReactNode } from "react";
+import { createFileRoute, useNavigate } from "@tanstack/react-router";
+import { zodValidator, fallback } from "@tanstack/zod-adapter";
+import { z } from "zod";
+import { useQuery } from "@tanstack/react-query";
+import { Award, Crown, Layers, Medal, Moon, Repeat, Star, Trophy, Users } from "lucide-react";
 import { Navbar } from "@/components/layout/Navbar";
 import { Footer } from "@/components/layout/Footer";
-import { Trophy, Lock } from "lucide-react";
+import { PlayerIdentity } from "@/components/stats/PlayerIdentity";
+import {
+  AchievementBadge,
+  AchievementCard,
+  GOLD,
+  GROUP_COLOR,
+  LEVEL_COLOR,
+  LevelPips,
+  ProgressBar,
+  RankEmblem,
+} from "@/components/conquistas/ConquistasUI";
+import { fetchPublicPlayers, type PublicPlayer } from "@/lib/dea/players.queries";
+import { fetchConquistas } from "@/lib/dea/conquistas.queries";
+import {
+  ACHIEVEMENTS,
+  FOUNDER_YEAR,
+  GROUPS,
+  INSIGNIAS,
+  MAX_LEVEL,
+  RANKS,
+  ROMAN,
+  TOTAL_LEVELS,
+  achievementStates,
+  compareCollectors,
+  formatThreshold,
+  insigniaValue,
+  levelOf,
+  progressToNext,
+  rarity,
+  summarize,
+  type Achievement,
+  type PlayerAchievements,
+  type PlayerSummary,
+} from "@/lib/dea/conquistas.rules";
+
+const TITLE = "Conquistas | DEA — DOD Entre Amigos";
+const DESC = "Conquistas, insígnias, patentes e cartas dos jogadores do DEA, calculadas com os números reais das noites.";
 
 export const Route = createFileRoute("/conquistas/")({
+  validateSearch: zodValidator(z.object({ jogador: fallback(z.string(), "").default("") })),
   component: Conquistas,
   head: () => ({
     meta: [
-      { title: "Conquistas | DEA — DOD Entre Amigos" },
-      { name: "description", content: "Sala de troféus e conquistas da comunidade DEA." },
-      { property: "og:title", content: "Conquistas | DEA — DOD Entre Amigos" },
-      { property: "og:description", content: "Sala de troféus e conquistas da comunidade DEA." },
+      { title: TITLE },
+      { name: "description", content: DESC },
+      { property: "og:title", content: TITLE },
+      { property: "og:description", content: DESC },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
     ],
   }),
 });
 
-function ConquistaCard({ nome, desc, conquistada }: { nome: string; desc: string; conquistada: boolean }) {
-  return (
-    <div
-      className={`bg-card border p-6 rounded-sm transition-all relative ${conquistada ? "border-military-green" : "border-border opacity-60 grayscale"}`}
-    >
-      <div
-        className={`w-12 h-12 rounded-full flex items-center justify-center mb-4 ${conquistada ? "bg-military-green/20 text-sand" : "bg-border text-muted-foreground"}`}
-      >
-        {conquistada ? <Trophy className="w-6 h-6" /> : <Lock className="w-6 h-6" />}
-      </div>
-      <h3 className={`text-lg font-display mb-2 ${conquistada ? "text-off-white" : "text-muted-foreground"}`}>
-        {nome}
-      </h3>
-      <p className="text-xs text-muted-foreground leading-relaxed">{desc}</p>
-      {conquistada && <div className="absolute top-2 right-2 text-burnt-red text-[10px] font-mono">CONQUISTADO</div>}
-    </div>
-  );
+const fmt = (n: number) => n.toLocaleString("pt-BR");
+const pctTxt = (r: number) => `${(r * 100).toLocaleString("pt-BR", { maximumFractionDigits: 0 })}%`;
+const CURRENT_YEAR = new Date().getFullYear();
+
+interface Row {
+  data: PlayerAchievements;
+  player: PublicPlayer | undefined;
+  summary: PlayerSummary;
 }
 
 function Conquistas() {
-  const conquistas = [
-    { nome: "1.000 Inimigos Eliminados", desc: "Exemplo conceitual de conquista.", conquistada: true },
-    { nome: "500 Bandeiras Capturadas", desc: "Exemplo conceitual de conquista.", conquistada: false },
-    { nome: "150 Partidas Jogadas", desc: "Exemplo conceitual de conquista.", conquistada: false },
-  ];
+  const { jogador } = Route.useSearch();
+  const navigate = useNavigate({ from: "/conquistas/" });
+  const players = useQuery({ queryKey: ["public-players"], queryFn: fetchPublicPlayers });
+  const data = useQuery({ queryKey: ["conquistas"], queryFn: fetchConquistas, staleTime: 300_000 });
+
+  const rows = useMemo<Row[]>(() => {
+    const byId = new Map((players.data ?? []).map((p) => [p.id, p]));
+    return (data.data ?? [])
+      .map((d) => ({ data: d, player: byId.get(d.player_id), summary: summarize(d.metrics) }))
+      .filter((r) => r.player)
+      .sort((a, b) => compareCollectors(a.summary, b.summary) || (a.player!.identity.name).localeCompare(b.player!.identity.name, "pt-BR"));
+  }, [players.data, data.data]);
+  const rare = useMemo(() => rarity(rows.map((r) => r.data)), [rows]);
+  const selected = rows.find((r) => r.data.player_id === jogador);
+  const pick = (id: string) => navigate({ search: { jogador: id }, replace: true });
 
   return (
     <div className="min-h-screen bg-coal flex flex-col">
       <Navbar />
-
-      <main className="flex-grow pt-32 pb-24 px-4">
+      <main className="flex-grow pt-28 pb-24 px-4">
         <div className="max-w-7xl mx-auto">
-          <div className="mb-12">
-            <h1 className="text-5xl md:text-6xl mb-4">Conquistas [Página em Construção]</h1>
-            <p className="text-sand text-lg italic">"Sala de troféus e conquistas do DEA."</p>
-            <div className="w-24 h-1 bg-burnt-red mt-6"></div>
-          </div>
-
-          <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-6">
-            {conquistas.map((c, i) => (
-              <ConquistaCard key={i} nome={c.nome} desc={c.desc} conquistada={c.conquistada} />
-            ))}
-          </div>
-
-          <div className="mt-20 p-8 border border-border bg-card/50 text-center">
-            <h3 className="text-2xl mb-4 italic">Hall de Conquistas em Desenvolvimento</h3>
-            <p className="text-muted-foreground max-w-2xl mx-auto text-sm leading-relaxed">
-              Estamos implementando nosso sistema de troféus baseado nas estatísticas reais das partidas. Em breve, esta
-              sala será preenchida com as conquistas coletivas e individuais alcançadas pela nossa comunidade.
+          <header className="mb-8">
+            <div className="flex items-center gap-2 mb-2">
+              <Award className="w-4 h-4 text-heat-bad" />
+              <span className="text-xs font-mono text-heat-bad uppercase tracking-widest">Sala de troféus</span>
+            </div>
+            <h1 className="text-5xl md:text-6xl mb-3">Conquistas</h1>
+            <p className="text-sand text-base max-w-3xl">
+              30 conquistas com 5 níveis cada, insígnias de casa e de títulos, patentes de Soldado a General e uma carta para cada
+              conquista levada ao nível V. Tudo calculado com os números reais das noites, desde 05/01/2025.
             </p>
-          </div>
+            <div className="w-24 h-1 bg-burnt-red mt-6" />
+          </header>
+
+          <PlayerPicker rows={rows} selected={jogador} onPick={pick} />
+
+          {data.isLoading || players.isLoading ? (
+            <p className="mt-10 text-muted-foreground font-mono text-sm">Carregando conquistas…</p>
+          ) : data.error ? (
+            <p className="mt-10 text-heat-bad font-mono text-sm">Não foi possível carregar as conquistas.</p>
+          ) : selected ? (
+            <PlayerView row={selected} rare={rare} />
+          ) : (
+            <Overview rows={rows} rare={rare} onPick={pick} />
+          )}
         </div>
       </main>
-
       <Footer />
     </div>
+  );
+}
+
+function PlayerPicker({ rows, selected, onPick }: { rows: Row[]; selected: string; onPick: (id: string) => void }) {
+  const chip = (active: boolean) =>
+    `shrink-0 rounded-sm border px-3 py-1.5 text-sm transition-colors ${active ? "border-heat-gold bg-heat-gold/10 text-off-white" : "border-border bg-stats-panel text-muted-foreground hover:text-sand"}`;
+  return (
+    <nav className="mb-10 flex gap-2 overflow-x-auto pb-2" aria-label="Escolher jogador">
+      <button type="button" className={chip(!selected)} onClick={() => onPick("")}>
+        <span className="inline-flex items-center gap-1.5">
+          <Users className="w-4 h-4" /> Todos
+        </span>
+      </button>
+      {rows.map((r) => (
+        <button key={r.data.player_id} type="button" className={chip(selected === r.data.player_id)} onClick={() => onPick(r.data.player_id)}>
+          {r.player!.identity.name}
+        </button>
+      ))}
+    </nav>
+  );
+}
+
+function Section({ icon: Icon, title, subtitle, children, right }: { icon: any; title: string; subtitle?: string; children: ReactNode; right?: ReactNode }) {
+  return (
+    <section className="mb-12 bg-stats-panel border border-border/80 rounded-sm p-4 sm:p-6">
+      <div className="flex flex-wrap items-start justify-between gap-3 mb-5">
+        <div className="flex items-start gap-3 min-w-0">
+          <Icon className="w-7 h-7 shrink-0 text-heat-gold mt-0.5" />
+          <div className="min-w-0">
+            <h2 className="text-2xl leading-none text-off-white">{title}</h2>
+            {subtitle && <p className="mt-1.5 text-xs sm:text-sm text-muted-foreground">{subtitle}</p>}
+          </div>
+        </div>
+        {right}
+      </div>
+      {children}
+    </section>
+  );
+}
+
+// Visão geral ------------------------------------------------------------------------------------
+
+function Overview({ rows, rare, onPick }: { rows: Row[]; rare: Map<string, number[]>; onPick: (id: string) => void }) {
+  const holders = (a: Achievement) =>
+    rows
+      .filter((r) => levelOf(a.levels, r.data.metrics[a.metric] ?? 0) >= MAX_LEVEL)
+      .map((r) => ({ id: r.data.player_id, name: r.player!.identity.name }));
+  const leader = (a: Achievement) => {
+    const best = [...rows].sort((x, y) => (y.data.metrics[a.metric] ?? 0) - (x.data.metrics[a.metric] ?? 0))[0];
+    return best ? { name: best.player!.identity.name, value: best.data.metrics[a.metric] ?? 0 } : null;
+  };
+  const cardsOut = ACHIEVEMENTS.filter((a) => holders(a).length > 0).length;
+
+  return (
+    <>
+      <Section icon={Trophy} title="Quadro de colecionadores" subtitle={`Níveis somados nas 30 conquistas (máximo ${TOTAL_LEVELS}) e cartas ganhas. Clique para ver as conquistas de cada um.`}>
+        <div className="overflow-x-auto">
+          <table className="w-full text-sm">
+            <thead>
+              <tr className="text-[10px] font-mono uppercase tracking-widest text-muted-foreground text-left">
+                <th className="py-2 pr-3 w-10">#</th>
+                <th className="py-2 pr-3">Jogador</th>
+                <th className="py-2 pr-3">Patente</th>
+                <th className="py-2 pr-3 min-w-48">Níveis</th>
+                <th className="py-2 text-right">Cartas</th>
+              </tr>
+            </thead>
+            <tbody>
+              {rows.map((r, i) => (
+                <tr key={r.data.player_id} className="border-t border-border/60 hover:bg-coal/40 cursor-pointer" onClick={() => onPick(r.data.player_id)}>
+                  <td className="py-2.5 pr-3 font-mono text-muted-foreground">{i + 1}</td>
+                  <td className="py-2.5 pr-3">
+                    <PlayerIdentity identity={r.player!.identity} />
+                  </td>
+                  <td className="py-2.5 pr-3">
+                    <span className="inline-flex items-center gap-2">
+                      <RankEmblem index={r.summary.rank.index} size={32} />
+                      <span className="text-off-white">{r.summary.rank.name}</span>
+                    </span>
+                  </td>
+                  <td className="py-2.5 pr-3">
+                    <div className="flex items-center gap-3">
+                      <ProgressBar ratio={r.summary.totalLevels / TOTAL_LEVELS} />
+                      <span className="w-16 shrink-0 text-right font-mono text-xs text-sand whitespace-nowrap">
+                        {r.summary.totalLevels}/{TOTAL_LEVELS}
+                      </span>
+                    </div>
+                  </td>
+                  <td className="py-2.5 text-right font-mono" style={{ color: r.summary.cards ? GOLD : undefined }}>
+                    {r.summary.cards}/30
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+        <RankLegend />
+      </Section>
+
+      <Section icon={Layers} title="Galeria de cartas" subtitle={`Uma carta para cada conquista no nível V. ${cardsOut} de 30 cartas já têm dono.`}>
+        <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6 gap-4">
+          {ACHIEVEMENTS.map((a) => {
+            const h = holders(a);
+            return <AchievementCard key={a.id} a={a} owned={h.length > 0} holders={h} />;
+          })}
+        </div>
+      </Section>
+
+      {GROUPS.map((g) => (
+        <Section key={g.id} icon={Medal} title={g.title} subtitle={`${g.subtitle} Em cada nível, o % de jogadores que já chegou lá.`}>
+          <div className="grid gap-3 lg:grid-cols-2">
+            {ACHIEVEMENTS.filter((a) => a.group === g.id).map((a) => {
+              const lead = leader(a);
+              const r = rare.get(a.id) ?? [];
+              return (
+                <div key={a.id} className="flex gap-4 rounded-sm border border-border/70 bg-coal/40 p-3">
+                  <AchievementBadge a={a} level={0} size={52} />
+                  <div className="min-w-0 flex-1">
+                    <div className="flex items-baseline justify-between gap-2">
+                      <h3 className="text-lg leading-tight text-off-white">{a.name}</h3>
+                      {lead && (
+                        <span className="truncate font-mono text-[10px] uppercase tracking-wider text-muted-foreground">
+                          Recorde: {lead.name} · {formatThreshold(a, lead.value)}
+                        </span>
+                      )}
+                    </div>
+                    <p className="text-xs text-muted-foreground">{a.describe("…")}</p>
+                    <div className="mt-2 grid grid-cols-5 gap-1.5">
+                      {a.levels.map((t, i) => (
+                        <div key={i} className="rounded-sm border border-border/60 px-1.5 py-1 text-center">
+                          <div className="font-mono text-[10px]" style={{ color: LEVEL_COLOR[i + 1] }}>
+                            {ROMAN[i]} · {formatThreshold(a, t)}
+                          </div>
+                          <div className="font-mono text-[11px] text-off-white">{pctTxt(r[i] ?? 0)}</div>
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+                </div>
+              );
+            })}
+          </div>
+        </Section>
+      ))}
+    </>
+  );
+}
+
+function RankLegend() {
+  return (
+    <div className="mt-5 flex flex-wrap gap-4 border-t border-border/60 pt-4">
+      {RANKS.map((r, i) => (
+        <span key={r.name} className="inline-flex items-center gap-2 text-xs text-muted-foreground">
+          <RankEmblem index={i} size={26} />
+          <span>
+            <span className="text-off-white">{r.name}</span> · {r.min} níveis
+          </span>
+        </span>
+      ))}
+    </div>
+  );
+}
+
+// Jogador ----------------------------------------------------------------------------------------
+
+function PlayerView({ row, rare }: { row: Row; rare: Map<string, number[]> }) {
+  const states = achievementStates(row.data.metrics);
+  const { summary } = row;
+  const nextRank = summary.rank.next;
+  const fromMin = RANKS[summary.rank.index]!.min;
+  const reached = states.filter((s) => s.level > 0).sort((a, b) => b.level - a.level || a.achievement.card - b.achievement.card);
+
+  return (
+    <>
+      <section className="mb-12 grid gap-6 lg:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]">
+        <div className="bg-stats-panel border border-border/80 rounded-sm p-5 sm:p-6">
+          <PlayerIdentity identity={row.player!.identity} size="lg" showSince />
+          <div className="mt-6 flex items-baseline justify-between gap-3">
+            <span className="text-lg text-off-white">
+              {summary.totalLevels}/{TOTAL_LEVELS} níveis alcançados{" "}
+              <span className="text-muted-foreground">({pctTxt(summary.totalLevels / TOTAL_LEVELS)})</span>
+            </span>
+            <span className="font-mono text-sm" style={{ color: GOLD }}>
+              {summary.cards}/30 cartas
+            </span>
+          </div>
+          <ProgressBar ratio={summary.totalLevels / TOTAL_LEVELS} className="h-3 mt-2" color="oklch(0.62 0.14 245)" />
+          <div className="mt-5 flex flex-wrap gap-2">
+            {reached.slice(0, 14).map((s) => (
+              <span key={s.achievement.id} title={`${s.achievement.name} · nível ${ROMAN[s.level - 1]}`}>
+                <AchievementBadge a={s.achievement} level={s.level} size={46} />
+              </span>
+            ))}
+            {reached.length > 14 && (
+              <span className="grid h-[46px] w-[46px] place-items-center rounded-sm border border-border bg-coal font-display text-lg text-off-white">
+                +{reached.length - 14}
+              </span>
+            )}
+          </div>
+        </div>
+        <div className="bg-stats-panel border border-border/80 rounded-sm p-5 sm:p-6 flex flex-col items-center text-center">
+          <span className="text-[10px] font-mono uppercase tracking-widest text-muted-foreground">Patente</span>
+          <RankEmblem index={summary.rank.index} size={104} />
+          <span className="mt-2 text-3xl font-display text-off-white">{summary.rank.name}</span>
+          {nextRank ? (
+            <div className="mt-4 w-full">
+              <ProgressBar ratio={(summary.totalLevels - fromMin) / (nextRank.min - fromMin)} color={GOLD} />
+              <p className="mt-2 text-xs text-muted-foreground">
+                Faltam {nextRank.min - summary.totalLevels} níveis para {nextRank.name}
+              </p>
+            </div>
+          ) : (
+            <p className="mt-4 text-xs text-sand">Patente máxima do DEA.</p>
+          )}
+        </div>
+      </section>
+
+      <Insignias row={row} />
+
+      {GROUPS.map((g) => (
+        <Section key={g.id} icon={Medal} title={g.title} subtitle={g.subtitle}>
+          <div className="divide-y divide-border/60">
+            {states
+              .filter((s) => s.achievement.group === g.id)
+              .map((s) => {
+                const a = s.achievement;
+                const r = rare.get(a.id) ?? [];
+                return (
+                  <div key={a.id} className="flex flex-col gap-3 py-3 sm:flex-row sm:items-center sm:gap-4">
+                    <div className="flex items-center gap-4 min-w-0 sm:flex-1">
+                      <AchievementBadge a={a} level={s.level} size={56} />
+                      <div className="min-w-0">
+                        <h3 className={`text-lg leading-tight ${s.level ? "text-off-white" : "text-muted-foreground"}`}>
+                          {a.name} {s.level > 0 && <span className="font-mono text-sm" style={{ color: LEVEL_COLOR[s.level] }}>{ROMAN[s.level - 1]}</span>}
+                        </h3>
+                        <p className="text-sm text-muted-foreground">
+                          {s.next != null ? a.describe(formatThreshold(a, s.next)) : `${a.describe(formatThreshold(a, a.levels[4]))}. Concluída!`}
+                        </p>
+                      </div>
+                    </div>
+                    <div className="sm:w-72 shrink-0">
+                      <div className="flex items-center justify-between font-mono text-[11px] text-muted-foreground">
+                        <LevelPips level={s.level} />
+                        <span>
+                          <span className="text-off-white">{formatThreshold(a, s.value)}</span>
+                          {s.next != null && ` / ${formatThreshold(a, s.next)}`} {a.unit}
+                        </span>
+                      </div>
+                      <ProgressBar ratio={s.ratio} className="h-1.5 mt-1.5" color={s.level >= MAX_LEVEL ? GOLD : GROUP_COLOR[a.group]} />
+                    </div>
+                    <div className="sm:w-24 shrink-0 text-right">
+                      {s.level > 0 ? (
+                        <span className="block leading-tight" title="Jogadores que também chegaram a este nível">
+                          <span className="block font-mono text-lg" style={{ color: (r[s.level - 1] ?? 1) <= 0.25 ? GOLD : "var(--color-muted-foreground)" }}>
+                            {pctTxt(r[s.level - 1] ?? 0)}
+                          </span>
+                          <span className="block font-mono text-[9px] uppercase tracking-wider text-muted-foreground">dos jogadores</span>
+                        </span>
+                      ) : (
+                        <span className="font-mono text-xs text-muted-foreground">—</span>
+                      )}
+                    </div>
+                  </div>
+                );
+              })}
+          </div>
+        </Section>
+      ))}
+
+      <Section icon={Layers} title="Cartas" subtitle={`Uma carta para cada conquista levada ao nível V. ${summary.cards} de 30 na coleção.`}>
+        <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6 gap-4">
+          {[...states]
+            .sort((a, b) => Number(b.level >= MAX_LEVEL) - Number(a.level >= MAX_LEVEL) || a.achievement.card - b.achievement.card)
+            .map((s) => (
+              <AchievementCard
+                key={s.achievement.id}
+                a={s.achievement}
+                owned={s.level >= MAX_LEVEL}
+                level={s.level}
+                record={s.level >= MAX_LEVEL ? `${formatThreshold(s.achievement, s.value)}` : undefined}
+              />
+            ))}
+        </div>
+      </Section>
+    </>
+  );
+}
+
+const INSIGNIA_ICON: Record<string, any> = { tenure: Star, month_champion: Crown, month_podium: Medal, full_months: Moon, night_streak: Repeat };
+const MEDAL_COLOR = ["oklch(0.83 0.12 88)", "oklch(0.8 0.02 250)", "oklch(0.62 0.09 55)"];
+
+function Insignias({ row }: { row: Row }) {
+  const founder = (row.data.start_year ?? 9999) <= FOUNDER_YEAR;
+  return (
+    <Section icon={Award} title="Insígnias" subtitle="Tempo de casa, títulos do mês e do ano e presença. Meses e anos só contam depois de encerrados.">
+      <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+        {founder && (
+          <div className="flex items-center gap-4 rounded-sm border p-3" style={{ borderColor: GOLD, background: "color-mix(in oklab, var(--color-heat-gold) 8%, var(--color-coal))" }}>
+            <span className="grid h-14 w-14 shrink-0 place-items-center rounded-full border-2" style={{ borderColor: GOLD, color: GOLD }}>
+              <Crown className="h-7 w-7" />
+            </span>
+            <div>
+              <h3 className="text-lg leading-tight text-off-white">Fundador</h3>
+              <p className="text-sm text-muted-foreground">No DEA desde {row.data.start_year}, o primeiro ano do grupo.</p>
+            </div>
+          </div>
+        )}
+        {INSIGNIAS.map((ins) => {
+          const value = insigniaValue(row.data, ins.id, CURRENT_YEAR);
+          const { level, next, ratio } = progressToNext(ins.levels, value);
+          const Icon = INSIGNIA_ICON[ins.id] ?? Star;
+          const color = level >= MAX_LEVEL ? GOLD : level ? LEVEL_COLOR[level] : "var(--color-muted-foreground)";
+          return (
+            <div key={ins.id} className="flex items-center gap-4 rounded-sm border border-border/70 bg-coal/40 p-3">
+              <span className="relative grid h-14 w-14 shrink-0 place-items-center rounded-full border-2" style={{ borderColor: color, color, opacity: level ? 1 : 0.55 }}>
+                <Icon className="h-7 w-7" />
+                {level > 0 && (
+                  <span className="absolute -bottom-1 rounded-sm px-1 font-mono text-[10px] font-bold text-coal" style={{ background: LEVEL_COLOR[level] }}>
+                    {ROMAN[level - 1]}
+                  </span>
+                )}
+              </span>
+              <div className="min-w-0 flex-1">
+                <h3 className={`text-lg leading-tight ${level ? "text-off-white" : "text-muted-foreground"}`}>{ins.name}</h3>
+                <p className="text-xs text-muted-foreground">{next != null ? ins.describe(fmt(next)) : "Nível máximo."}</p>
+                <div className="mt-1.5 flex items-center gap-2">
+                  <ProgressBar ratio={ratio} className="h-1.5" color={color} />
+                  <span className="whitespace-nowrap font-mono text-[11px] text-off-white">
+                    {fmt(value)}
+                    {next != null && <span className="text-muted-foreground"> / {fmt(next)}</span>}
+                  </span>
+                </div>
+              </div>
+            </div>
+          );
+        })}
+        <div className="flex items-center gap-4 rounded-sm border border-border/70 bg-coal/40 p-3">
+          <span className="grid h-14 w-14 shrink-0 place-items-center rounded-full border-2 border-border text-muted-foreground">
+            <Trophy className="h-7 w-7" />
+          </span>
+          <div className="min-w-0">
+            <h3 className="text-lg leading-tight text-off-white">Campeão do ano</h3>
+            {row.data.year_medals.length ? (
+              <div className="mt-1 flex flex-wrap gap-2">
+                {row.data.year_medals.map((m) => (
+                  <span key={m.year} className="inline-flex items-center gap-1.5 rounded-sm border px-2 py-0.5 font-mono text-xs" style={{ borderColor: MEDAL_COLOR[m.position - 1], color: MEDAL_COLOR[m.position - 1] }}>
+                    <Medal className="h-3.5 w-3.5" /> {m.year} · {m.position}º
+                  </span>
+                ))}
+              </div>
+            ) : (
+              <p className="text-xs text-muted-foreground">Medalha de ouro, prata ou bronze para o top 3 de cada ano encerrado.</p>
+            )}
+          </div>
+        </div>
+      </div>
+    </Section>
   );
 }
