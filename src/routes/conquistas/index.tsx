@@ -3,7 +3,7 @@ import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { zodValidator, fallback } from "@tanstack/zod-adapter";
 import { z } from "zod";
 import { useQuery } from "@tanstack/react-query";
-import { Award, Crown, Layers, Medal, Moon, Repeat, Star, Trophy, Users } from "lucide-react";
+import { Award, Crown, Layers, Medal, Moon, Repeat, Star, Trophy } from "lucide-react";
 import { Navbar } from "@/components/layout/Navbar";
 import { Footer } from "@/components/layout/Footer";
 import { PlayerIdentity } from "@/components/stats/PlayerIdentity";
@@ -17,6 +17,7 @@ import {
   ProgressBar,
   RankEmblem,
 } from "@/components/conquistas/ConquistasUI";
+import { PlayerPicker, type PickerItem } from "@/components/conquistas/PlayerPicker";
 import { fetchPublicPlayers, type PublicPlayer } from "@/lib/dea/players.queries";
 import { fetchConquistas } from "@/lib/dea/conquistas.queries";
 import {
@@ -83,6 +84,18 @@ function Conquistas() {
       .sort((a, b) => compareCollectors(a.summary, b.summary) || (a.player!.identity.name).localeCompare(b.player!.identity.name, "pt-BR"));
   }, [players.data, data.data]);
   const rare = useMemo(() => rarity(rows.map((r) => r.data)), [rows]);
+  const pickerItems = useMemo<PickerItem[]>(
+    () =>
+      rows.map((r) => ({
+        id: r.data.player_id,
+        name: r.player!.identity.name,
+        rankIndex: r.summary.rank.index,
+        rankName: r.summary.rank.name,
+        levels: r.summary.totalLevels,
+        cards: r.summary.cards,
+      })),
+    [rows],
+  );
   const selected = rows.find((r) => r.data.player_id === jogador);
   const pick = (id: string) => navigate({ search: { jogador: id }, replace: true });
 
@@ -104,7 +117,7 @@ function Conquistas() {
             <div className="w-24 h-1 bg-burnt-red mt-6" />
           </header>
 
-          <PlayerPicker rows={rows} selected={jogador} onPick={pick} />
+          <PlayerPicker items={pickerItems} selected={jogador} onPick={pick} />
 
           {data.isLoading || players.isLoading ? (
             <p className="mt-10 text-muted-foreground font-mono text-sm">Carregando conquistas…</p>
@@ -119,25 +132,6 @@ function Conquistas() {
       </main>
       <Footer />
     </div>
-  );
-}
-
-function PlayerPicker({ rows, selected, onPick }: { rows: Row[]; selected: string; onPick: (id: string) => void }) {
-  const chip = (active: boolean) =>
-    `shrink-0 rounded-sm border px-3 py-1.5 text-sm transition-colors ${active ? "border-heat-gold bg-heat-gold/10 text-off-white" : "border-border bg-stats-panel text-muted-foreground hover:text-sand"}`;
-  return (
-    <nav className="mb-10 flex gap-2 overflow-x-auto pb-2" aria-label="Escolher jogador">
-      <button type="button" className={chip(!selected)} onClick={() => onPick("")}>
-        <span className="inline-flex items-center gap-1.5">
-          <Users className="w-4 h-4" /> Todos
-        </span>
-      </button>
-      {rows.map((r) => (
-        <button key={r.data.player_id} type="button" className={chip(selected === r.data.player_id)} onClick={() => onPick(r.data.player_id)}>
-          {r.player!.identity.name}
-        </button>
-      ))}
-    </nav>
   );
 }
 
