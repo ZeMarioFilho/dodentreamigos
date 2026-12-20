@@ -1773,6 +1773,7 @@ export type Database = {
         Returns: string
       }
       dea_confronto: { Args: { p_a: string; p_b: string }; Returns: Json }
+      dea_conquistas: { Args: Record<PropertyKey, never>; Returns: Json }
       dea_finish_night_operation: {
         Args: { p_operation: string; p_succeeded: boolean }
         Returns: undefined
