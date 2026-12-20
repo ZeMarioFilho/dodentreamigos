@@ -3,7 +3,7 @@ import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { zodValidator, fallback } from "@tanstack/zod-adapter";
 import { z } from "zod";
 import { useQuery } from "@tanstack/react-query";
-import { ArrowUpRight, Award, Crown, Layers, Medal, Moon, Repeat, Star, Trophy } from "lucide-react";
+import { ArrowUpRight, Award, Crown, Layers, Medal, Moon, Repeat, Star, Target, Trophy } from "lucide-react";
 import { Navbar } from "@/components/layout/Navbar";
 import { Footer } from "@/components/layout/Footer";
 import { PlayerIdentity } from "@/components/stats/PlayerIdentity";
@@ -132,7 +132,7 @@ function Conquistas() {
             <PlayerPicker items={pickerItems} selected={jogador} onPick={pick} />
           </div>
           <nav aria-label="Seções de conquistas" className="mb-8 flex flex-wrap gap-2">
-            {[...(selected ? [{ id: "insignias", label: "Insígnias" }] : [{ id: "colecionadores", label: "Colecionadores" }]), { id: "cartas", label: "Cartas" }, ...GROUPS.map((g) => ({ id: g.id, label: g.title }))].map((item) => (
+            {[...(selected ? [{ id: "proximas", label: "Próximos objetivos" }, { id: "insignias", label: "Insígnias" }] : [{ id: "colecionadores", label: "Colecionadores" }]), { id: "cartas", label: "Cartas" }, ...GROUPS.map((g) => ({ id: g.id, label: g.title }))].map((item) => (
               <a key={item.id} href={`#${item.id}`} className="rounded-sm border border-border px-3 py-2 text-xs text-sand transition-colors hover:border-heat-gold/50 hover:bg-stats-panel hover:text-off-white focus-visible:outline-2 focus-visible:outline-heat-gold">{item.label}</a>
             ))}
           </nav>
@@ -310,6 +310,7 @@ function PlayerView({ row, rare }: { row: Row; rare: Map<string, number[]> }) {
   const { summary } = row;
   const nextRank = summary.rank.next;
   const fromMin = RANKS[summary.rank.index]!.min;
+  const upcoming = states.filter((s) => s.next != null).sort((a, b) => b.ratio - a.ratio || a.achievement.card - b.achievement.card).slice(0, 3);
   const reached = states.filter((s) => s.level > 0).sort((a, b) => b.level - a.level || a.achievement.card - b.achievement.card);
 
   return (
@@ -323,22 +324,21 @@ function PlayerView({ row, rare }: { row: Row; rare: Map<string, number[]> }) {
               <span className="text-muted-foreground">({pctTxt(summary.totalLevels / TOTAL_LEVELS)})</span>
             </span>
             <span className="font-mono text-sm" style={{ color: GOLD }}>
-              {summary.cards}/30 cartas
+              {summary.cards}/{ACHIEVEMENTS.length} cartas
             </span>
           </div>
-          <ProgressBar ratio={summary.totalLevels / TOTAL_LEVELS} className="h-3 mt-2" color="oklch(0.62 0.14 245)" />
-          <div className="mt-5 flex flex-wrap gap-2">
-            {reached.slice(0, 14).map((s) => (
+          <ProgressBar ratio={summary.totalLevels / TOTAL_LEVELS} className="h-3 mt-2" color={GOLD} />
+          <p className="mt-3 text-xs text-sand">Cada conquista no nível V desbloqueia uma carta. <a href="#cartas" className="underline underline-offset-4 focus-visible:outline-2 focus-visible:outline-heat-gold">Ver coleção</a></p>
+          <details className="mt-4">
+            <summary className="cursor-pointer text-sm text-sand focus-visible:outline-2 focus-visible:outline-heat-gold">Conquistas com níveis alcançados ({reached.length})</summary>
+          <div className="mt-3 flex flex-wrap gap-2">
+            {reached.map((s) => (
               <span key={s.achievement.id} title={`${s.achievement.name} · nível ${ROMAN[s.level - 1]}`}>
                 <AchievementBadge a={s.achievement} level={s.level} size={46} />
               </span>
             ))}
-            {reached.length > 14 && (
-              <span className="grid h-[46px] w-[46px] place-items-center rounded-sm border border-border bg-coal font-display text-lg text-off-white">
-                +{reached.length - 14}
-              </span>
-            )}
-          </div>
+
+          </div></details>
         </div>
         <div className="bg-stats-panel border border-border/80 rounded-sm p-5 sm:p-6 flex flex-col items-center text-center">
           <span className="text-[10px] font-mono uppercase tracking-widest text-muted-foreground">Patente</span>
@@ -357,10 +357,25 @@ function PlayerView({ row, rare }: { row: Row; rare: Map<string, number[]> }) {
         </div>
       </section>
 
+      {upcoming.length > 0 && (
+        <Section id="proximas" icon={Target} title="Mais perto de conquistar" subtitle="Objetivos com maior avanço dentro do nível atual. Os valores acumulados continuam preservados.">
+          <div className="grid gap-3 md:grid-cols-3">
+            {upcoming.map((s) => (
+              <a key={s.achievement.id} href={`#${s.achievement.group}`} className="group rounded-sm border border-border bg-coal/40 p-4 transition-colors hover:border-heat-gold/60 focus-visible:outline-2 focus-visible:outline-heat-gold">
+                <div className="flex items-center justify-between gap-3"><span className="text-xs text-sand">Próximo nível: {ROMAN[s.level]}</span><ArrowUpRight className="h-4 w-4 text-heat-gold" aria-hidden /></div>
+                <h3 className="mt-2 text-xl text-off-white">{s.achievement.name}</h3>
+                <p className="mt-1 text-sm text-sand">Faltam {formatThreshold(s.achievement, Math.max(0, s.next! - s.value))} {s.achievement.unit}</p>
+                <ProgressBar ratio={s.ratio} color={GROUP_COLOR[s.achievement.group]} className="mt-3 h-2" />
+                <p className="mt-2 text-xs text-muted-foreground">{pctTxt(s.ratio)} do caminho entre os níveis</p>
+              </a>
+            ))}
+          </div>
+        </Section>
+      )}
       <Insignias row={row} />
 
       {GROUPS.map((g) => (
-        <Section key={g.id} id={g.id} icon={Medal} title={g.title} subtitle={g.subtitle}>
+        <Section key={g.id} id={g.id} icon={Medal} title={g.title} subtitle={`${g.subtitle} A barra mede o avanço entre o nível alcançado e o próximo, não o total acumulado.`}>
           <div className="divide-y divide-border/60">
             {states
               .filter((s) => s.achievement.group === g.id)
@@ -368,8 +383,8 @@ function PlayerView({ row, rare }: { row: Row; rare: Map<string, number[]> }) {
                 const a = s.achievement;
                 const r = rare.get(a.id) ?? [];
                 return (
-                  <div key={a.id} className="flex flex-col gap-3 py-3 xl:flex-row xl:items-center xl:gap-4">
-                    <div className="flex items-center gap-4 min-w-0 xl:flex-1">
+                  <div key={a.id} className="grid gap-3 py-4 lg:grid-cols-[minmax(0,1fr)_minmax(15rem,0.8fr)] lg:items-center lg:gap-6">
+                    <div className="flex items-center gap-3 min-w-0">
                       <AchievementBadge a={a} level={s.level} size={56} />
                       <div className="min-w-0">
                         <h3 className={`text-lg leading-tight ${s.level ? "text-off-white" : "text-muted-foreground"}`}>
@@ -380,27 +395,23 @@ function PlayerView({ row, rare }: { row: Row; rare: Map<string, number[]> }) {
                         </p>
                       </div>
                     </div>
-                    <div className="xl:w-72 shrink-0">
+                    <div className="min-w-0">
                       <div className="flex items-center justify-between font-mono text-[11px] text-muted-foreground">
-                        <LevelPips level={s.level} />
+                        <span className="inline-flex items-center gap-2"><LevelPips level={s.level} /><span>Nível {ROMAN[s.level - 1] ?? "0"} de V</span></span>
                         <span>
                           <span className="text-off-white">{formatThreshold(a, s.value)}</span>
-                          {s.next != null && ` / ${formatThreshold(a, s.next)}`} {a.unit}
+                          {` ${a.unit}` }
                         </span>
                       </div>
+                      <p className="mt-2 flex flex-wrap justify-between gap-1 text-xs text-sand"><span>{s.next != null ? `Próxima meta: ${formatThreshold(a, s.next)} ${a.unit}` : "Todos os níveis alcançados"}</span><span>{pctTxt(s.ratio)} entre níveis</span></p>
                       <ProgressBar ratio={s.ratio} className="h-1.5 mt-1.5" color={s.level >= MAX_LEVEL ? GOLD : GROUP_COLOR[a.group]} />
-                    </div>
-                    <div className="xl:w-24 shrink-0 text-right">
+                    <div className="mt-2 text-xs text-muted-foreground">
                       {s.level > 0 ? (
-                        <span className="block leading-tight" title="Jogadores que também chegaram a este nível">
-                          <span className="block font-mono text-lg" style={{ color: (r[s.level - 1] ?? 1) <= 0.25 ? GOLD : "var(--color-muted-foreground)" }}>
-                            {pctTxt(r[s.level - 1] ?? 0)}
-                          </span>
-                          <span className="block font-mono text-[9px] uppercase tracking-wider text-muted-foreground">dos jogadores</span>
-                        </span>
+                        <span>Alcançado por <span className="text-sand">{pctTxt(r[s.level - 1] ?? 0)}</span> dos jogadores · nível {ROMAN[s.level - 1]}</span>
                       ) : (
-                        <span className="font-mono text-xs text-muted-foreground">—</span>
+                        <span>Nenhum nível alcançado ainda</span>
                       )}
+                    </div>
                     </div>
                   </div>
                 );
@@ -465,6 +476,7 @@ function Insignias({ row }: { row: Row }) {
               <div className="min-w-0 flex-1">
                 <h3 className={`text-lg leading-tight ${level ? "text-off-white" : "text-muted-foreground"}`}>{ins.name}</h3>
                 <p className="text-xs text-muted-foreground">{next != null ? ins.describe(fmt(next)) : "Nível máximo."}</p>
+                <p className="mt-1 text-[11px] text-sand">Nível {ROMAN[level - 1] ?? "0"} de V{next != null ? ` · ${pctTxt(ratio)} entre níveis` : " · Concluída"}</p>
                 <div className="mt-1.5 flex items-center gap-2">
                   <ProgressBar ratio={ratio} className="h-1.5" color={color} />
                   <span className="whitespace-nowrap font-mono text-[11px] text-off-white">

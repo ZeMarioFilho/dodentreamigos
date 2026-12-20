@@ -1,5 +1,9 @@
 # DEA — Roadmap
 
+## Clareza das conquistas — 20/12/2026
+- [x] Explicar avanço entre níveis, raridade e desbloqueio de cartas; destacar próximos objetivos sem mudar critérios.
+- [x] Nove testes aprovados, compilação OK e navegador validado no computador e celular: atalhos, coleção expansível e ausência de rolagem horizontal.
+
 ## SQL diária v3.1 — homologação local (30/11/2026, autorizada)
 - [x] Criar v3.1 separada; v3 preservada (hash 69bb5888…f179f7); diff somente aditivo (linha 4 e linhas 197–258)
 - [x] Homologar em PostgreSQL 17 local descartável: regressão 154/154 em v3 e v3.1; 57 verificações novas da v3.1 aprovadas (210/210)
