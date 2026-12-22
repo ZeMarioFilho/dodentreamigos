@@ -510,11 +510,13 @@ function Months({ ctx }: { ctx: Ctx }) {
 
 function Maps({ ctx }: { ctx: Ctx }) {
   const [all, setAll] = useState(false);
-  const maps = contested(ctx.data.maps.map((m) => ({ ...m, ranked: rankDuos(m.rows).rows })));
+  const maps = contested(ctx.data.maps.map((m) => ({ ...m, ranked: rankDuos(m.rows).rows }))).sort(
+    (a, b) => b.ranked[0]!.winRate - a.ranked[0]!.winRate || b.ranked[0]!.rounds - a.ranked[0]!.rounds || b.rounds - a.rounds,
+  );
   if (maps.length === 0) return null;
   const shown = all ? maps : maps.slice(0, 10);
   return (
-    <Panel icon={MapIcon} title="Melhor dupla por mapa" subtitle="Do mapa mais jogado para o menos jogado. Mapas em que só uma dupla jogou o suficiente ficam de fora.">
+    <Panel icon={MapIcon} title="Melhor dupla por mapa" subtitle="Do maior para o menor % de rounds vencidos pela melhor dupla. Mapas em que só uma dupla jogou o suficiente ficam de fora.">
       <ol>
         {shown.map((m) => (
           <WinnerRow
