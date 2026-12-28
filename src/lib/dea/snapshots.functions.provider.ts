@@ -10,6 +10,7 @@ vi.mock("@supabase/supabase-js", () => ({ createClient: () => ({
 vi.mock("@/integrations/supabase/client.server", () => ({ supabaseAdmin: {} }));
 vi.mock("./integrity.server", () => ({ assertNightMutable: async () => { state.calls.push("guard"); }, sourceRevision: async () => ({ [ID]: 7 }) }));
 vi.mock("./snapshots.data", () => ({
+  assertRecalculable: async () => {},
   findGameSessionIdsByDate: async () => [ID],
   loadSnapshotInput: async () => ({ input: { gameSessions: [{ id: ID, game_date: "2026-11-01" }], mapSessions: [{ id: "map", game_session_id: ID, map_id: "caen" }], rounds: [], participations: [], events: [], conquerors: [], players: [] }, counts: { rounds: 0 } }),
   persistSnapshots: async (_c: any, _ids: string[], result: any, revisions: any, actor: string) => { state.calls.push("publish"); expect(actor).toBe("session-admin"); expect(revisions[ID]).toBe(7); expect(result.gameTeam).toEqual([]); return { game_session_team_stats: 0 }; },

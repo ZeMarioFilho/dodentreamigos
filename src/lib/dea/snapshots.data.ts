@@ -139,7 +139,7 @@ export async function loadSnapshotInput(
   const participations = await selectIn<SnapParticipationRow>(
     supabase,
     "round_player_participation",
-    "round_id, player_id, team, team_at_end, team_at_win, participated, victory, victory_bonus",
+    "round_id, player_id, team, team_at_end, team_at_win, left_at, participated, victory, victory_bonus",
     "round_id",
     roundIds,
   );
@@ -174,6 +174,27 @@ export async function loadSnapshotInput(
       players: players.length,
     },
   };
+}
+
+/**
+ * Noites importadas do Power BI têm só os números prontos, sem participações.
+ * Recalcular a partir da origem vazia apagaria esses números.
+ */
+export async function assertRecalculable(supabase: Client, gameSessionIds: string[]): Promise<void> {
+  for (const id of gameSessionIds) {
+    const { count: source, error: sourceError } = await supabase
+      .from("round_player_participation")
+      .select("id, rounds!inner(map_sessions!inner(game_session_id))", { count: "exact", head: true })
+      .eq("rounds.map_sessions.game_session_id", id);
+    if (sourceError) throw new Error(`Falha ao verificar a origem da noite: ${sourceError.message}`);
+    if (source) continue;
+    const { count: stored, error: storedError } = await supabase
+      .from("round_player_stats")
+      .select("id", { count: "exact", head: true })
+      .eq("game_session_id", id);
+    if (storedError) throw new Error(`Falha ao verificar a origem da noite: ${storedError.message}`);
+    if (stored) throw new Error("Esta noite foi importada com os números prontos, sem os logs. Recalcular apagaria as estatísticas; nada foi alterado.");
+  }
 }
 
 /** Resolve game_sessions por data (YYYY-MM-DD). */
