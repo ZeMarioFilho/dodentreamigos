@@ -6,10 +6,9 @@ import {
   findGameSessionIdsByDate,
   loadSnapshotInput,
   persistSnapshots,
-  readSnapshotDiagnostics,
+  loadSnapshotSessions,
 } from "./snapshots.data";
 import { STATS_VERSION, buildSnapshots, summarizeSnapshots } from "./snapshots";
-import { snapshotDisplayStatus, snapshotMapCount } from "./snapshots.status";
 
 /**
  * DEA — Operações administrativas dos SNAPSHOTS ESTATÍSTICOS.
@@ -79,57 +78,5 @@ export const listSnapshotSessions = createServerFn({ method: "GET" })
     await assertAdmin(context);
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
 
-    const { data: sessions, error } = await supabaseAdmin
-      .from("game_sessions")
-      .select("id, game_date, status, map_count")
-      .order("game_date", { ascending: false });
-    if (error) throw new Error(`Falha ao listar sessões: ${error.message}`);
-
-    const out: {
-      id: string;
-      game_date: string;
-      status: string | null;
-      map_count: number | null;
-      snapshot_players: number;
-      snapshot_calculated_at: string | null;
-      stats_version: string | null;
-      diagnostics: import("./snapshots").SnapshotDiagnostic[];
-      consolidation_status: import("./snapshots.status").SnapshotDisplayStatus;
-      diagnostics_available: boolean;
-      map_labels: Record<string, string>;
-    }[] = [];
-
-    for (const s of sessions ?? []) {
-      const diagnosticRead = await readSnapshotDiagnostics(supabaseAdmin, s.id);
-      const diagnostics = (diagnosticRead.record?.diagnostics ?? []) as import("./snapshots").SnapshotDiagnostic[];
-      const { data: revision, error: revisionError } = await supabaseAdmin.from("game_sessions").select("source_revision, snapshot_source_revision").eq("id", s.id).single();
-      if (revisionError) throw new Error(revisionError.message);
-      const current = diagnosticRead.record && String(diagnosticRead.record.source_revision) === String(revision?.source_revision) && String(revision?.source_revision) === String(revision?.snapshot_source_revision);
-      const { data: mapRows, error: mapError } = await supabaseAdmin.from("map_sessions").select("id, maps(name)").eq("game_session_id", s.id);
-      if (mapError) throw new Error(mapError.message);
-      const { count } = await supabaseAdmin
-        .from("game_session_player_stats")
-        .select("id", { count: "exact", head: true })
-        .eq("game_session_id", s.id);
-      const { data: one } = await supabaseAdmin
-        .from("game_session_player_stats")
-        .select("calculated_at, stats_version")
-        .eq("game_session_id", s.id)
-        .limit(1);
-      out.push({
-        id: s.id,
-        game_date: s.game_date,
-        status: s.status ?? null,
-        map_count: snapshotMapCount((mapRows ?? []).length, s.map_count),
-        snapshot_players: count ?? 0,
-        snapshot_calculated_at: one?.[0]?.calculated_at ?? null,
-        stats_version: one?.[0]?.stats_version ?? null,
-        diagnostics: current ? diagnostics : [],
-        consolidation_status: snapshotDisplayStatus({ diagnosticsAvailable: diagnosticRead.available, current: Boolean(current), diagnostics, snapshotRows: count ?? 0 }),
-        diagnostics_available: diagnosticRead.available,
-        map_labels: Object.fromEntries((mapRows ?? []).map((m: any) => [m.id, m.maps?.name ?? m.id])),
-      });
-    }
-
-    return out;
+    return loadSnapshotSessions(supabaseAdmin);
   });

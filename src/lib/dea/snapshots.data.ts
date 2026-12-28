@@ -20,17 +20,85 @@ import type {
   StatsMapSessionRow,
   StatsPlayerRow,
 } from "./stats";
-import type { SnapParticipationRow, SnapRoundRow, SnapshotInput, SnapshotResult } from "./snapshots";
+import type { SnapParticipationRow, SnapRoundRow, SnapshotDiagnostic, SnapshotInput, SnapshotResult } from "./snapshots";
+import { snapshotDisplayStatus, snapshotMapCount, type SnapshotDisplayStatus } from "./snapshots.status";
 
 type Client = any;
+
+/** Tabela de diagnósticos ainda não instalada no banco. */
+const isMissingDiagnosticsTable = (error: any) => ["42P01", "PGRST205"].includes(error?.code);
 
 export async function readSnapshotDiagnostics(supabase: Client, sessionId: string) {
   const { data, error } = await supabase.from("daily_snapshot_diagnostics").select("diagnostics, source_revision, stats_version, calculated_at").eq("game_session_id", sessionId).maybeSingle();
   if (error) {
-    if (["42P01", "PGRST205"].includes(error.code)) return { available: false, record: null };
+    if (isMissingDiagnosticsTable(error)) return { available: false, record: null };
     throw new Error(`Falha ao ler diagnósticos: ${error.message}`);
   }
   return { available: true, record: data ?? null };
+}
+
+export interface SnapshotSessionRow {
+  id: string;
+  game_date: string;
+  status: string | null;
+  map_count: number | null;
+  snapshot_players: number;
+  snapshot_calculated_at: string | null;
+  stats_version: string | null;
+  diagnostics: SnapshotDiagnostic[];
+  consolidation_status: SnapshotDisplayStatus;
+  diagnostics_available: boolean;
+  map_labels: Record<string, string>;
+}
+
+/**
+ * Lista todas as noites com o estado dos snapshots em DUAS leituras paralelas,
+ * qualquer que seja o número de noites. Nunca consultar noite a noite aqui:
+ * com centenas de noites, cada ida ao banco a mais por noite trava a tela.
+ */
+export async function loadSnapshotSessions(supabase: Client): Promise<SnapshotSessionRow[]> {
+  const [sessions, diagnosticRows] = await Promise.all([
+    supabase
+      .from("game_sessions")
+      .select(
+        "id, game_date, status, map_count, source_revision, snapshot_source_revision, " +
+          "map_sessions!map_sessions_game_session_id_fkey(id, maps!map_sessions_map_id_fkey(name)), " +
+          "game_session_player_stats!game_session_player_stats_game_session_id_fkey(calculated_at, stats_version)",
+      )
+      .order("game_date", { ascending: false }),
+    supabase.from("daily_snapshot_diagnostics").select("game_session_id, diagnostics, source_revision"),
+  ]);
+  if (sessions.error) throw new Error(`Falha ao listar sessões: ${sessions.error.message}`);
+  const available = !isMissingDiagnosticsTable(diagnosticRows.error);
+  if (available && diagnosticRows.error) throw new Error(`Falha ao ler diagnósticos: ${diagnosticRows.error.message}`);
+
+  const recordBySession = new Map<string, any>(
+    (diagnosticRows.data ?? []).map((d: any) => [d.game_session_id, d]),
+  );
+
+  return (sessions.data ?? []).map((s: any) => {
+    const record = recordBySession.get(s.id) ?? null;
+    const maps = s.map_sessions ?? [];
+    const stats = s.game_session_player_stats ?? [];
+    const diagnostics = (record?.diagnostics ?? []) as SnapshotDiagnostic[];
+    const current =
+      record !== null &&
+      String(record.source_revision) === String(s.source_revision) &&
+      String(s.source_revision) === String(s.snapshot_source_revision);
+    return {
+      id: s.id,
+      game_date: s.game_date,
+      status: s.status ?? null,
+      map_count: snapshotMapCount(maps.length, s.map_count),
+      snapshot_players: stats.length,
+      snapshot_calculated_at: stats[0]?.calculated_at ?? null,
+      stats_version: stats[0]?.stats_version ?? null,
+      diagnostics: current ? diagnostics : [],
+      consolidation_status: snapshotDisplayStatus({ diagnosticsAvailable: available, current, diagnostics, snapshotRows: stats.length }),
+      diagnostics_available: available,
+      map_labels: Object.fromEntries(maps.map((m: any) => [m.id, m.maps?.name ?? m.id])),
+    };
+  });
 }
 
 const PAGE = 1000;

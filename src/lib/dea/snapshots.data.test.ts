@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from "vitest";
-import { loadSnapshotPlayers, persistSnapshots, readSnapshotDiagnostics } from "./snapshots.data";
+import { loadSnapshotPlayers, loadSnapshotSessions, persistSnapshots, readSnapshotDiagnostics } from "./snapshots.data";
 import { buildSnapshots } from "./snapshots";
 import { buildPlayerIndex } from "./stats";
 
@@ -72,5 +72,48 @@ describe("players pagination without network", () => {
   it('rejects a server ignoring the cursor instead of looping forever', async () => {
     const row = makeRows(1)[0]; const q = { select: () => q, order: () => q, gt: () => q, range: async () => ({ data: [row], error: null }) };
     await expect(loadSnapshotPlayers({ from: () => q })).rejects.toThrow('sem avanço');
+  });
+});
+
+describe("lista da Consolidação sem consulta por noite", () => {
+  const night = (id: string, extra: object = {}) => ({
+    id, game_date: "2026-12-27", status: "done", map_count: 0, source_revision: 3, snapshot_source_revision: 3,
+    map_sessions: [{ id: `${id}-m1`, maps: { name: "Caen" } }, { id: `${id}-m2`, maps: null }],
+    game_session_player_stats: [{ calculated_at: "2026-12-28T02:23:00", stats_version: "DEA-STATS-1.0" }, { calculated_at: "2026-12-28T02:23:00", stats_version: "DEA-STATS-1.0" }],
+    ...extra,
+  });
+  const diagnostic = (id: string, status: string, source_revision: number | string = 3) => ({ game_session_id: id, source_revision, diagnostics: [{ scope: "game", scopeId: id, status, reason: "" }] });
+  function listing(nights: any[], diagnostics: any[] | null, errors: { nights?: any; diagnostics?: any } = {}) {
+    return { from: vi.fn((table: string) => table === "game_sessions"
+      ? { select: () => ({ order: async () => ({ data: errors.nights ? null : nights, error: errors.nights ?? null }) }) }
+      : { select: async () => ({ data: diagnostics, error: errors.diagnostics ?? null }) }) };
+  }
+
+  it("faz só duas leituras, com uma ou com 300 noites", async () => {
+    for (const total of [1, 300]) {
+      const c = listing(Array.from({ length: total }, (_, i) => night(`n${i}`)), []);
+      expect(await loadSnapshotSessions(c)).toHaveLength(total);
+      expect(c.from).toHaveBeenCalledTimes(2);
+    }
+  });
+  it("monta a linha da noite com mapas, linhas consolidadas e nomes dos mapas", async () => {
+    const [row] = await loadSnapshotSessions(listing([night("a")], [diagnostic("a", "complete", "3")]));
+    expect(row).toMatchObject({ id: "a", map_count: 2, snapshot_players: 2, snapshot_calculated_at: "2026-12-28T02:23:00", stats_version: "DEA-STATS-1.0", consolidation_status: "complete", diagnostics_available: true, map_labels: { "a-m1": "Caen", "a-m2": "a-m2" } });
+    expect(row?.diagnostics).toHaveLength(1);
+  });
+  it("cada noite recebe o próprio diagnóstico; revisão antiga ou ausente é não verificada", async () => {
+    const rows = await loadSnapshotSessions(listing(
+      [night("a"), night("b"), night("c"), night("d", { snapshot_source_revision: 2 })],
+      [diagnostic("b", "partial"), diagnostic("a", "complete", 2), diagnostic("d", "complete")],
+    ));
+    expect(rows.map((r) => [r.consolidation_status, r.diagnostics.length])).toEqual([["unverified", 0], ["partial", 1], ["unverified", 0], ["unverified", 0]]);
+  });
+  it("noite sem estatísticas e tabela de diagnósticos ausente fica pendente", async () => {
+    const [row] = await loadSnapshotSessions(listing([night("a", { game_session_player_stats: [] })], null, { diagnostics: { code: "PGRST205" } }));
+    expect(row).toMatchObject({ snapshot_players: 0, snapshot_calculated_at: null, consolidation_status: "pending", diagnostics_available: false });
+  });
+  it("erros de leitura não viram lista vazia", async () => {
+    await expect(loadSnapshotSessions(listing([], [], { nights: { message: "fora do ar" } }))).rejects.toThrow("fora do ar");
+    await expect(loadSnapshotSessions(listing([night("a")], null, { diagnostics: { code: "42501", message: "denied" } }))).rejects.toThrow("denied");
   });
 });
