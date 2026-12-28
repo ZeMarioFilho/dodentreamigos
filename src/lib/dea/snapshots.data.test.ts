@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from "vitest";
-import { loadSnapshotPlayers, loadSnapshotSessions, persistSnapshots, readSnapshotDiagnostics } from "./snapshots.data";
+import { assertRecalculable, loadSnapshotPlayers, loadSnapshotSessions, persistSnapshots, readSnapshotDiagnostics } from "./snapshots.data";
 import { buildSnapshots } from "./snapshots";
 import { buildPlayerIndex } from "./stats";
 
@@ -21,6 +21,15 @@ describe("diagnostic persistence boundary (no network)", () => {
     const record = { diagnostics: result.diagnostics, source_revision: 7, stats_version: "DEA-STATS-1.0" };
     expect((await readSnapshotDiagnostics(client(record), "g")).record).toEqual(record);
     expect((await readSnapshotDiagnostics(client(JSON.parse(JSON.stringify(record))), "g")).record).toEqual(record);
+  });
+});
+
+describe("recálculo de noites sem origem", () => {
+  const counts = (byTable: Record<string, number>) => ({ from: (table: string) => ({ select: () => ({ eq: async () => ({ count: byTable[table] ?? 0, error: null }) }) }) });
+  it("recusa noite só com números importados", async () => await expect(assertRecalculable(counts({ round_player_stats: 240 }), ["g"])).rejects.toThrow("nada foi alterado"));
+  it("aceita noite com participações e noite vazia", async () => {
+    await assertRecalculable(counts({ round_player_participation: 240, round_player_stats: 240 }), ["g"]);
+    await assertRecalculable(counts({}), ["g"]);
   });
 });
 

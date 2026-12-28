@@ -72,6 +72,8 @@ export interface SnapParticipationRow {
   team_at_end: string | null;
   /** Army no momento do round_win, definido pela reconstrução. */
   team_at_win?: string | null;
+  /** Horário da desconexão durante o round, quando houve. */
+  left_at?: string | null;
   participated?: boolean | null;
   /** Vitória / Vitória Bônus já determinadas pela reconstrução (quando disponíveis). */
   victory?: boolean | null;
@@ -229,17 +231,30 @@ export interface SnapshotDiagnostic {
   stats_version: string;
 }
 
+/**
+ * O jogador terminou o round sem equipe por um motivo registrado no log:
+ * foi para o espectador ou desconectou. Nada ficou por apurar nesse caso.
+ * Mesma regra de public.dea_daily_diagnostics no banco.
+ */
+export function leftRoundEarly(p: SnapParticipationRow): boolean {
+  const end = p.team_at_win ?? p.team_at_end;
+  return end === "spectator" || (end === "unknown" && p.left_at != null);
+}
+
 /** Completeness is independent of record validity and never creates statistical rows. */
 export function buildSnapshotDiagnostics(input: SnapshotInput, result: Pick<SnapshotResult, "roundPlayer" | "roundTeam" | "mapTeam" | "gameTeam">, version = STATS_VERSION): SnapshotDiagnostic[] {
   const diagnostics: SnapshotDiagnostic[] = [];
+  const early = new Set(input.participations.filter(leftRoundEarly).map((p) => `${p.round_id}|${p.player_id}`));
   for (const map of [...input.mapSessions].sort((a, b) => a.id.localeCompare(b.id))) {
     const rounds = input.rounds.filter((r) => r.map_session_id === map.id).sort((a, b) => a.id.localeCompare(b.id));
     const children: SnapshotDiagnostic[] = [];
     for (const round of rounds) {
       const players = result.roundPlayer.filter((p) => p.round_id === round.id);
       const teams = result.roundTeam.filter((t) => t.round_id === round.id);
-      const status: ConsolidationStatus = teams.length === 0 ? "inconclusive" : players.length === 0 || players.some((p) => p.team_at_end === null) ? "partial" : "complete";
-      const reason = teams.length === 0 ? "Nenhuma equipe identificável." : players.length === 0 ? "Vencedor identificado sem registros de jogadores; participação não apurada." : players.some((p) => p.team_at_end === null) ? "Participação sem equipe final identificável." : "Equipes identificadas e consolidadas.";
+      const noTeam = players.filter((p) => p.team_at_end === null);
+      const unexplained = noTeam.some((p) => !early.has(`${p.round_id}|${p.player_id}`));
+      const status: ConsolidationStatus = teams.length === 0 ? "inconclusive" : players.length === 0 || unexplained ? "partial" : "complete";
+      const reason = teams.length === 0 ? "Nenhuma equipe identificável." : players.length === 0 ? "Vencedor identificado sem registros de jogadores; participação não apurada." : unexplained ? "Participação sem equipe final identificável." : noTeam.length > 0 ? "Equipes identificadas e consolidadas; houve saída de jogador antes do fim da rodada." : "Equipes identificadas e consolidadas.";
       children.push({ scope: "round", scopeId: round.id, game_session_id: map.game_session_id, map_session_id: map.id, status, reason, stats_version: version });
     }
     diagnostics.push(...children);

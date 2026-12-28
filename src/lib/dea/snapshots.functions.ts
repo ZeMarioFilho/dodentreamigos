@@ -3,6 +3,7 @@ import { z } from "zod";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 import { assertAdmin } from "@/lib/admin/auth.functions";
 import {
+  assertRecalculable,
   findGameSessionIdsByDate,
   loadSnapshotInput,
   persistSnapshots,
@@ -53,6 +54,7 @@ export const rebuildSessionSnapshots = createServerFn({ method: "POST" })
 
     const { assertNightMutable, sourceRevision } = await import("./integrity.server");
     for (const id of sessionIds) await assertNightMutable(supabaseAdmin, id);
+    await assertRecalculable(supabaseAdmin, sessionIds);
     const revisions = await sourceRevision(supabaseAdmin, sessionIds);
 
     const { input, counts } = await loadSnapshotInput(supabaseAdmin, sessionIds);
