@@ -7,7 +7,7 @@ function fixture(teams: string[], winner: 'allies' | 'axis' | null): SnapshotInp
     gameSessions: [{ id: 'g', game_date: '2026-11-16' }],
     mapSessions: [{ id: 'm', game_session_id: 'g', map_id: 'map' }],
     rounds: [{ id: 'r', map_session_id: 'm', round_number: 1, winner_team: winner, allies_tickpoints: 10, axis_tickpoints: 5 }],
-    participations: teams.map((team, n) => ({ round_id: 'r', player_id: `p${n}`, team: 'axis', team_at_end: team })),
+    participations: teams.map((team, n) => ({ round_id: 'r', player_id: `p${n}`, team: 'axis', team_at_end: team, left_at: null })),
     events: teams.map((_, n) => ({ id: n + 1, round_id: 'r', event_type: 'Capblock', player_id: `p${n}`, target_player_id: null, team: null, metadata: null })),
     conquerors: teams.map((_, n) => ({ round_id: 'r', player_id: `p${n}` })),
     players: [],
@@ -29,7 +29,7 @@ describe('spectator/unknown individual preservation and SQL SELECT parity', () =
         for (const rows of [result.mapTeam, result.gameTeam]) {
           expect(rows.map((t) => [t.team, t.capblocks, t.conquests])).toEqual(combat ? [[combat, 1, 1]] : []);
         }
-        expect(result.diagnostics.map((d) => d.status)).toEqual(Array(3).fill(combat ? 'partial' : 'inconclusive'));
+        expect(result.diagnostics.map((d) => d.status)).toEqual(Array(3).fill(!combat ? 'inconclusive' : noncombat === 'spectator' ? 'complete' : 'partial'));
       });
     }
     it(`${noncombat} at win overrides an earlier combat army without fallback`, () => {
@@ -41,15 +41,28 @@ describe('spectator/unknown individual preservation and SQL SELECT parity', () =
       expect(result.roundPlayer[0]?.team_at_end).toBeNull();
       expect(result.roundTeam.map((t) => [t.team, t.players, t.result])).toEqual([['allies', 0, 'win']]);
       expect(result.gamePlayer.map((p) => p.team)).toEqual(['total']);
-      expect(result.diagnostics.map((d) => d.status)).toEqual(['partial', 'partial', 'partial']);
+      expect(result.diagnostics.map((d) => d.status)).toEqual(Array(3).fill(noncombat === 'spectator' ? 'complete' : 'partial'));
     });
   }
 
+  it('disconnecting mid-round is a known exit; without left_at the missing army stays partial', () => {
+    const input = fixture(['allies', 'axis'], 'axis');
+    const gone = input.participations[0]!;
+    gone.team_at_win = 'unknown';
+    expect(buildSnapshots(input).diagnostics.map((d) => d.status)).toEqual(['partial', 'partial', 'partial']);
+    const before = buildSnapshots(input);
+    gone.left_at = '2026-11-16T22:00:00Z';
+    const after = buildSnapshots(input);
+    expect(after.diagnostics.map((d) => d.status)).toEqual(['complete', 'complete', 'complete']);
+    expect({ ...after, diagnostics: null }).toEqual({ ...before, diagnostics: null });
+  });
+
   // Empty teams still need column metadata for in-memory relations: use sentinel
   // rows outside g; they never contribute to any extracted validation query.
-  for (const teams of [['spectator'], ['unknown'], ['spectator', 'unknown', 'allies'], ['spectator', 'unknown', 'axis'], ['spectator', 'unknown', 'allies', 'axis']]) {
+  for (const teams of [['spectator'], ['unknown'], ['spectator', 'allies'], ['disconnected', 'axis'], ['spectator', 'unknown', 'allies'], ['spectator', 'unknown', 'axis'], ['spectator', 'unknown', 'allies', 'axis']]) {
     it(`SQL identity/scopes/map totals and diagnostic states match TypeScript: ${teams.join(',')}`, () => {
-      const input = fixture(teams, teams.includes('allies') ? 'allies' : teams.includes('axis') ? 'axis' : null);
+      const input = fixture(teams.map((team) => (team === 'disconnected' ? 'unknown' : team)), teams.includes('allies') ? 'allies' : teams.includes('axis') ? 'axis' : null);
+      teams.forEach((team, n) => { if (team === 'disconnected') input.participations[n]!.left_at = '2026-11-16T22:00:00Z'; });
       const result = buildSnapshots(input);
       const sentinel = buildSnapshots(fixture(['allies'], 'allies'));
       const outside = (rows: object[]) => rows.map((row) => ({ ...row, game_session_id: 'outside', map_session_id: 'outside', round_id: 'outside' }));
@@ -58,6 +71,7 @@ describe('spectator/unknown individual preservation and SQL SELECT parity', () =
         input: JSON.stringify({ tables: {
           rounds: input.rounds,
           map_sessions: input.mapSessions,
+          round_player_participation: input.participations.map((p) => ({ team_at_win: null, ...p })),
           round_player_stats: result.roundPlayer,
           round_team_stats: [...result.roundTeam, ...outside(sentinel.roundTeam)],
           map_session_team_stats: [...result.mapTeam, ...outside(sentinel.mapTeam)],

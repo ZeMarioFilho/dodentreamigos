@@ -9,7 +9,7 @@ import duckdb
 import pandas as pd
 from pglast import parse_sql, parse_plpgsql
 
-sql = Path('supabase/pending/DEA_Correcao_Consolidacao_Equipes_v2.sql').read_text()
+sql = Path('supabase/migrations/20261228030000_situacao_saida_de_jogador.sql').read_text()
 parse_sql(sql)
 for statement in re.findall(r'CREATE (?:OR REPLACE )?FUNCTION\b.*?END \$\$;', sql, re.S):
     parse_plpgsql(statement)
@@ -17,7 +17,7 @@ for statement in re.findall(r'CREATE (?:OR REPLACE )?FUNCTION\b.*?END \$\$;', sq
 fixture = json.load(sys.stdin)
 db = duckdb.connect(':memory:')
 text_fields = {'id', 'round_id', 'player_id', 'map_session_id', 'game_session_id',
-               'team', 'team_at_end', 'team_at_win', 'winner_team', 'result', 'stats_version'}
+               'team', 'team_at_end', 'team_at_win', 'left_at', 'winner_team', 'result', 'stats_version'}
 for name, rows in fixture['tables'].items():
     frame = pd.DataFrame(rows)
     for column in frame.columns:
