@@ -41,6 +41,15 @@ board AS (
          RANK() OVER (ORDER BY t.points DESC, t.vict DESC, t.captures + t.capblocks DESC, t.kills DESC, t.kd DESC) AS position
   FROM tot t
 ),
+-- Campeão do mês: mesma regra e mesmo fechamento da insígnia (dea_conquistas), horário de Brasília.
+month_board AS (
+  SELECT EXTRACT(MONTH FROM n.game_date)::int AS month, n.player_id, SUM(n.ranking_points) AS points,
+         RANK() OVER (PARTITION BY EXTRACT(MONTH FROM n.game_date)::int
+           ORDER BY SUM(n.ranking_points) DESC, SUM(n.victory + n.victory_bonus) DESC, SUM(n.captures + n.capblocks) DESC, SUM(n.kills) DESC,
+             CASE WHEN SUM(n.deaths) = 0 THEN SUM(n.kills)::numeric ELSE SUM(n.kills)::numeric / SUM(n.deaths) END DESC) AS position,
+         make_date(p_year, EXTRACT(MONTH FROM n.game_date)::int, 1) < date_trunc('month', now() AT TIME ZONE 'America/Sao_Paulo')::date AS closed
+  FROM n GROUP BY 1, 2
+),
 classes AS (
   SELECT w.combat_class AS class, COUNT(*) AS kills
   FROM round_events e
@@ -64,6 +73,11 @@ SELECT jsonb_build_object(
       FROM (SELECT m.code, m.name, m.dea_name, COUNT(*) AS played FROM played p JOIN maps m ON m.id = p.map_id
             GROUP BY 1, 2, 3 ORDER BY played DESC, m.code LIMIT 5) x), '[]'::jsonb),
   'classes', COALESCE((SELECT jsonb_agg(to_jsonb(c) ORDER BY c.kills DESC, c.class) FROM classes c), '[]'::jsonb),
+  -- Só mês encerrado dá título; o mês em andamento vem à parte, com os três primeiros.
+  'champions', COALESCE((SELECT jsonb_agg(jsonb_build_object('month', b.month, 'player_id', b.player_id, 'points', b.points) ORDER BY b.month, b.player_id)
+      FROM month_board b WHERE b.closed AND b.position = 1), '[]'::jsonb),
+  'open_month', COALESCE((SELECT jsonb_agg(jsonb_build_object('month', b.month, 'player_id', b.player_id, 'points', b.points, 'position', b.position) ORDER BY b.position, b.player_id)
+      FROM month_board b WHERE NOT b.closed AND b.position <= 3), '[]'::jsonb),
   -- Recorde de kills numa noite; empate traz todas as noites empatadas.
   'best_nights', COALESCE((SELECT jsonb_agg(jsonb_build_object('player_id', player_id, 'date', game_date, 'kills', kills) ORDER BY game_date)
       FROM n WHERE kills = (SELECT MAX(kills) FROM n) AND kills > 0), '[]'::jsonb),

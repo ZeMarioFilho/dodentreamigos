@@ -147,6 +147,66 @@ export function groupStories({
     });
   }
 
+  if (group.champions.length > 0) {
+    const leader = group.open_month.filter((r) => r.position === 1);
+    const months = [...new Set(group.champions.map((c) => c.month))];
+    const rows = months.map((month) => ({
+      month,
+      open: false,
+      name: group.champions
+        .filter((c) => c.month === month)
+        .map((c) => who(c.player_id))
+        .join(" e "),
+    }));
+    if (leader[0])
+      rows.push({
+        month: leader[0].month,
+        open: true,
+        name: leader.map((r) => who(r.player_id)).join(" e "),
+      });
+    out.push({
+      key: "campeoes",
+      label: "Campeões do mês",
+      bg: C.red,
+      ink: C.off,
+      body: (
+        <>
+          <Title size={50}>Campeões do mês</Title>
+          <Gap />
+          <div>
+            {rows.map((r) => (
+              <div
+                key={r.month}
+                style={{
+                  display: "flex",
+                  alignItems: "center",
+                  justifyContent: "space-between",
+                  gap: u(12),
+                  borderTop: "1px solid rgba(239,231,214,.4)",
+                  height: u(33),
+                }}
+              >
+                <Text size={15}>
+                  {capitalize(monthName(r.month))}
+                  {r.open && ", em disputa"}
+                </Text>
+                <Big size={fit(r.name, 25, 180)} color={r.open ? C.off : C.gold}>
+                  {r.name}
+                </Big>
+              </div>
+            ))}
+          </div>
+          {leader[0] && (
+            <Text size={14}>
+              Em {monthName(leader[0].month)}, o nome é de quem está na frente. O título só sai
+              quando o mês terminar.
+            </Text>
+          )}
+        </>
+      ),
+    });
+  }
+
   const record = group.best_nights[0];
   const awards: { label: string; who: string; value: string }[] = [];
   if (record) {

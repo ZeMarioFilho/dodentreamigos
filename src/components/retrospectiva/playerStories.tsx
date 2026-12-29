@@ -17,8 +17,10 @@ import {
   retroPartners,
   retroProfile,
   retroRivals,
+  retroTitles,
   rowKd,
   standings,
+  streakName,
   topMonth,
   type RetroGroup,
   type RetroPlayer,
@@ -33,6 +35,7 @@ import {
   Stat,
   Text,
   Title,
+  TitleGrid,
   fit,
   u,
   type Story,
@@ -210,7 +213,7 @@ export function playerStories({
       under: <Scope />,
       body: (
         <>
-          <Title size={42}>
+          <Title size={profile.class.length > 8 ? 33 : 42}>
             {Math.round(profile.share * 100)}% das suas kills foram de {profile.class}
           </Title>
           <Gap />
@@ -252,7 +255,7 @@ export function playerStories({
           <Text size={18} bold>
             Quem mais te matou
           </Text>
-          <Title size={fit(who(nemesis.player_id), 66)}>{who(nemesis.player_id)}</Title>
+          <Title size={fit(who(nemesis.player_id), 62)}>{who(nemesis.player_id)}</Title>
           <Text size={17}>{duelText(nemesis.killed, nemesis.died)}</Text>
           <Duel {...nemesis} />
           <Gap />
@@ -355,6 +358,50 @@ export function playerStories({
     });
   }
 
+  const titles = retroTitles(group, data.player_id);
+  if (titles) {
+    const { months, best: run, open } = titles;
+    const head = run.length > 1 ? streakName(run.length) : "Campeão do mês";
+    const next = open && open.wouldBe > run.length ? streakName(open.wouldBe) : "";
+    out.push({
+      key: "titulos",
+      label: "Títulos do mês",
+      bg: C.red,
+      ink: C.off,
+      body: (
+        <>
+          <Text size={18} bold>
+            {run.length > 1 ? "Você é" : "Você foi"}
+          </Text>
+          <Title size={fit(head, 150)} color={C.gold}>
+            {head}
+          </Title>
+          <Text size={18} bold>
+            {run.length > 1
+              ? `${run.length} títulos seguidos de campeão do mês, de ${monthName(run.from)} a ${monthName(run.to)}.`
+              : `Em ${months.map(monthName).join(" e ")}, ninguém ficou na sua frente.`}
+          </Text>
+          <Gap />
+          {months.length > run.length && run.length > 1 && (
+            <Text bold>No ano inteiro foram {months.length} títulos.</Text>
+          )}
+          <TitleGrid won={months} open={open?.month ?? null} />
+          {open && (
+            <Text>
+              {capitalize(monthName(open.month))} ainda está em disputa: você está em{" "}
+              {open.position}º
+              {open.rivalId &&
+                (open.gap === 0
+                  ? `, com os mesmos pontos de ${who(open.rivalId)}`
+                  : `, ${count(open.gap, "ponto", "pontos")} ${open.position === 1 ? "na frente" : "atrás"} de ${who(open.rivalId)}`)}
+              .{next && ` Se vencer, vira ${next}.`}
+            </Text>
+          )}
+        </>
+      ),
+    });
+  }
+
   const mine = standings(group.players, data.player_id);
   const top = mine[0];
   if (top) {
@@ -441,14 +488,25 @@ export function playerStories({
     [kdText(rowKd(row)), "K/D"],
     weapon ? [weapon.name?.trim() || weapon.weapon, "arma"] : [int(row.rounds), "rounds"],
     data.top_map ? [resolveMapIdentity(data.top_map).name, "mapa"] : [int(row.maps), "mapas"],
-    [int(data.dominations), data.dominations === 1 ? "dominação" : "dominações"],
+    titles
+      ? [int(titles.months.length), titles.months.length === 1 ? "título do mês" : "títulos do mês"]
+      : [int(data.dominations), data.dominations === 1 ? "dominação" : "dominações"],
   ] as [string, string][];
   out.push(
     shareStory({
       year,
       kicker: profile ? `Meu perfil no DEA em ${year}` : `Meu ${year} no DEA`,
       title: profile ? profile.name : name,
-      subtitle: `${profile ? `${name}, ` : ""}${top ? `${top.rank}º em ${top.criterion.label}` : `${row.position}º no ranking do ano`}`,
+      subtitle: [
+        profile ? name : null,
+        titles && titles.best.length > 2
+          ? `${streakName(titles.best.length)} de ${monthName(titles.best.from)} a ${monthName(titles.best.to)}`
+          : top
+            ? `${top.rank}º em ${top.criterion.label}`
+            : `${row.position}º no ranking do ano`,
+      ]
+        .filter(Boolean)
+        .join(", "),
       cells,
       fileName: `retrospectiva-dea-${year}-${path.split("/").pop() ?? GROUP_SLUG}`,
       path,

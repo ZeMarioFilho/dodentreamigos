@@ -50,6 +50,12 @@ export interface RetroMap {
   played: number;
 }
 
+export interface RetroChampion {
+  month: number;
+  player_id: string;
+  points: number;
+}
+
 export interface RetroGroup {
   year: number;
   last_night: string | null;
@@ -61,6 +67,10 @@ export interface RetroGroup {
   top_maps: RetroMap[];
   classes: RetroClass[];
   best_nights: { player_id: string; date: string; kills: number }[];
+  /** Campeões dos meses já encerrados (mais de um só em empate total). */
+  champions: RetroChampion[];
+  /** Três primeiros do mês em andamento; vazio quando não há mês aberto. */
+  open_month: (RetroChampion & { position: number })[];
   players: RetroBoardRow[];
 }
 
@@ -245,6 +255,79 @@ export function leaders(
   const rows = eligible(board);
   const value = Math.max(0, ...rows.map(criterion.value));
   return { rows: value > 0 ? rows.filter((r) => criterion.value(r) === value) : [], value };
+}
+
+// ---------- Títulos do mês ----------
+/** Nome da sequência de títulos seguidos: 5 → "penta". */
+const STREAK_NAME = [
+  "",
+  "",
+  "bi",
+  "tri",
+  "tetra",
+  "penta",
+  "hexa",
+  "hepta",
+  "octa",
+  "enea",
+  "deca",
+  "undeca",
+  "dodeca",
+];
+export const streakName = (n: number) => STREAK_NAME[n] ?? "";
+
+export interface TitleRun {
+  from: number;
+  to: number;
+  length: number;
+}
+
+export interface RetroTitles {
+  months: number[];
+  /** Maior sequência de meses seguidos como campeão; entre iguais, a mais recente. */
+  best: TitleRun;
+  /** Situação no mês em andamento, quando o jogador está entre os três primeiros. */
+  open: {
+    month: number;
+    position: number;
+    gap: number;
+    rivalId: string | null;
+    wouldBe: number;
+  } | null;
+}
+
+/** Títulos de campeão do mês do jogador no ano; null para quem não venceu nenhum mês encerrado. */
+export function retroTitles(
+  group: Pick<RetroGroup, "champions" | "open_month">,
+  playerId: string,
+): RetroTitles | null {
+  const months = group.champions.filter((c) => c.player_id === playerId).map((c) => c.month);
+  if (months.length === 0) return null;
+  const runs: TitleRun[] = [];
+  for (const m of months) {
+    const last = runs[runs.length - 1];
+    if (last && last.to === m - 1) {
+      last.to = m;
+      last.length++;
+    } else runs.push({ from: m, to: m, length: 1 });
+  }
+  const best = runs.reduce((a, b) => (b.length >= a.length ? b : a));
+  const mine = group.open_month.find((r) => r.player_id === playerId);
+  if (!mine) return { months, best, open: null };
+  // Quem lidera se compara com o segundo; os demais, com o líder.
+  const rival = group.open_month.find((r) => r.player_id !== playerId);
+  const run = runs.find((r) => r.to === mine.month - 1);
+  return {
+    months,
+    best,
+    open: {
+      month: mine.month,
+      position: mine.position,
+      gap: rival ? Math.abs(rival.points - mine.points) : 0,
+      rivalId: rival?.player_id ?? null,
+      wouldBe: (run?.length ?? 0) + 1,
+    },
+  };
 }
 
 // ---------- Rivais e dupla ----------

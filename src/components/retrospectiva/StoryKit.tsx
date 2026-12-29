@@ -143,6 +143,39 @@ export function MonthBars({
   );
 }
 
+/** Quadro dos 12 meses: títulos em destaque e o mês em andamento só com contorno. */
+export function TitleGrid({ won, open }: { won: number[]; open: number | null }) {
+  return (
+    <div
+      aria-hidden="true"
+      style={{ display: "grid", gridTemplateColumns: "repeat(6, minmax(0, 1fr))", gap: u(6) }}
+    >
+      {["JAN", "FEV", "MAR", "ABR", "MAI", "JUN", "JUL", "AGO", "SET", "OUT", "NOV", "DEZ"].map(
+        (m, i) => {
+          const has = won.includes(i + 1);
+          return (
+            <div
+              key={m}
+              className="font-display"
+              style={{
+                display: "grid",
+                placeItems: "center",
+                height: u(52),
+                fontSize: u(22),
+                background: has ? C.gold : "rgba(20,20,15,.35)",
+                color: has ? C.coal : C.off,
+                border: open === i + 1 ? `${u(2)} dashed ${C.gold}` : "none",
+              }}
+            >
+              {m}
+            </div>
+          );
+        },
+      )}
+    </div>
+  );
+}
+
 export function RateBar({
   label,
   value,

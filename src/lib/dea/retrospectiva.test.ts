@@ -10,8 +10,10 @@ import {
   retroPartners,
   retroProfile,
   retroRivals,
+  retroTitles,
   slugify,
   standings,
+  streakName,
   validYear,
   type RetroBoardRow,
 } from "./retrospectiva.rules";
@@ -154,4 +156,37 @@ it("links por nome, com id quando repete", () => {
   for (const p of all) expect(findBySlug(playerSlug(p, all), all)).toBe(p);
   expect(findBySlug("ana", all)).toBeUndefined();
   expect([validYear("2026"), validYear("2024"), validYear("x")]).toEqual([2026, null, null]);
+});
+
+describe("títulos do mês", () => {
+  const won = (months: number[], player_id = "a") =>
+    months.map((month) => ({ month, player_id, points: 50 }));
+  it("acha a maior sequência e só soma o mês aberto quando ele fechar", () => {
+    const champions = [...won([1, 3, 4, 5, 7, 8, 9, 10, 11]), ...won([2, 6], "b")];
+    const open_month = [
+      { month: 12, player_id: "b", points: 61, position: 1 },
+      { month: 12, player_id: "a", points: 56, position: 2 },
+    ];
+    const t = retroTitles({ champions, open_month }, "a")!;
+    expect(t.months).toHaveLength(9);
+    expect(t.best).toEqual({ from: 7, to: 11, length: 5 });
+    expect(streakName(t.best.length)).toBe("penta");
+    expect(t.open).toEqual({ month: 12, position: 2, gap: 5, rivalId: "b", wouldBe: 6 });
+    expect(retroTitles({ champions, open_month }, "b")!.open).toMatchObject({
+      position: 1,
+      gap: 5,
+      rivalId: "a",
+      wouldBe: 1,
+    });
+    const closed = retroTitles({ champions: [...champions, ...won([12])], open_month: [] }, "a")!;
+    expect([closed.best.length, closed.months.length, closed.open]).toEqual([6, 10, null]);
+  });
+  it("sem título não há tela; entre sequências iguais vale a mais recente", () => {
+    expect(retroTitles({ champions: won([1]), open_month: [] }, "z")).toBeNull();
+    expect(retroTitles({ champions: won([1, 2, 5, 6]), open_month: [] }, "a")!.best).toEqual({
+      from: 5,
+      to: 6,
+      length: 2,
+    });
+  });
 });
