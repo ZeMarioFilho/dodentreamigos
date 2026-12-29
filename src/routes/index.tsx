@@ -1,7 +1,7 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { Navbar } from "@/components/layout/Navbar";
 import { Footer } from "@/components/layout/Footer";
-import { RetroBanner } from "@/components/retrospectiva/RetroBanner";
+import { RetroButton } from "@/components/retrospectiva/RetroButton";
 import { ArrowRight, Globe, Shield, History } from "lucide-react";
 import logoAsset from "@/assets/DEA_-_Logo_horizontal.png.asset.json";
 import heroBgAsset from "@/assets/hero_background.png.asset.json";
@@ -26,8 +26,6 @@ function Index() {
       <Navbar />
       
       <main className="flex-grow pt-16">
-        <RetroBanner />
-
         {/* HERO CINEMATOGRÁFICO */}
         <section className="relative min-h-svh md:min-h-[620px] md:max-h-[850px] flex items-center justify-center overflow-hidden border-b border-border">
           {/* Background Image */}
@@ -68,6 +66,7 @@ function Index() {
             </p>
             
             <div className="flex flex-wrap justify-center gap-4">
+              <RetroButton />
               <button className="bg-olive-drab hover:bg-military-green text-off-white px-8 py-3 rounded-sm font-display text-xl tracking-wide transition-colors border border-military-green flex items-center gap-2 shadow-lg">
                 EXPLORAR NOSSA HISTÓRIA <ArrowRight className="w-5 h-5" />
               </button>
