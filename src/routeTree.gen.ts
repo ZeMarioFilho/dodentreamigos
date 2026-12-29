@@ -35,6 +35,7 @@ import { Route as RankingsMetricRouteImport } from './routes/rankings/$metric'
 import { Route as RankingsDestaqueRouteImport } from './routes/rankings/destaque'
 import { Route as RankingsPorMapaRouteImport } from './routes/rankings/por-mapa'
 import { Route as RankingsPorMesRouteImport } from './routes/rankings/por-mes'
+import { Route as RetrospectivaIndexRouteImport } from './routes/retrospectiva/index'
 import { Route as AuthenticatedAdminIndexRouteImport } from './routes/_authenticated/admin/index'
 import { Route as AuthenticatedAdminArmasRouteImport } from './routes/_authenticated/admin/armas'
 import { Route as AuthenticatedAdminAvataresMilitaresRouteImport } from './routes/_authenticated/admin/avatares-militares'
@@ -50,6 +51,7 @@ import { Route as EstatisticasJogadoresIndexRouteImport } from './routes/estatis
 import { Route as EstatisticasJogadoresIdRouteImport } from './routes/estatisticas/jogadores/$id'
 import { Route as EstatisticasMapasIndexRouteImport } from './routes/estatisticas/mapas/index'
 import { Route as EstatisticasMapasCodeRouteImport } from './routes/estatisticas/mapas/$code'
+import { Route as RetrospectivaAnoJogadorRouteImport } from './routes/retrospectiva/$ano.$jogador'
 import { Route as AuthenticatedAdminMelhoriasIndexRouteImport } from './routes/_authenticated/admin/melhorias/index'
 import { Route as AuthenticatedAdminMelhoriasListaRouteImport } from './routes/_authenticated/admin/melhorias/lista'
 
@@ -183,6 +185,11 @@ const RankingsPorMesRoute = RankingsPorMesRouteImport.update({
   path: '/por-mes',
   getParentRoute: () => RankingsRouteRoute,
 } as any)
+const RetrospectivaIndexRoute = RetrospectivaIndexRouteImport.update({
+  id: '/retrospectiva/',
+  path: '/retrospectiva/',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const AuthenticatedAdminIndexRoute = AuthenticatedAdminIndexRouteImport.update({
   id: '/',
   path: '/',
@@ -267,6 +274,11 @@ const EstatisticasMapasCodeRoute = EstatisticasMapasCodeRouteImport.update({
   path: '/mapas/$code',
   getParentRoute: () => EstatisticasRoute,
 } as any)
+const RetrospectivaAnoJogadorRoute = RetrospectivaAnoJogadorRouteImport.update({
+  id: '/retrospectiva/$ano/$jogador',
+  path: '/retrospectiva/$ano/$jogador',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const AuthenticatedAdminMelhoriasIndexRoute =
   AuthenticatedAdminMelhoriasIndexRouteImport.update({
     id: '/melhorias/',
@@ -306,6 +318,7 @@ export interface FileRoutesByFullPath {
   '/historia/': typeof HistoriaIndexRoute
   '/mapas/': typeof MapasIndexRoute
   '/rankings/': typeof RankingsIndexRoute
+  '/retrospectiva/': typeof RetrospectivaIndexRoute
   '/admin/armas': typeof AuthenticatedAdminArmasRoute
   '/admin/avatares-militares': typeof AuthenticatedAdminAvataresMilitaresRoute
   '/admin/fechamento': typeof AuthenticatedAdminFechamentoRoute
@@ -318,6 +331,7 @@ export interface FileRoutesByFullPath {
   '/admin/snapshots': typeof AuthenticatedAdminSnapshotsRoute
   '/estatisticas/jogadores/$id': typeof EstatisticasJogadoresIdRoute
   '/estatisticas/mapas/$code': typeof EstatisticasMapasCodeRoute
+  '/retrospectiva/$ano/$jogador': typeof RetrospectivaAnoJogadorRoute
   '/admin/': typeof AuthenticatedAdminIndexRoute
   '/estatisticas/jogadores/': typeof EstatisticasJogadoresIndexRoute
   '/estatisticas/mapas/': typeof EstatisticasMapasIndexRoute
@@ -347,6 +361,7 @@ export interface FileRoutesByTo {
   '/historia': typeof HistoriaIndexRoute
   '/mapas': typeof MapasIndexRoute
   '/rankings': typeof RankingsIndexRoute
+  '/retrospectiva': typeof RetrospectivaIndexRoute
   '/admin/armas': typeof AuthenticatedAdminArmasRoute
   '/admin/avatares-militares': typeof AuthenticatedAdminAvataresMilitaresRoute
   '/admin/fechamento': typeof AuthenticatedAdminFechamentoRoute
@@ -359,6 +374,7 @@ export interface FileRoutesByTo {
   '/admin/snapshots': typeof AuthenticatedAdminSnapshotsRoute
   '/estatisticas/jogadores/$id': typeof EstatisticasJogadoresIdRoute
   '/estatisticas/mapas/$code': typeof EstatisticasMapasCodeRoute
+  '/retrospectiva/$ano/$jogador': typeof RetrospectivaAnoJogadorRoute
   '/admin': typeof AuthenticatedAdminIndexRoute
   '/estatisticas/jogadores': typeof EstatisticasJogadoresIndexRoute
   '/estatisticas/mapas': typeof EstatisticasMapasIndexRoute
@@ -393,6 +409,7 @@ export interface FileRoutesById {
   '/historia/': typeof HistoriaIndexRoute
   '/mapas/': typeof MapasIndexRoute
   '/rankings/': typeof RankingsIndexRoute
+  '/retrospectiva/': typeof RetrospectivaIndexRoute
   '/_authenticated/admin/armas': typeof AuthenticatedAdminArmasRoute
   '/_authenticated/admin/avatares-militares': typeof AuthenticatedAdminAvataresMilitaresRoute
   '/_authenticated/admin/fechamento': typeof AuthenticatedAdminFechamentoRoute
@@ -405,6 +422,7 @@ export interface FileRoutesById {
   '/_authenticated/admin/snapshots': typeof AuthenticatedAdminSnapshotsRoute
   '/estatisticas/jogadores/$id': typeof EstatisticasJogadoresIdRoute
   '/estatisticas/mapas/$code': typeof EstatisticasMapasCodeRoute
+  '/retrospectiva/$ano/$jogador': typeof RetrospectivaAnoJogadorRoute
   '/_authenticated/admin/': typeof AuthenticatedAdminIndexRoute
   '/estatisticas/jogadores/': typeof EstatisticasJogadoresIndexRoute
   '/estatisticas/mapas/': typeof EstatisticasMapasIndexRoute
@@ -439,6 +457,7 @@ export interface FileRouteTypes {
     | '/historia/'
     | '/mapas/'
     | '/rankings/'
+    | '/retrospectiva/'
     | '/admin/armas'
     | '/admin/avatares-militares'
     | '/admin/fechamento'
@@ -451,6 +470,7 @@ export interface FileRouteTypes {
     | '/admin/snapshots'
     | '/estatisticas/jogadores/$id'
     | '/estatisticas/mapas/$code'
+    | '/retrospectiva/$ano/$jogador'
     | '/admin/'
     | '/estatisticas/jogadores/'
     | '/estatisticas/mapas/'
@@ -480,6 +500,7 @@ export interface FileRouteTypes {
     | '/historia'
     | '/mapas'
     | '/rankings'
+    | '/retrospectiva'
     | '/admin/armas'
     | '/admin/avatares-militares'
     | '/admin/fechamento'
@@ -492,6 +513,7 @@ export interface FileRouteTypes {
     | '/admin/snapshots'
     | '/estatisticas/jogadores/$id'
     | '/estatisticas/mapas/$code'
+    | '/retrospectiva/$ano/$jogador'
     | '/admin'
     | '/estatisticas/jogadores'
     | '/estatisticas/mapas'
@@ -525,6 +547,7 @@ export interface FileRouteTypes {
     | '/historia/'
     | '/mapas/'
     | '/rankings/'
+    | '/retrospectiva/'
     | '/_authenticated/admin/armas'
     | '/_authenticated/admin/avatares-militares'
     | '/_authenticated/admin/fechamento'
@@ -537,6 +560,7 @@ export interface FileRouteTypes {
     | '/_authenticated/admin/snapshots'
     | '/estatisticas/jogadores/$id'
     | '/estatisticas/mapas/$code'
+    | '/retrospectiva/$ano/$jogador'
     | '/_authenticated/admin/'
     | '/estatisticas/jogadores/'
     | '/estatisticas/mapas/'
@@ -555,6 +579,8 @@ export interface RootRouteChildren {
   HallDaHistoriaIndexRoute: typeof HallDaHistoriaIndexRoute
   HistoriaIndexRoute: typeof HistoriaIndexRoute
   MapasIndexRoute: typeof MapasIndexRoute
+  RetrospectivaIndexRoute: typeof RetrospectivaIndexRoute
+  RetrospectivaAnoJogadorRoute: typeof RetrospectivaAnoJogadorRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -741,6 +767,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof RankingsPorMesRouteImport
       parentRoute: typeof RankingsRouteRoute
     }
+    '/retrospectiva/': {
+      id: '/retrospectiva/'
+      path: '/retrospectiva'
+      fullPath: '/retrospectiva/'
+      preLoaderRoute: typeof RetrospectivaIndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/_authenticated/admin/': {
       id: '/_authenticated/admin/'
       path: '/'
@@ -845,6 +878,13 @@ declare module '@tanstack/react-router' {
       fullPath: '/estatisticas/mapas/$code'
       preLoaderRoute: typeof EstatisticasMapasCodeRouteImport
       parentRoute: typeof EstatisticasRoute
+    }
+    '/retrospectiva/$ano/$jogador': {
+      id: '/retrospectiva/$ano/$jogador'
+      path: '/retrospectiva/$ano/$jogador'
+      fullPath: '/retrospectiva/$ano/$jogador'
+      preLoaderRoute: typeof RetrospectivaAnoJogadorRouteImport
+      parentRoute: typeof rootRouteImport
     }
     '/_authenticated/admin/melhorias/': {
       id: '/_authenticated/admin/melhorias/'
@@ -986,6 +1026,8 @@ const rootRouteChildren: RootRouteChildren = {
   HallDaHistoriaIndexRoute: HallDaHistoriaIndexRoute,
   HistoriaIndexRoute: HistoriaIndexRoute,
   MapasIndexRoute: MapasIndexRoute,
+  RetrospectivaIndexRoute: RetrospectivaIndexRoute,
+  RetrospectivaAnoJogadorRoute: RetrospectivaAnoJogadorRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
