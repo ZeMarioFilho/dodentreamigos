@@ -5,6 +5,7 @@
 import { supabase } from "@/integrations/supabase/client";
 import { cumulativePoints, findAbsoluteTies, periodKd, pointsPerNight, rankOfficial, yearAxis, type HumiliationMatrix } from "./period.rules";
 import { fetchHumiliations } from "./humiliations.queries";
+import { fetchConsolidatedSessionIds } from "./consolidated.queries";
 import { resolveMapIdentity, resolvePlayerIdentity, type MapIdentitySource, type PlayerIdentitySource, type PlayerIdentityView } from "@/lib/admin/cadastros";
 
 export type PeriodKind = "month" | "year";
@@ -142,14 +143,12 @@ async function selectIn<T>(client: any, table: string, columns: string, column: 
 }
 
 export async function fetchPeriodRefs(kind: PeriodKind, client: any = supabase): Promise<PeriodRef[]> {
-  const [{ data: sessions, error }, { data: snapshots, error: snapshotError }] = await Promise.all([
+  const [{ data: sessions, error }, consolidated] = await Promise.all([
     client.from("game_sessions").select("id, game_date").order("game_date", { ascending: false }),
-    client.from("game_session_player_stats").select("game_session_id").eq("team", "total"),
+    fetchConsolidatedSessionIds(client),
   ]);
   if (error) throw new Error(error.message);
-  if (snapshotError) throw new Error(snapshotError.message);
 
-  const consolidated = new Set((snapshots ?? []).map((row: { game_session_id: string }) => row.game_session_id));
   const counts = new Map<string, number>();
   for (const session of (sessions ?? []) as SessionRow[]) {
     if (!consolidated.has(session.id)) continue;

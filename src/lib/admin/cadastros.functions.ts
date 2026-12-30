@@ -36,14 +36,23 @@ export const listPlayers = createServerFn({ method: "GET" })
         .order("nickname"),
       "Falha ao listar jogadores",
     ) as any[];
-    const { data: last } = await db
-      .from("game_session_player_stats")
-      .select("player_id, game_sessions(game_date)")
-      .eq("team", "total");
     const lastBy = new Map<string, string>();
-    for (const r of (last || []) as any[]) {
-      const d = r.game_sessions?.game_date;
-      if (d && (!lastBy.get(r.player_id) || d > lastBy.get(r.player_id)!)) lastBy.set(r.player_id, d);
+    const PAGE = 1000;
+    for (let from = 0; ; from += PAGE) {
+      const last = check(
+        await db
+          .from("game_session_player_stats")
+          .select("player_id, game_sessions(game_date)")
+          .eq("team", "total")
+          .order("id")
+          .range(from, from + PAGE - 1),
+        "Falha ao ler a última noite dos jogadores",
+      ) as any[] | null;
+      for (const r of last ?? []) {
+        const d = r.game_sessions?.game_date;
+        if (d && (!lastBy.get(r.player_id) || d > lastBy.get(r.player_id)!)) lastBy.set(r.player_id, d);
+      }
+      if (!last || last.length < PAGE) break;
     }
     return players.map((p) => ({ ...p, last_game: lastBy.get(p.id) ?? null }));
   });
