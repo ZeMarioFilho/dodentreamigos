@@ -1796,6 +1796,7 @@ export type Database = {
         Args: { p_operation: string; p_succeeded: boolean }
         Returns: undefined
       }
+      dea_hall_da_historia: { Args: Record<PropertyKey, never>; Returns: Json }
       dea_jogador: { Args: { p_player: string }; Returns: Json }
       dea_jogadores_resumo: { Args: Record<PropertyKey, never>; Returns: Json }
       dea_lock_month: { Args: { p_date: string }; Returns: undefined }
