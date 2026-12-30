@@ -8,6 +8,7 @@
  */
 
 import { supabase } from "@/integrations/supabase/client";
+import { fetchConsolidatedSessionIds } from "./consolidated.queries";
 import { resolveMapIdentity, resolvePlayerIdentity, type PlayerIdentityView } from "@/lib/admin/cadastros";
 
 import { fetchHumiliations } from "./humiliations.queries";
@@ -110,15 +111,14 @@ function chunk<T>(v: T[], size = 100): T[][] {
 }
 
 export async function fetchDaySessions(): Promise<DaySessionRef[]> {
-  const [{ data: sessions, error }, { data: snaps }] = await Promise.all([
+  const [{ data: sessions, error }, withSnapshot] = await Promise.all([
     supabase
       .from("game_sessions")
       .select("id, game_date, started_at, ended_at")
       .order("game_date", { ascending: false }),
-    supabase.from("game_session_player_stats").select("game_session_id").eq("team", "total"),
+    fetchConsolidatedSessionIds(),
   ]);
   if (error) throw new Error(error.message);
-  const withSnapshot = new Set((snaps ?? []).map((s: { game_session_id: string }) => s.game_session_id));
   return (sessions ?? []).map((s: any) => ({
     id: s.id,
     game_date: s.game_date,
