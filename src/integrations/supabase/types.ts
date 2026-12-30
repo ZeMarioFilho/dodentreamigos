@@ -53,6 +53,24 @@ export type Database = {
           },
         ]
       }
+      dea_period_closures: {
+        Row: {
+          closed_at: string
+          period_key: string
+          recap: string
+        }
+        Insert: {
+          closed_at?: string
+          period_key: string
+          recap: string
+        }
+        Update: {
+          closed_at?: string
+          period_key?: string
+          recap?: string
+        }
+        Relationships: []
+      }
       dea_night_operations: {
         Row: {
           actor_user_id: string

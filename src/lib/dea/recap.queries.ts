@@ -23,3 +23,14 @@ export async function fetchDayRecap(gameSessionId: string): Promise<DayRecap | n
   if (error) return null;
   return (data as DayRecap | null) ?? null;
 }
+
+/** Resenha de um mês ("2026-05") ou ano ("2026") fechado; null quando não há. */
+export async function fetchPeriodRecap(key: string): Promise<string | null> {
+  const { data, error } = await supabase
+    .from("dea_period_closures")
+    .select("recap")
+    .eq("period_key", key)
+    .maybeSingle();
+  if (error) throw new Error(error.message);
+  return data?.recap ?? null;
+}
