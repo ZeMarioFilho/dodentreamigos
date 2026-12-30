@@ -134,9 +134,11 @@ it("meses e datas", () => {
 });
 
 it("aviso de parcial e convite seguem o horário de Brasília", () => {
-  const g = { year: 2026, last_night: "2026-12-27" };
+  const g = { year: 2026, last_night: "2026-12-27", closed: false };
   expect(partialNote(g, new Date("2027-01-01T02:59:00Z"))).toBe("Números até 27/12");
   expect(partialNote(g, new Date("2027-01-01T03:00:00Z"))).toBeNull();
+  // Ano fechado antes da virada: os números já são finais.
+  expect(partialNote({ ...g, closed: true }, new Date("2026-12-30T12:00:00Z"))).toBeNull();
   expect(bannerVisible(new Date("2027-02-01T02:59:00Z"))).toBe(true);
   expect(bannerVisible(new Date("2027-02-01T03:00:00Z"))).toBe(false);
 });

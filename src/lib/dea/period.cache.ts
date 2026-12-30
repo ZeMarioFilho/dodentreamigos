@@ -14,6 +14,7 @@ import type { PeriodKind } from "./period.queries";
 export const periodQueryKeys = {
   refs: (kind: PeriodKind) => ["dea", "periods", kind] as const,
   data: (kind: PeriodKind, key: string | undefined) => ["dea", "period", kind, key] as const,
+  recap: (key: string) => ["dea", "period-recap", key] as const,
   rankingsYear: (year: string | undefined) => ["dea", "rankings", "year", year] as const,
   rankingsHistory: () => ["dea", "rankings", "history"] as const,
   rankingsAllTime: () => ["dea", "rankings", "all-time"] as const,

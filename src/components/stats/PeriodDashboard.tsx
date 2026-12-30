@@ -12,7 +12,6 @@ import {
   Users,
   Trophy,
   Skull,
-  FileText,
   LineChart as LineIcon,
 } from "lucide-react";
 import {
@@ -32,11 +31,13 @@ import {
   type RankColumn,
 } from "@/components/stats/StatsBlocks";
 import { MapDetailPanel } from "@/components/stats/MapDetailPanel";
+import { RecapPanel } from "@/components/stats/RecapPanel";
 import { Podium } from "@/components/stats/Podium";
 import { PODIUM_SIZE, podiumMonthLabel, podiumTop } from "@/lib/dea/podium";
 import { MonthPickerButton, TemporalNav, YearPickerSelect } from "@/components/stats/TemporalNav";
 import type { PeriodData, PeriodKind, PeriodPlayerRow } from "@/lib/dea/period.queries";
 import { getPublicPeriodData, getPublicPeriodRefs } from "@/lib/dea/period.functions";
+import { fetchPeriodRecap } from "@/lib/dea/recap.queries";
 import { PUBLIC_CLASSIFICATION_POLLING, periodQueryKeys } from "@/lib/dea/period.cache";
 import { NO_MATCHES_MESSAGE, PUBLIC_LABELS as L, isValidKey, neighbors } from "@/lib/dea/temporal";
 
@@ -316,17 +317,28 @@ function PeriodReport({ data }: { data: PeriodData }) {
         </Panel>
       </div>
 
-      {month && (
-        <Panel
-          icon={FileText}
-          title="Resenha do Mês"
-          subtitle="Momentos marcantes, histórias e curiosidades deste mês."
-        >
-          <p className="font-mono text-xs text-muted-foreground">
-            A resenha do mês será publicada depois do fechamento mensal.
-          </p>
-        </Panel>
-      )}
+      <PeriodRecapSection kind={data.kind} periodKey={data.period.key} />
     </div>
+  );
+}
+
+/** Resenha do Mês ou do Ano: só existe para período fechado (dea_period_closures). */
+function PeriodRecapSection({ kind, periodKey }: { kind: PeriodKind; periodKey: string }) {
+  const recap = useQuery({
+    queryKey: periodQueryKeys.recap(periodKey),
+    queryFn: () => fetchPeriodRecap(periodKey),
+    staleTime: 5 * 60 * 1000,
+  });
+
+  if (!recap.data) return null;
+
+  const month = kind === "month";
+  return (
+    <RecapPanel
+      key={periodKey}
+      title={month ? "Resenha do Mês" : "Resenha do Ano"}
+      subtitle={`A crônica oficial ${month ? "deste mês" : "deste ano"} do DEA.`}
+      content={recap.data}
+    />
   );
 }

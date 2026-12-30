@@ -58,6 +58,8 @@ export interface RetroChampion {
 
 export interface RetroGroup {
   year: number;
+  /** Ano encerrado: pelo calendário ou fechado antes (dea_period_closed). */
+  closed: boolean;
   last_night: string | null;
   nights: number;
   maps: number;
@@ -405,10 +407,10 @@ export const bannerVisible = (now: Date) => saoPauloDate(now) <= RETRO_BANNER_UN
 
 /** Enquanto o ano não termina, os números são parciais: "Números até 27/12". */
 export function partialNote(
-  group: Pick<RetroGroup, "year" | "last_night">,
+  group: Pick<RetroGroup, "year" | "last_night" | "closed">,
   now: Date,
 ): string | null {
-  if (!group.last_night || Number(saoPauloDate(now).slice(0, 4)) > group.year) return null;
+  if (!group.last_night || group.closed || Number(saoPauloDate(now).slice(0, 4)) > group.year) return null;
   const [, m, d] = group.last_night.split("-");
   return `Números até ${d}/${m}`;
 }
